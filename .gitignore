@@ -46,3 +46,6 @@ ref/
 .env.*
 !.env.example
 context/session_archive/
+
+# papers / external PDFs dropped in the repo root (read locally, never tracked)
+/*.pdf

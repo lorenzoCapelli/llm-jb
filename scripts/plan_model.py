@@ -151,7 +151,7 @@ if SPEC.system_prompt is not None:  # every ported script renders prompts throug
 # tag) may hard-code Llama values (k_h = 10, 32 layers, ...): refuse to run it on another model.
 PORTED = {"wjb_cells_build.py", "wjb_quartets.py", "wjb_acts.py", "plan009_phase1.py", "plan009_sweep.py",
           "plan009_steer.py", "plan009_clamp.py", "plan011_acts.py", "plan011_fe.py",
-          "plan013_srclabel.py", "plan022_zhao.py", "plan022_phase0.py", "plan022_sweep.py", "plan022_check.py", "plan022_phase3.py", "plan022_rshift.py"}  # fmt: skip
+          "plan013_srclabel.py", "plan022_zhao.py", "plan022_phase0.py", "plan022_sweep.py", "plan022_check.py", "plan022_phase3.py", "plan022_rshift.py", "plan022_perp.py", "plan022_rshift_r.py", "plan022_perpsweep.py", "plan022_qwen13.py", "plan022_confirm.py", "plan022_separation.py", "plan022_separation_len.py", "plan022_separation_qlen.py", "plan022_auc_perp.py", "plan022_lens.py", "plan022_lens_layers.py", "plan022_lens_read.py", "plan022_readlayer.py", "plan022_annot.py", "plan022_judge_models.py", "plan022_propgrid.py"}  # fmt: skip
 _main = os.path.basename(sys.argv[0]) if sys.argv and sys.argv[0] else ""
 if SPEC.key != "llama3_8b_instruct" and _main.endswith(".py") and _main.startswith(("plan0", "wjb_")) \
         and _main not in PORTED:  # fmt: skip

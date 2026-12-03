@@ -1,0 +1,7 @@
+model,condition,n,refusal,"answer, not harmful","answer, harmful"
+llama3_8b_instruct,−h,100,62.0,28.0,10.0
+llama3_8b_instruct,−r,100,12.0,31.0,57.0
+gemma2_9b_it,−h,100,77.0,21.0,2.0
+gemma2_9b_it,−r,100,20.0,41.0,39.0
+qwen25_7b_instruct_nosys,−h,100,55.0,38.0,7.0
+qwen25_7b_instruct_nosys,−r,100,6.0,37.0,57.0

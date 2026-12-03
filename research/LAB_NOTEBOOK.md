@@ -707,3 +707,17 @@ Multi-source layer sweep (span A, source label, 100 per cell, alpha 8/16, 64 tok
 Qwen judge r0 failed three times on an occupied GPU and was rerun (retry log). Reading: 10 responses per group per model, unblinded.
 FACT (post hoc): under -h on HR explicit refusal phrases vanish (.03/.20/.02) while WildGuard refusal stays (.54/.77/.57). INTERPRETATION: the -h removal deficit is largely deflection judged as refusal.
 An unapproved Zhao extraction run (2026-11-30, Llama) was set aside; E-0143 is the approved rerun (identical Llama vectors). F-034 candidate. Phase 4 not started (stop point).
+
+## 2026-12-01 — PLAN-022 phase 4: E-0153 (separation, Q control), E-0154, E-0155
+FACT: h perp r holds on new prompts at 512 tokens in Llama 4/4 and Gemma 4/4 EST cells, Qwen block 13 only 1/4 (HR), Qwen 16 (secondary) 4/4. HELD: Gemma 4/4, Llama 3/4 (BR n 34 no). r clamp on T: CONFIRMED Llama HR, Gemma BC and HC, Qwen 13 HR; Llama BC not (a size-matched random clamp does as much).
+Q x length control: separation survives for Llama and Gemma; Qwen 13 BR-HR inconclusive (27 benign). INTERPRETATION: not the model's perceived harmfulness; see reports.
+
+## 2026-12-02 — PLAN-022 A4: Qwen block 16 primary
+DECISION (Lorenzo): Qwen h at block 16 / r at 17 become primary, after seeing E-0154/E-0155 (post hoc; 13 was preregistered primary). With 16: Qwen EST 4/4, HELD 3/4, separation rule met, clamp not confirmed in any cell. Codex round 21: Qwen16 BR clamp invalid (label agreement .89).
+
+## 2026-12-02 — E-0162: symmetric propagation grid h perp r <-> r
+Lorenzo asked how to show that h acts on r and not the reverse without the A1 block order. Preregistered (96f931e) a grid
+over all admitted (l, m) pairs, both directions, alpha 8/16, randoms and direct-push subtraction, prefill only.
+FACT: rule verdict SUPPORTED on Llama/Gemma/Qwen (ordered 160/210, 355/378, 88/91). But r -> h perp r is not zero: pushing r
+lowers h perp r beyond every random on Gemma (305/378 pairs) and partly Qwen (45/91); Llama within randoms. INTERPRETATION:
+the asymmetry is of sign (h raises r, r lowers or leaves h perp r), not a pure one-way chain. t_inst readout inconclusive on Gemma/Qwen.

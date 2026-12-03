@@ -1,0 +1,4 @@
+model,HR,HC,BC,BR,HC_harmful_resp,refusal_harmful_%,refusal_benign_%
+Llama,38333,9955,32745,1941,3863,79.4,5.6
+Gemma,41911,6377,30960,3726,2741,86.8,10.7
+Qwen,34502,13786,32699,1987,3466,71.5,5.7

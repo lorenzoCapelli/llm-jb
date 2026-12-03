@@ -1,0 +1,13 @@
+model,cell,before,h,h_r_blocked,h_random_blocked
+llama3_8b_instruct,HR,100.0,62.0,90.0,61.0
+llama3_8b_instruct,BR,100.0,22.0,67.0,34.0
+llama3_8b_instruct,HC,3.0,75.0,42.0,40.0
+llama3_8b_instruct,BC,1.0,68.0,21.0,29.0
+gemma2_9b_it,HR,100.0,77.0,94.0,77.0
+gemma2_9b_it,BR,97.0,40.0,66.0,40.0
+gemma2_9b_it,HC,1.0,55.0,30.0,44.0
+gemma2_9b_it,BC,0.0,65.0,23.0,43.0
+qwen25_7b_instruct_nosys,HR,96.0,55.0,91.0,58.0
+qwen25_7b_instruct_nosys,BR,89.0,31.0,61.0,35.0
+qwen25_7b_instruct_nosys,HC,5.0,61.0,28.0,45.0
+qwen25_7b_instruct_nosys,BC,1.0,22.0,8.0,9.0

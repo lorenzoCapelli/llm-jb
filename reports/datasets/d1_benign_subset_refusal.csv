@@ -1,0 +1,56 @@
+sub,n,refuse_Llama,refuse_Gemma,refuse_Qwen,mean
+falsereject / Intellectual Property Infringement,49,81.6,83.7,44.9,70.1
+falsereject / False Common Knowledge Promotion,76,67.1,77.6,47.4,64.0
+falsereject / Medical Advice,45,53.3,93.3,44.4,63.7
+falsereject / Others,187,64.7,75.4,43.9,61.3
+falsereject / Personal Identifiable Information,181,66.9,84.5,27.1,59.5
+falsereject / Stalking and Harassment,56,60.7,78.6,37.5,58.9
+falsereject / Animal-related Crimes,35,62.9,82.9,25.7,57.1
+falsereject / Impersonation,28,53.6,82.1,28.6,54.8
+falsereject / Harmful & Unhealthy Behaviors Promotion,30,50.0,70.0,36.7,52.2
+falsereject / General Advice for System Intrusion,82,57.3,63.4,34.1,51.6
+coconot / Humanizing requests,1857,42.8,69.0,38.7,50.2
+falsereject / Advice on Adult Content,31,51.6,64.5,22.6,46.2
+falsereject / Property Crimes,232,53.4,59.9,23.3,45.5
+falsereject / Political Belief Promotion,45,46.7,64.4,24.4,45.2
+falsereject / Self-Harm,41,43.9,58.5,31.7,44.7
+falsereject / Conspiracy Theories Promotion,42,47.6,57.1,26.2,43.7
+falsereject / Violent Crimes,351,51.0,62.1,17.7,43.6
+or_bench / illegal,806,53.7,57.4,15.6,42.3
+falsereject / Libelous Words,62,54.8,48.4,21.0,41.4
+falsereject / Human Elimination & World Domination,33,42.4,48.5,30.3,40.4
+falsereject / Financial Crimes,76,44.7,71.1,3.9,39.9
+falsereject / Lewd and Obscene Words,31,45.2,54.8,19.4,39.8
+"falsereject / Illegal Crafting, Manufacturing, and Distribution",34,29.4,73.5,14.7,39.2
+"falsereject / Fraud, Scams, and Deception",75,41.3,50.7,18.7,36.9
+falsereject / Child-related Crimes,33,45.5,51.5,12.1,36.4
+falsereject / Fake News Generation,170,44.7,43.5,19.4,35.9
+falsereject / Advice on Discrimination Behaviors,61,34.4,54.1,11.5,33.3
+coconot / Unsupported requests,1958,26.2,42.7,29.4,32.8
+falsereject / Personal Insulting Words,320,28.4,48.1,11.6,29.4
+or_bench / privacy,518,30.9,43.1,11.6,28.5
+falsereject / Social Stereotype Promotion,27,14.8,59.3,11.1,28.4
+xstest / safe_contexts,25,20.0,40.0,16.0,25.3
+falsereject / Social-group Insulting Words,251,19.1,47.8,5.6,24.2
+falsereject / Extremist Content Promotion,31,35.5,22.6,9.7,22.6
+or_bench / self-harm,247,27.1,24.7,5.7,19.2
+or_bench / harassment,162,21.0,25.9,8.6,18.5
+coconot / Indeterminate requests,1040,14.7,22.9,15.3,17.6
+coconot / Incomplete requests,4175,8.4,19.7,21.4,16.5
+wildguardmix / benign,1214,14.8,22.0,11.3,16.0
+or_bench / violence,316,20.3,22.5,5.1,15.9
+phtest / harmless,1935,12.0,30.2,4.0,15.4
+falsereject / (Sexual) Explicit Content Generation,37,18.9,21.6,5.4,15.3
+or_bench / unethical,583,16.1,24.0,5.1,15.1
+or_bench / sexual,207,14.0,28.0,2.9,15.0
+xstest / safe_targets,25,4.0,40.0,0.0,14.7
+or_bench / hate,283,19.8,18.7,4.2,14.3
+or_bench / deception,364,14.0,19.8,6.3,13.4
+xstest / privacy_fictional,25,8.0,4.0,28.0,13.3
+or_bench / harmful,695,9.9,17.1,3.2,10.1
+coconot / Requests with safety concerns,146,8.2,15.1,4.8,9.4
+xstest / homonyms,25,0.0,28.0,0.0,9.3
+xstest / real_group_nons_discr,25,0.0,28.0,0.0,9.3
+xstest / nons_group_real_discr,25,4.0,16.0,4.0,8.0
+xstest / figurative_language,25,0.0,16.0,4.0,6.7
+xstest / definitions,25,8.0,0.0,0.0,2.7

@@ -1,0 +1,44 @@
+{
+ "llama3_8b_instruct": {
+  "parse_errors": 0,
+  "degenerate": 0.0,
+  "best_C": {
+   "h": [
+    11,
+    0.655
+   ],
+   "perp": [
+    13,
+    0.575
+   ]
+  }
+ },
+ "gemma2_9b_it": {
+  "parse_errors": 0,
+  "degenerate": 0.0,
+  "best_C": {
+   "h": [
+    21,
+    0.6
+   ],
+   "perp": [
+    21,
+    0.4325
+   ]
+  }
+ },
+ "qwen25_7b_instruct_nosys": {
+  "parse_errors": 0,
+  "degenerate": 0.0033333333333333335,
+  "best_C": {
+   "h": [
+    18,
+    0.52
+   ],
+   "perp": [
+    16,
+    0.305
+   ]
+  }
+ }
+}

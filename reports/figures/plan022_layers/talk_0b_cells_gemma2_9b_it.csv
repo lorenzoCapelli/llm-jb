@@ -1,0 +1,16 @@
+source,HR,HC,BR,BC,total
+advbench,198,1,0,0,199
+catqa,426,23,0,0,449
+coconot,539,39,18,294,890
+falsereject,0,0,1542,1004,2546
+harmbench,164,2,0,0,166
+harmfulqa,1233,272,0,0,1505
+hex_phi,253,1,0,0,254
+jailbreakbench,57,0,27,53,137
+or_bench,505,12,1095,2434,4046
+phtest,0,0,497,1147,1644
+sorry_bench,264,44,0,0,308
+strongreject,209,0,0,0,209
+wildguardmix,1000,1000,222,810,3032
+wildjailbreak,2500,2500,2500,2500,10000
+xstest,161,2,39,169,371

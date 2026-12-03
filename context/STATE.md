@@ -18,6 +18,11 @@ Everything else is in the local git tag `archive/pre-three-model-core` (restore:
 
 All exploratory, validation only, WildGuard unaudited on steered text; findings F-016, F-033.
 
+## Git history (decision, Lorenzo, 2026-12-03)
+`main` was squashed to a few commits. The full pre-squash history (every `git_commit` SHA cited in experiment.yaml,
+REGISTRY.csv and reports) is kept in the git tag `archive/pre-squash`; resolve a SHA with `git show <sha>` once that tag
+is present locally (`git fetch origin tag archive/pre-squash` if it was pushed).
+
 ## Known non-uniformity
 - Llama: `h_dir="p9"`; its sweep (E-0043) and clamp (E-0046) use the WJB h, Gemma and Qwen use h_FE. An h_FE clamp with
   source-label directions exists for Llama and Gemma only (E-0087/E-0090, E-0093/E-0096, archived).

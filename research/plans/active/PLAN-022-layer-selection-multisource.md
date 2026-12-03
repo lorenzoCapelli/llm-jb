@@ -151,6 +151,20 @@ Si riportano sempre anche i k* originali di r. L'ordine k_h < k_r è imposto da 
 Esito Qwen (E-0147, 2026-12-01): k_h 16, **k_r 17** (C .55; k* originale 14, C .62). Lorenzo conferma 17 pur con C più basso; 14 si riporta.
 Usata per la fase 4 (layer di r); clamp e lettura di r restano sui blocchi dopo k_h.
 
+## Emendamento A2 — h⊥r come direzione standard (Lorenzo, 2026-12-01T14:33)
+
+Post hoc, dopo E-0149 ed E-0151: la direzione di harm standard diventa h⊥r = h_FE(k) − (h_FE(k)·r_FE(k)) r_FE(k), non rinormalizzata, stessa dose
+8σ_h. Blocchi di h⊥r: 10 / 16 / **13** (regola del piano applicata a C(h⊥r); Qwen passa da 16 a 13, Lorenzo, dopo E-0151, E-0152). k_r resta
+11/17/17 (A1 con k_h 13 darebbe 14 su Qwen: non applicato, da decidere). h e r restano riportate come confronto. Tabella e figura: reports/figures/plan022_rshift/ (table_steering_perp_standard_a8.csv,
+r_shift_perp_standard_a8).
+
+## Emendamento A3 — fase 4 ridotta (Lorenzo, 2026-12-01T15:33)
+
+Approvato dopo Codex round 20 (reports/review-notes/codex-plan022-2026-12-01). h = h⊥r. Qwen: h al blocco 13 (primario) e 16; r a 14, 17 in aggiunta.
+Baseline = etichetta della cella. Le fonti "validation only" si usano per la conferma (HELD), con approvazione di Lorenzo.
+E-0153 separazione (CPU), E-0154 conferma a 512 token su prompt nuovi, due segni, E-0155 clamp di r (letto solo dove E-0154 regge), E-0156 audit.
+Non inclusi: span A0/U*/T a norma totale uguale, Zhao.
+
 ## Plan
 
 1. [x] Decisioni 1–3. [ ] Preregistrazione con ID esperimento per modello.
@@ -163,3 +177,12 @@ Usata per la fase 4 (layer di r); clamp e lettura di r restano sui blocchi dopo 
 
 Test su span_mask (A, A0), disgiunzione ID e testo normalizzato con train e valutazione finale, identità baseline batch/single,
 norma dei random = norma della direzione, hash di vettori e prompt.
+
+## Amendment A4 (2026-12-02) — Qwen block 16 as primary (DECISION, Lorenzo)
+DECISION (Lorenzo, 2026-12-02): for Qwen, h at block 16 and r at block 17 become the primary blocks; block 13/14 becomes secondary. Taken AFTER seeing E-0153/E-0154/E-0155 outcomes, so it is post hoc: block 13 was preregistered as primary in A3. Context: 16/17 was the original choice from the h_FE layer sweep (E-0145..E-0147); 13 came from the h perp r sweep with a margin of .006 (Codex round 20). Every report must state that the Qwen block was chosen post hoc and show block 13 results alongside. No data or verdict values change.
+Qwen at 16 (from E-0153/E-0154/E-0155): separation (Q x length) .814 / .766 rule met; E-0154 EST 4/4, HELD 3/4 (not BR, n 28); E-0155 no cell CONFIRMED (HC, HR partial; BC no; BR invalid).
+
+## Addendum E-0162 (2026-12-02) — symmetric propagation grid h perp r <-> r (Lorenzo request)
+Not an amendment of block choices: no block is chosen. Every admitted (injection l, readout m > l) pair, both directions
+(h perp r -> r and r -> h perp r), prefill only, alpha 8/16, randoms and direct-component subtraction. Rules and design:
+experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md (preregistered before the full run).

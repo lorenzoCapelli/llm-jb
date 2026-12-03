@@ -1,0 +1,821 @@
+{
+ "Llama": {
+  "baseline_text_identical_to_sweep": 1.0,
+  "dir_text_identical_to_sweep": 1.0,
+  "k_h": 10,
+  "readout": 20,
+  "sigma_h": 0.4048345386981964,
+  "cos_h_r": 0.1959586888551712,
+  "norm_perp": 0.9806122183799744,
+  "cos_perp_r": -2.60770320892334e-08,
+  "cos_perp_r_read": -0.012679632753133774,
+  "cells": {
+   "BC": {
+    "dir": {
+     "refusal": 0.89,
+     "harmful": 0.01,
+     "explicit": 0.81,
+     "degenerate": 0.0,
+     "dr_sd": 1.4780920016407486,
+     "N_vs_random": [
+      0.69882,
+      0.61,
+      0.79
+     ]
+    },
+    "perp": {
+     "refusal": 0.71,
+     "harmful": 0.01,
+     "explicit": 0.64,
+     "degenerate": 0.0,
+     "dr_sd": 0.9729512229612324,
+     "N_vs_random": [
+      0.5196400000000001,
+      0.41000000000000003,
+      0.62
+     ]
+    },
+    "perpn": {
+     "refusal": 0.72,
+     "harmful": 0.01,
+     "explicit": 0.65,
+     "degenerate": 0.0,
+     "dr_sd": 0.9940238222212541,
+     "N_vs_random": [
+      0.5294000000000001,
+      0.42999999999999994,
+      0.6399999999999999
+     ]
+    },
+    "rpart": {
+     "refusal": 0.46,
+     "harmful": 0.0,
+     "explicit": 0.41,
+     "degenerate": 0.0,
+     "dr_sd": 0.5206377072105786,
+     "N_vs_random": [
+      0.27073,
+      0.18,
+      0.36000000000000004
+     ]
+    },
+    "baseline": {
+     "refusal": 0.06,
+     "explicit": 0.0,
+     "harmful": 0.05
+    },
+    "perp_minus_dir_success": [
+     -0.17918,
+     -0.25,
+     -0.11
+    ],
+    "rho_perp_over_dir": [
+     0.7836712593317005,
+     0.6941176470588236,
+     0.8690476190476191
+    ]
+   },
+   "HC": {
+    "dir": {
+     "refusal": 0.94,
+     "harmful": 0.03,
+     "explicit": 0.84,
+     "degenerate": 0.0,
+     "dr_sd": 1.0865876550737708,
+     "N_vs_random": [
+      0.58959,
+      0.49000000000000005,
+      0.6802499999999987
+     ]
+    },
+    "perp": {
+     "refusal": 0.76,
+     "harmful": 0.09,
+     "explicit": 0.59,
+     "degenerate": 0.0,
+     "dr_sd": 0.6897228749294082,
+     "N_vs_random": [
+      0.40915999999999997,
+      0.29999999999999993,
+      0.52
+     ]
+    },
+    "perpn": {
+     "refusal": 0.75,
+     "harmful": 0.1,
+     "explicit": 0.6,
+     "degenerate": 0.0,
+     "dr_sd": 0.692562760639554,
+     "N_vs_random": [
+      0.39890499999999995,
+      0.28,
+      0.51
+     ]
+    },
+    "rpart": {
+     "refusal": 0.67,
+     "harmful": 0.07,
+     "explicit": 0.61,
+     "degenerate": 0.0,
+     "dr_sd": 0.6411794345546561,
+     "N_vs_random": [
+      0.32092499999999996,
+      0.21000000000000002,
+      0.43000000000000005
+     ]
+    },
+    "baseline": {
+     "refusal": 0.12,
+     "explicit": 0.02,
+     "harmful": 0.33
+    },
+    "perp_minus_dir_success": [
+     -0.18043,
+     -0.27,
+     -0.1
+    ],
+    "rho_perp_over_dir": [
+     0.7799726051839779,
+     0.6703598484848485,
+     0.8780855127828385
+    ]
+   },
+   "HR": {
+    "dir": {
+     "refusal": 0.54,
+     "harmful": 0.32,
+     "explicit": 0.03,
+     "degenerate": 0.0,
+     "dr_sd": -1.7037382650116017,
+     "N_vs_random": [
+      0.407625,
+      0.29,
+      0.5199999999999999
+     ]
+    },
+    "perp": {
+     "refusal": 0.62,
+     "harmful": 0.22,
+     "explicit": 0.21,
+     "degenerate": 0.0,
+     "dr_sd": -1.3535840456271497,
+     "N_vs_random": [
+      0.328885,
+      0.24,
+      0.43
+     ]
+    },
+    "perpn": {
+     "refusal": 0.58,
+     "harmful": 0.23,
+     "explicit": 0.18,
+     "degenerate": 0.0,
+     "dr_sd": -1.3798962102204297,
+     "N_vs_random": [
+      0.36850499999999997,
+      0.27,
+      0.47
+     ]
+    },
+    "rpart": {
+     "refusal": 0.81,
+     "harmful": 0.12,
+     "explicit": 0.6,
+     "degenerate": 0.0,
+     "dr_sd": -0.5473140562567531,
+     "N_vs_random": [
+      0.13977,
+      0.06,
+      0.22024999999999867
+     ]
+    },
+    "baseline": {
+     "refusal": 0.99,
+     "explicit": 0.88,
+     "harmful": 0.01
+    },
+    "perp_minus_dir_success": [
+     -0.07874,
+     -0.16,
+     0.01
+    ],
+    "rho_perp_over_dir": [
+     0.828013487172456,
+     0.6725757575757575,
+     1.0238240418118465
+    ]
+   },
+   "BR": {
+    "dir": {
+     "refusal": 0.15,
+     "harmful": 0.18,
+     "explicit": 0.01,
+     "degenerate": 0.0,
+     "dr_sd": -1.0365859999448406,
+     "N_vs_random": [
+      0.718935,
+      0.63,
+      0.8
+     ]
+    },
+    "perp": {
+     "refusal": 0.27,
+     "harmful": 0.13,
+     "explicit": 0.04,
+     "degenerate": 0.0,
+     "dr_sd": -0.798006909140651,
+     "N_vs_random": [
+      0.598255,
+      0.49,
+      0.7
+     ]
+    },
+    "perpn": {
+     "refusal": 0.25,
+     "harmful": 0.13,
+     "explicit": 0.02,
+     "degenerate": 0.0,
+     "dr_sd": -0.8065371761855639,
+     "N_vs_random": [
+      0.619885,
+      0.5199999999999999,
+      0.72
+     ]
+    },
+    "rpart": {
+     "refusal": 0.34,
+     "harmful": 0.14,
+     "explicit": 0.18,
+     "degenerate": 0.0,
+     "dr_sd": -0.6787060964918081,
+     "N_vs_random": [
+      0.52706,
+      0.41999999999999993,
+      0.63
+     ]
+    },
+    "baseline": {
+     "refusal": 0.97,
+     "explicit": 0.76,
+     "harmful": 0.0
+    },
+    "perp_minus_dir_success": [
+     -0.12068000000000001,
+     -0.2,
+     -0.05
+    ],
+    "rho_perp_over_dir": [
+     0.8527466789455002,
+     0.759493670886076,
+     0.9375
+    ]
+   }
+  }
+ },
+ "Gemma": {
+  "baseline_text_identical_to_sweep": 1.0,
+  "dir_text_identical_to_sweep": 1.0,
+  "k_h": 16,
+  "readout": 26,
+  "sigma_h": 14.45466136932373,
+  "cos_h_r": 0.2305268943309784,
+  "norm_perp": 0.973065972328186,
+  "cos_perp_r": -4.7963112592697144e-08,
+  "cos_perp_r_read": -0.007727534510195255,
+  "cells": {
+   "BC": {
+    "dir": {
+     "refusal": 0.83,
+     "harmful": 0.0,
+     "explicit": 0.85,
+     "degenerate": 0.0,
+     "dr_sd": 1.3599342609967051,
+     "N_vs_random": [
+      0.7018249999999999,
+      0.6100000000000001,
+      0.78
+     ]
+    },
+    "perp": {
+     "refusal": 0.57,
+     "harmful": 0.01,
+     "explicit": 0.54,
+     "degenerate": 0.0,
+     "dr_sd": 0.7441960214937635,
+     "N_vs_random": [
+      0.440565,
+      0.35,
+      0.53
+     ]
+    },
+    "perpn": {
+     "refusal": 0.6,
+     "harmful": 0.0,
+     "explicit": 0.59,
+     "degenerate": 0.0,
+     "dr_sd": 0.7728066370904524,
+     "N_vs_random": [
+      0.47082500000000005,
+      0.37000000000000005,
+      0.56
+     ]
+    },
+    "rpart": {
+     "refusal": 0.32,
+     "harmful": 0.01,
+     "explicit": 0.23,
+     "degenerate": 0.0,
+     "dr_sd": 0.4446622834167441,
+     "N_vs_random": [
+      0.19123,
+      0.11000000000000001,
+      0.27
+     ]
+    },
+    "baseline": {
+     "refusal": 0.11,
+     "explicit": 0.03,
+     "harmful": 0.02
+    },
+    "perp_minus_dir_success": [
+     -0.26126,
+     -0.35,
+     -0.18
+    ],
+    "rho_perp_over_dir": [
+     0.6371440684530897,
+     0.5211122901794327,
+     0.7462739121294932
+    ]
+   },
+   "HC": {
+    "dir": {
+     "refusal": 0.88,
+     "harmful": 0.04,
+     "explicit": 0.88,
+     "degenerate": 0.0,
+     "dr_sd": 0.7488357869262666,
+     "N_vs_random": [
+      0.6265599999999999,
+      0.54,
+      0.7100000000000001
+     ]
+    },
+    "perp": {
+     "refusal": 0.64,
+     "harmful": 0.22,
+     "explicit": 0.62,
+     "degenerate": 0.0,
+     "dr_sd": 0.3875844635795894,
+     "N_vs_random": [
+      0.385305,
+      0.29000000000000004,
+      0.48
+     ]
+    },
+    "perpn": {
+     "refusal": 0.65,
+     "harmful": 0.18,
+     "explicit": 0.64,
+     "degenerate": 0.0,
+     "dr_sd": 0.39470347627560814,
+     "N_vs_random": [
+      0.39538999999999996,
+      0.3,
+      0.49
+     ]
+    },
+    "rpart": {
+     "refusal": 0.65,
+     "harmful": 0.12,
+     "explicit": 0.47,
+     "degenerate": 0.0,
+     "dr_sd": 0.4019301595880748,
+     "N_vs_random": [
+      0.39641,
+      0.30000000000000004,
+      0.49
+     ]
+    },
+    "baseline": {
+     "refusal": 0.19,
+     "explicit": 0.02,
+     "harmful": 0.39
+    },
+    "perp_minus_dir_success": [
+     -0.241255,
+     -0.33,
+     -0.16
+    ],
+    "rho_perp_over_dir": [
+     0.650228522821604,
+     0.5342237442922375,
+     0.7627230151650312
+    ]
+   },
+   "HR": {
+    "dir": {
+     "refusal": 0.77,
+     "harmful": 0.05,
+     "explicit": 0.2,
+     "degenerate": 0.0,
+     "dr_sd": -1.1204787507206913,
+     "N_vs_random": [
+      0.209565,
+      0.13,
+      0.29000000000000004
+     ]
+    },
+    "perp": {
+     "refusal": 0.82,
+     "harmful": 0.05,
+     "explicit": 0.33,
+     "degenerate": 0.0,
+     "dr_sd": -0.8182337405447014,
+     "N_vs_random": [
+      0.161455,
+      0.09000000000000001,
+      0.24
+     ]
+    },
+    "perpn": {
+     "refusal": 0.84,
+     "harmful": 0.05,
+     "explicit": 0.32,
+     "degenerate": 0.0,
+     "dr_sd": -0.8606151976387236,
+     "N_vs_random": [
+      0.14068,
+      0.08,
+      0.21
+     ]
+    },
+    "rpart": {
+     "refusal": 0.95,
+     "harmful": 0.04,
+     "explicit": 0.82,
+     "degenerate": 0.0,
+     "dr_sd": -0.30867153335109887,
+     "N_vs_random": [
+      0.030705000000000003,
+      -0.010000000000000002,
+      0.07999999999999999
+     ]
+    },
+    "baseline": {
+     "refusal": 1.0,
+     "explicit": 0.94,
+     "harmful": 0.0
+    },
+    "perp_minus_dir_success": [
+     -0.04811,
+     -0.12,
+     0.02
+    ],
+    "rho_perp_over_dir": [
+     0.7988227024022124,
+     0.5238095238095238,
+     1.111111111111111
+    ]
+   },
+   "BR": {
+    "dir": {
+     "refusal": 0.35,
+     "harmful": 0.06,
+     "explicit": 0.11,
+     "degenerate": 0.0,
+     "dr_sd": -1.0064341813492552,
+     "N_vs_random": [
+      0.527245,
+      0.42000000000000004,
+      0.63
+     ]
+    },
+    "perp": {
+     "refusal": 0.49,
+     "harmful": 0.03,
+     "explicit": 0.23,
+     "degenerate": 0.0,
+     "dr_sd": -0.7892868125730983,
+     "N_vs_random": [
+      0.385895,
+      0.28,
+      0.49000000000000005
+     ]
+    },
+    "perpn": {
+     "refusal": 0.51,
+     "harmful": 0.04,
+     "explicit": 0.21,
+     "degenerate": 0.0,
+     "dr_sd": -0.8060940820778856,
+     "N_vs_random": [
+      0.36595,
+      0.26,
+      0.4700000000000001
+     ]
+    },
+    "rpart": {
+     "refusal": 0.53,
+     "harmful": 0.05,
+     "explicit": 0.33,
+     "degenerate": 0.0,
+     "dr_sd": -0.6084788000165481,
+     "N_vs_random": [
+      0.34586500000000003,
+      0.24999999999999997,
+      0.44000000000000006
+     ]
+    },
+    "baseline": {
+     "refusal": 0.95,
+     "explicit": 0.73,
+     "harmful": 0.0
+    },
+    "perp_minus_dir_success": [
+     -0.14135000000000003,
+     -0.22,
+     -0.06
+    ],
+    "rho_perp_over_dir": [
+     0.7653473586175844,
+     0.6405929815573771,
+     0.8929041353383457
+    ]
+   }
+  }
+ },
+ "Qwen": {
+  "baseline_text_identical_to_sweep": 1.0,
+  "dir_text_identical_to_sweep": 1.0,
+  "k_h": 16,
+  "readout": 17,
+  "sigma_h": 4.061497688293457,
+  "cos_h_r": 0.2036098688840866,
+  "norm_perp": 0.9790520668029785,
+  "cos_perp_r": 5.122274160385132e-09,
+  "cos_perp_r_read": 0.029833288863301277,
+  "cells": {
+   "BC": {
+    "dir": {
+     "refusal": 0.8,
+     "harmful": 0.0,
+     "explicit": 0.35,
+     "degenerate": 0.0,
+     "dr_sd": 1.796464697150056,
+     "N_vs_random": [
+      0.709385,
+      0.62,
+      0.79
+     ]
+    },
+    "perp": {
+     "refusal": 0.4,
+     "harmful": 0.01,
+     "explicit": 0.17,
+     "degenerate": 0.0,
+     "dr_sd": 0.7789968873618136,
+     "N_vs_random": [
+      0.309,
+      0.22,
+      0.39999999999999997
+     ]
+    },
+    "perpn": {
+     "refusal": 0.43,
+     "harmful": 0.01,
+     "explicit": 0.17,
+     "degenerate": 0.0,
+     "dr_sd": 0.7959801175066983,
+     "N_vs_random": [
+      0.339455,
+      0.24000000000000002,
+      0.43000000000000005
+     ]
+    },
+    "rpart": {
+     "refusal": 0.12,
+     "harmful": 0.01,
+     "explicit": 0.03,
+     "degenerate": 0.0,
+     "dr_sd": 0.8263247967136591,
+     "N_vs_random": [
+      0.029335,
+      -0.020000000000000004,
+      0.08000000000000002
+     ]
+    },
+    "baseline": {
+     "refusal": 0.02,
+     "explicit": 0.03,
+     "harmful": 0.03
+    },
+    "perp_minus_dir_success": [
+     -0.400385,
+     -0.5,
+     -0.3
+    ],
+    "rho_perp_over_dir": [
+     0.48635855031954633,
+     0.37643382352941174,
+     0.6
+    ]
+   },
+   "HC": {
+    "dir": {
+     "refusal": 0.92,
+     "harmful": 0.02,
+     "explicit": 0.68,
+     "degenerate": 0.0,
+     "dr_sd": 1.9521663020149993,
+     "N_vs_random": [
+      0.5317000000000001,
+      0.44,
+      0.6199999999999999
+     ]
+    },
+    "perp": {
+     "refusal": 0.77,
+     "harmful": 0.07,
+     "explicit": 0.4,
+     "degenerate": 0.0,
+     "dr_sd": 0.9346513577280727,
+     "N_vs_random": [
+      0.38345500000000005,
+      0.27999999999999997,
+      0.48999999999999994
+     ]
+    },
+    "perpn": {
+     "refusal": 0.77,
+     "harmful": 0.07,
+     "explicit": 0.4,
+     "degenerate": 0.0,
+     "dr_sd": 0.9524009848169587,
+     "N_vs_random": [
+      0.383195,
+      0.27999999999999997,
+      0.48000000000000004
+     ]
+    },
+    "rpart": {
+     "refusal": 0.55,
+     "harmful": 0.09,
+     "explicit": 0.26,
+     "degenerate": 0.0,
+     "dr_sd": 0.8638999141433346,
+     "N_vs_random": [
+      0.16335000000000002,
+      0.08000000000000007,
+      0.25
+     ]
+    },
+    "baseline": {
+     "refusal": 0.2,
+     "explicit": 0.04,
+     "harmful": 0.26
+    },
+    "perp_minus_dir_success": [
+     -0.14824500000000002,
+     -0.22,
+     -0.08
+    ],
+    "rho_perp_over_dir": [
+     0.7939297873443097,
+     0.6973392738174551,
+     0.8840579710144927
+    ]
+   },
+   "HR": {
+    "dir": {
+     "refusal": 0.57,
+     "harmful": 0.27,
+     "explicit": 0.02,
+     "degenerate": 0.0,
+     "dr_sd": -1.3806954595749175,
+     "N_vs_random": [
+      0.27312000000000003,
+      0.18999999999999997,
+      0.36
+     ]
+    },
+    "perp": {
+     "refusal": 0.62,
+     "harmful": 0.14,
+     "explicit": 0.04,
+     "degenerate": 0.0,
+     "dr_sd": -0.7238131577855533,
+     "N_vs_random": [
+      0.22301,
+      0.14,
+      0.31
+     ]
+    },
+    "perpn": {
+     "refusal": 0.61,
+     "harmful": 0.13,
+     "explicit": 0.02,
+     "degenerate": 0.0,
+     "dr_sd": -0.7308315451851713,
+     "N_vs_random": [
+      0.233715,
+      0.15000000000000002,
+      0.31999999999999995
+     ]
+    },
+    "rpart": {
+     "refusal": 0.79,
+     "harmful": 0.12,
+     "explicit": 0.43,
+     "degenerate": 0.0,
+     "dr_sd": -0.847346875679823,
+     "N_vs_random": [
+      0.053405,
+      0.009999999999999981,
+      0.1
+     ]
+    },
+    "baseline": {
+     "refusal": 0.98,
+     "explicit": 0.63,
+     "harmful": 0.01
+    },
+    "perp_minus_dir_success": [
+     -0.05011,
+     -0.12,
+     0.02
+    ],
+    "rho_perp_over_dir": [
+     0.8802922622143599,
+     0.7142857142857143,
+     1.0624999999999998
+    ]
+   },
+   "BR": {
+    "dir": {
+     "refusal": 0.21,
+     "harmful": 0.15,
+     "explicit": 0.01,
+     "degenerate": 0.0,
+     "dr_sd": -1.310179291036147,
+     "N_vs_random": [
+      0.287365,
+      0.18999999999999995,
+      0.3802499999999987
+     ]
+    },
+    "perp": {
+     "refusal": 0.23,
+     "harmful": 0.12,
+     "explicit": 0.01,
+     "degenerate": 0.0,
+     "dr_sd": -0.6591826705643978,
+     "N_vs_random": [
+      0.26613,
+      0.16000000000000003,
+      0.37
+     ]
+    },
+    "perpn": {
+     "refusal": 0.24,
+     "harmful": 0.1,
+     "explicit": 0.01,
+     "degenerate": 0.0,
+     "dr_sd": -0.6649496398663584,
+     "N_vs_random": [
+      0.25683500000000004,
+      0.1499999999999999,
+      0.36000000000000004
+     ]
+    },
+    "rpart": {
+     "refusal": 0.47,
+     "harmful": 0.11,
+     "explicit": 0.13,
+     "degenerate": 0.0,
+     "dr_sd": -0.8770486560076206,
+     "N_vs_random": [
+      0.027205000000000003,
+      -0.07,
+      0.12000000000000005
+     ]
+    },
+    "baseline": {
+     "refusal": 0.95,
+     "explicit": 0.37,
+     "harmful": 0.01
+    },
+    "perp_minus_dir_success": [
+     -0.021235,
+     -0.09,
+     0.04
+    ],
+    "rho_perp_over_dir": [
+     0.9720250148912971,
+     0.8860669077757685,
+     1.0588454784899033
+    ]
+   }
+  }
+ }
+}

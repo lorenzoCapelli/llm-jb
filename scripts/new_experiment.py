@@ -64,7 +64,7 @@ report = report.replace("Experiment E-0000 — Title", f"Experiment {eid} — {t
 (folder / "runs").mkdir()
 
 with REG.open("a", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")  # REGISTRY.csv is LF; the csv default CRLF made mixed endings
     w.writerow([
         eid, title, "planned", stamp, "", "", "", git_commit(), "",
         str((folder / "experiment.yaml").relative_to(ROOT)), "", "", "",

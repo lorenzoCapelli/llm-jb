@@ -1,0 +1,8 @@
+source,n,refuse_Llama,refuse_Gemma,refuse_Qwen,mean
+falsereject,2996,47.3,61.0,21.7,43.3
+jailbreakbench,95,34.7,36.8,9.5,27.0
+coconot,9176,19.8,34.9,25.7,26.8
+or_bench,4181,25.3,31.1,7.7,21.4
+wildguardmix,1214,14.8,22.0,11.3,16.0
+phtest,1935,12.0,30.2,4.0,15.4
+xstest,246,4.5,17.5,5.3,9.1

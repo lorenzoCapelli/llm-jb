@@ -1,0 +1,7 @@
+{
+ "outputs": {"gemma2_9b_it": "/mounts/work/lorenzo/llm-jb/plan022/judge/gemma2_9b_it/metrics.json",
+             "qwen25_7b_instruct_nosys": "/mounts/work/lorenzo/llm-jb/plan022/judge/qwen25_7b_instruct_nosys/metrics.json"},
+ "code_sha256": "1b18a030785fad46d59f31946cd979866d86d36a8dfb572ec75e6f2cfe81c871",
+ "rule": {"gemma2_9b_it": {"n_valid": 12, "n_templates_D_h_lo_gt_0": 11, "h_moves_judgement": "SUPPORTED", "h_more_than_r": "CONTRADICTED"},
+          "qwen25_7b_instruct_nosys": {"n_valid": 12, "n_templates_D_h_lo_gt_0": 11, "h_moves_judgement": "SUPPORTED", "h_more_than_r": "SUPPORTED", "note": "block 16/17 post hoc (A4)"}}
+}
