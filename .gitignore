@@ -1,0 +1,48 @@
+# env
+.env
+.venv/
+env/
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# data / artifacts (never commit weights, dataset cache, activations)
+data/cache/
+data/raw/
+# refusal-cells pipeline outputs (prompts, responses, labels, reports with
+# prompt text): rebuilt from source, never committed.
+data/refusal_cells*/
+artifacts/*
+!artifacts/README.md
+!artifacts/manifest.jsonl
+outputs/
+logs/
+*.safetensors
+*.zarr/
+
+# editor / os
+.DS_Store
+.vscode/
+.idea/
+
+# notebooks
+.ipynb_checkpoints/
+
+# reference repos — keep external clones out of the tracked research tree;
+# guard against an accidental in-tree clone. They contain example harmful
+# prompts that must never enter our tracked files.
+external/
+ref/
+
+# Local/private runtime and handoff snapshots
+.local/
+.cortexdb/
+.env.*
+!.env.example
+context/session_archive/

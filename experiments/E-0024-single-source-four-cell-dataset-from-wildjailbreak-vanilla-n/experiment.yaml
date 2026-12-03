@@ -1,0 +1,48 @@
+experiment_id: E-0024
+title: "Single-source four-cell dataset from WildJailbreak vanilla (no system prompt)"
+status: running
+created_at: "2026-11-01T17:20:14.112489+00:00"
+parent_experiment: null
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Fill HR/HC/BC/BR from one source with natural behaviour, no system prompt"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "a30e34889adfba495e710b75a4fa47c16502925a"
+  git_dirty: true
+  code_entrypoint: "python -m llm_jb.refusal_cells; llm_jb.data.cells.build"
+  command: "--config configs/refusal_cells_wjb.yaml collect|dedup|judge_harm|generate|judge_refusal|judge_content|judge_response_harm"
+  environment_lock: "conda env refusal-cells"
+  dataset_ids: ["D-0003", "D-0004"]
+  dataset_fingerprints: {D-0003: "7bffcfb269e1e7764bafe4f76f1aec9cebdd1f8b6150cded62c3ef21538365f3", D-0004: "603838bd51bdb186a33b10eadae0d07bb936ec98966e74cec3eff20c27c17f75"}
+  config_files: ["configs/refusal_cells_wjb.yaml"]
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: [0]
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "8 GPUs"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: ["A-0174"]
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

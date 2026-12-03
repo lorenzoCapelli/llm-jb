@@ -1,0 +1,60 @@
+experiment_id: E-0139
+title: PLAN-021 phase 2 Qwen harm steering h_FE h and h_FE perp r on U* with r readout
+status: complete_exploratory
+created_at: '2026-11-27T15:35:09.261084+00:00'
+parent_experiment: E-0138
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: 'PLAN-021 phase 2: h_FE / h / h_FE perp r steering on U* at k_FE 13, dose-response, behaviour and r(17) readout
+    on Qwen'
+  expected_information_gain: ''
+provenance:
+  git_commit: 93a09caa3f8ca043eda1fe0cf23c28404e427438
+  git_dirty: true
+  code_entrypoint: scripts/plan009_steer.py
+  command: LLMJB_MODEL=qwen25_7b_instruct_nosys PYTHONPATH=src:scripts python scripts/plan009_steer.py --exp h --phase prep|gen|judge|score
+    (world 4; plan021/run_steer.sh)
+  environment_lock: ''
+  dataset_ids:
+  - D-0003
+  - D-0004
+  dataset_fingerprints: {}
+  config_files: []
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds:
+  - 11
+  - 1009
+  - 2003
+  - 3001
+  repetitions: 1
+  success_criteria:
+  - PLAN-021 Q4-Q7 (fixed before data)
+  failure_criteria: []
+compute:
+  device: 4x GPU (dynamic pick, shared)
+  host_or_cluster: ''
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids:
+  - A-0840
+  - A-0841
+  - A-0842
+  - A-0843
+  - A-0844
+  - A-0845
+  logs:
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/steer.log
+result:
+  completed_at: '2026-11-27'
+  primary_metric: N(h_FE) BC at alpha* 16; delta r(17)
+  primary_value: BC .49 [.38,.59]; HR .12 [.02,.22]; Alpaca h_FE - h +.31; dr17 BC +1.56 sigma, HR -1.87 sigma (randoms <=
+    .5)
+  status: pass
+  interpretation: 'Pattern repeats: +h_FE moves r toward refusal and induces refusal broadly; -h_FE moves r as much but releases
+    little refusal (asymmetry), surface opening removed (prefix .96 vs WildGuard .31). alpha 32 excluded by D2 reading check.'
+  decision: Q1, Q4, Q5, Q6 met -> pattern repeated (PLAN-021 rule). Phases 3-4 pending Lorenzo.

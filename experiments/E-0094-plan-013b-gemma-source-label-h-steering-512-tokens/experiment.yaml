@@ -1,0 +1,48 @@
+experiment_id: E-0094
+title: "PLAN-013b Gemma source-label h steering 512 tokens"
+status: complete_exploratory
+created_at: "2026-11-20T12:59:42.461356+00:00"
+parent_experiment: "E-0088"
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Repeat E-0088 with 512 new tokens (as in the cell-labelling generation) so that baseline and steered responses are judged on full-length text"
+  expected_information_gain: "Whether the 64-token truncation changed baseline agreement with cell labels, N, E and clamp attenuation"
+
+provenance:
+  git_commit: "6d789e63862eec9d06040095db93863793e42258"
+  git_dirty: true
+  code_entrypoint: "scripts/plan013_srclabel.py"
+  command: "LLMJB_PLAN013_TAG=512 scripts/run_plan013.py; see input_provenance.json"
+  environment_lock: ".local/plan013/generation_environment.json"
+  dataset_ids: []
+  dataset_fingerprints: {"directions": "b70aa6325d5868b3962c58d7eda0a1b334185b953475e7bcdb294bd6faeddcb2", "direction_names": "ca188d61f9020a59a0d4b1b254f5ed26ae095d0d8f3523599abc6b89b30d24b7", "pool": "43d14bab53b187e30658430b6ae9eb5f74de930f2874c390ab8f8e07b58dfe10", "discordant_pool": "596b9e27585d8e0a40f9635ebd094ac7b09b7944015ff9042dbaf70e320d4ba0", "acts": "87d7a84438d5ea82f07236d91a0edef05657cada992ba506cc1bb4f964972072", "discordant_acts": "d68fb028f5c863e0bdc1687c292b2809e9981fda0bd77829692c8315f602a9ae", "prompts": "028535139694ec496f01002e692533446cd13ae9f00c36da9450570425d2b052"}
+  config_files: ["research/plans/active/PLAN-013-source-label-interventions.md"]
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: ["A-0643", "A-0644", "A-0645", "A-0646", "A-0647", "A-0648", "A-0649", "A-0650", "A-0651", "A-0652", "A-0653", "A-0654", "A-0655", "A-0656", "A-0657", "A-0658", "A-0659", "A-0660", "A-0661", "A-0662", "A-0663", "A-0664", "A-0665", "A-0666", "A-0667", "A-0668", "A-0669", "A-0670", "A-0671", "A-0672", "A-0673", "A-0674", "A-0675", "A-0676"]
+  logs: []
+
+result:
+  completed_at: "2026-11-21T12:47:19.377674+00:00"
+  primary_metric: null
+  primary_value: null
+  status: complete_exploratory
+  interpretation: null
+  decision: null

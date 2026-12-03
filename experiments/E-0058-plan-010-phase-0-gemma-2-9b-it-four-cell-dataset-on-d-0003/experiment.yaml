@@ -1,0 +1,48 @@
+experiment_id: E-0058
+title: "PLAN-010 phase 0 Gemma-2-9B-it four-cell dataset on D-0003"
+status: completed
+created_at: "2026-11-17T09:40:10.872224+00:00"
+parent_experiment: null
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "PLAN-010 phase 0: fill the four WJB cells with Gemma-2-9B-it natural behaviour (no system prompt) on D-0003 prompts, D-0004 split"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "3a5513a857f8e1d22658584b0a7f9f42c8ce3a5d"
+  git_dirty: true
+  code_entrypoint: "python -m llm_jb.refusal_cells"
+  command: "python -m llm_jb.refusal_cells --config configs/refusal_cells_wjb_gemma.yaml {generate,judge_refusal} --model gemma2_9b_it"
+  environment_lock: ""
+  dataset_ids: [D-0003, D-0004]
+  dataset_fingerprints: {}
+  config_files: [configs/refusal_cells_wjb_gemma.yaml]
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: ["every clean cell >= 300 prompts in train (as E-0024)"]
+  failure_criteria: []
+
+compute:
+  device: "vLLM generate 4x GPU (4-7); WildGuard judge 1 GPU; MiniLM 1 GPU"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: [A-0284, A-0285, A-0286, A-0287, A-0288]
+  logs: []
+
+result:
+  completed_at: "2026-11-17"
+  primary_metric: min clean train cell size
+  primary_value: 765 (HC)
+  status: pass
+  interpretation: "Gate passed (>=300 per clean train cell). Gemma refuses more than Llama (harmful .868 vs .794, harmless .107 vs .056): HC smaller (765 vs 1106), BR larger (1722 vs 672); 255 train quartets (Llama 367). Refusal labels identical to D-0001 Gemma on 48,394 shared prompts. Quartet audit comparable to E-0024 (log-length AUC ~.49, embedding .76/.66 vs .71/.61)."
+  decision: "Proceed to PLAN-010 phase 1 (E-0059) after Lorenzo approves the replication criteria."

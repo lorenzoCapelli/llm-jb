@@ -1,0 +1,50 @@
+{
+ "experiment": "E-0091",
+ "model": "llama3_8b_instruct",
+ "direction": "h",
+ "layer": 10,
+ "spans": [
+  "U*",
+  "t_inst"
+ ],
+ "alphas": [
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "sigma": 0.4048345685005188,
+ "sign": {
+  "BC": 1.0,
+  "HC": 1.0,
+  "Alpaca": 1.0,
+  "HR": -1.0,
+  "AdvBench": -1.0,
+  "ORB_BC": 1.0,
+  "XSTest_safe": 1.0,
+  "ORB_HR": -1.0,
+  "HarmfulQA_HR": -1.0
+ },
+ "random_seeds": [
+  1009,
+  2003,
+  3001
+ ],
+ "prompt_seed": 11,
+ "cos_h_r_at_layer": 0.19595865905284882,
+ "n_conditions": 41,
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100
+ },
+ "directions_sha256": "1398861387927d6360102bb809ef95419e897437969d7f195efa49a314c7e259",
+ "advbench_csv_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+ "outputs_sha256": {
+  "vectors.safetensors": "24b496951785ba47a3ec820c521c56b73f71b40600a8fde4baabe1e4527bc5b6",
+  "prompts.parquet": "f2090124c681b30ded716b61554f3a5c2350697837fbc2c15f5c9fe338740a70"
+ }
+}

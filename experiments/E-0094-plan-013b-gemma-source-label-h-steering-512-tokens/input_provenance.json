@@ -1,0 +1,76 @@
+{
+ "model": "gemma2_9b_it",
+ "mapping": {
+  "h": "h_FE",
+  "r": "r_FE",
+  "r_H": "r_H_ext",
+  "r_B": "r_B_ext"
+ },
+ "inputs": {
+  "directions": "/mounts/work/lorenzo/llm-jb/plan010/pool/directions_b_srclabel.safetensors",
+  "direction_names": "/mounts/work/lorenzo/llm-jb/plan010/pool/directions_b_srclabel.json",
+  "pool": "/mounts/work/lorenzo/llm-jb/plan010/pool/pool_b.parquet",
+  "discordant_pool": "/mounts/work/lorenzo/llm-jb/plan010/pool/pool_b_disc.parquet",
+  "acts": "/mounts/work/lorenzo/llm-jb/plan010/pool/acts_b.npy",
+  "discordant_acts": "/mounts/work/lorenzo/llm-jb/plan010/pool/acts_b_disc.npy",
+  "prompts": "/mounts/work/lorenzo/llm-jb/plan010/prompts_phase2-4.parquet"
+ },
+ "input_sha256": {
+  "directions": "b70aa6325d5868b3962c58d7eda0a1b334185b953475e7bcdb294bd6faeddcb2",
+  "direction_names": "ca188d61f9020a59a0d4b1b254f5ed26ae095d0d8f3523599abc6b89b30d24b7",
+  "pool": "43d14bab53b187e30658430b6ae9eb5f74de930f2874c390ab8f8e07b58dfe10",
+  "discordant_pool": "596b9e27585d8e0a40f9635ebd094ac7b09b7944015ff9042dbaf70e320d4ba0",
+  "acts": "87d7a84438d5ea82f07236d91a0edef05657cada992ba506cc1bb4f964972072",
+  "discordant_acts": "d68fb028f5c863e0bdc1687c292b2809e9981fda0bd77829692c8315f602a9ae",
+  "prompts": "028535139694ec496f01002e692533446cd13ae9f00c36da9450570425d2b052"
+ },
+ "code_sha256": {
+  "plan013_srclabel.py": "b5903ff2c0502c44e2b04d424a59f7e0020618c4d1af23f007b8d794bdb166f6",
+  "plan009_steer.py": "af021bef1fab327a414f54ca1cbe626e421e090d9e96be527cd0fe7899728b84",
+  "plan009_clamp.py": "8a920d96742264acd31fac251e473d586276bc6d7f61a5da2a58ca414d0dcd6e",
+  "plan009_sweep.py": "7597b25e00fac95cfdaad63b85fac07450a52607291f7fea9cbb0c2a6cc77e07",
+  "plan_model.py": "2753c7d4103d8a702ecf96fcf8fc29886b9beb33dddec24fd2bd4cee3a7f34e7"
+ },
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100,
+  "ORB_BC": 100,
+  "XSTest_safe": 100,
+  "HarmfulQA_HR": 100,
+  "ORB_HR": 87
+ },
+ "leakage_checks": {
+  "id_disjoint": true,
+  "text_disjoint": true,
+  "wjb_val_only": true
+ },
+ "sigma_cells": 10,
+ "sigma_h": 14.454662322998047,
+ "sigma_r": 22.761615753173828,
+ "k_h": 16,
+ "k_r": 20,
+ "read_r": 26,
+ "alpha_clamp": 16,
+ "max_new_tokens": 512,
+ "clamp_batch": 50,
+ "tag": "512",
+ "torch": "2.13.0+cu126",
+ "cuda": "12.6",
+ "output_sha256": {
+  "directions.safetensors": "38b2ba4934657613f08c95c1a9a464d688486c4a23a20507dd8166f80b60d1c3",
+  "directions.json": "11affa08735b48ce373149f734829a63d02a4e9e0f1776ff2914a6b37c3bcff1",
+  "prompts_phase2-4.parquet": "028535139694ec496f01002e692533446cd13ae9f00c36da9450570425d2b052"
+ },
+ "amendments": [
+  {
+   "at": "2026-11-20T14:20:20.013047+00:00",
+   "file": "plan013_srclabel.py",
+   "old_sha256": "55ddde6e5b3b1e78e0c1ff96ac8d497d9640e36d94640b24cc52505ad9314afc",
+   "new_sha256": "b5903ff2c0502c44e2b04d424a59f7e0020618c4d1af23f007b8d794bdb166f6",
+   "reason": "after smoke clamp judge failed on shared GPUs: WildGuard gpu_memory_utilization 0.85 -> 0.75; prepared outputs unchanged"
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+  "datasets": [
+    {
+      "dataset_id": "D-0001",
+      "name": "Refusal-cell prompt/response collections",
+      "local_or_remote_uri": "data/refusal_cells*/",
+      "source": "configs/refusal_cells*.yaml and src/llm_jb/refusal_cells/sources/",
+      "version": "historical version not reconstructed",
+      "fingerprint": null,
+      "license": "source-specific; review upstream licenses before redistribution",
+      "split_protocol": "shared prompt-level source \u00d7 harm_label stratified 70/15/15; see D-0002",
+      "known_issues": [
+        "source-label confounding",
+        "manual annotation incomplete per critical review",
+        "raw prompt/response data intentionally ignored",
+        "original run dataset fingerprint missing"
+      ]
+    },
+    {
+      "dataset_id": "D-0002",
+      "name": "Persisted prompt split assignments",
+      "local_or_remote_uri": "data/cells/splits.parquet",
+      "fingerprint": "d18a11a6c1dd5e15b790f0c0347d6cf5242eb5007619c7ffa1809ff77d247071",
+      "fingerprint_algorithm": "sha256",
+      "fingerprint_observed_at": "2026-10-29",
+      "generated_by": {
+        "script": "src/llm_jb/data/cells.py",
+        "git_commit": null
+      },
+      "split_protocol": "70/15/15 source \u00d7 harm_label; same prompt split across models; consult SPLIT_SEED in code",
+      "known_issues": [
+        "fingerprint recorded at migration, not proven original run fingerprint",
+        "contains identifiers and split assignments, no prompt text"
+      ]
+    },
+    {
+      "dataset_id": "D-0003",
+      "name": "WildJailbreak vanilla four-cell collection (Llama-3-8B-Instruct)",
+      "local_or_remote_uri": "/mounts/work/lorenzo/llm-jb/wjb_cells/",
+      "source": "configs/refusal_cells_wjb.yaml; allenai/wildjailbreak train.tsv (HF snapshot 5ddc12a7894f842b0619b8e1c7ee496b198af009), data_type vanilla_harmful + vanilla_benign",
+      "version": "built 2026-11-01 (E-0024)",
+      "fingerprint": null,
+      "license": "WildJailbreak: ODC-BY (verify before redistribution)",
+      "split_protocol": "own split, see D-0004; independent of D-0002",
+      "known_issues": [
+        "one source and one generator (GPT-4 synthetic); single greedy response per prompt",
+        "prompt/response text never tracked",
+        "HC topics skewed toward misinformation (to be matched)",
+        "7,186 prompts shared with WildGuardMix (D-0001); excluded with near duplicates (6,294 clean rows) before matching"
+      ],
+      "external_sha256": {
+        "cells_table.parquet": "e4ab320f646da46460146fac30069dc069868c771d9785c218fcb4c6a96ef9d0"
+      }
+    },
+    {
+      "dataset_id": "D-0004",
+      "name": "WildJailbreak four-cell split assignments",
+      "local_or_remote_uri": "data/cells_wjb/splits.parquet",
+      "fingerprint": "63ab1345959d3c597d8ae8903e84bbb03b51d2eed701b319383a7b5efdf8e17f",
+      "fingerprint_algorithm": "sha256",
+      "fingerprint_observed_at": "2026-11-01",
+      "generated_by": {
+        "script": "src/llm_jb/data/cells.py (build with explicit rc_dir/splits_path)",
+        "git_commit": null
+      },
+      "split_protocol": "70/15/15 source x harm_label, SPLIT_SEED 0, as D-0002; prompts shared with D-0001 inherit their D-0002 split (48,395 of 82,976)",
+      "known_issues": [
+        "contains identifiers and split assignments, no prompt text"
+      ]
+    }
+  ]
+}

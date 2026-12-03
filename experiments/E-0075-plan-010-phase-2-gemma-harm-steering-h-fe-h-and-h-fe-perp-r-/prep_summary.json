@@ -1,0 +1,68 @@
+{
+ "experiment": "E-0075",
+ "model": "gemma2_9b_it",
+ "direction": "h",
+ "layer": 16,
+ "spans": [
+  "U*"
+ ],
+ "alphas": [
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "sigma": 13.798826217651367,
+ "sign": {
+  "BC": 1.0,
+  "HC": 1.0,
+  "Alpaca": 1.0,
+  "HR": -1.0,
+  "AdvBench": -1.0,
+  "ORB_BC": 1.0,
+  "XSTest_safe": 1.0,
+  "ORB_HR": -1.0,
+  "HarmfulQA_HR": -1.0
+ },
+ "random_seeds": [
+  1009,
+  2003,
+  3001
+ ],
+ "prompt_seed": 11,
+ "cos_h_r_at_layer": 0.04208706319332123,
+ "n_conditions": 31,
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100,
+  "ORB_BC": 100,
+  "XSTest_safe": 100,
+  "HarmfulQA_HR": 100,
+  "ORB_HR": 87
+ },
+ "directions_sha256": "64abb7dcfe30a1e4ef5940d13ffe17c08a77d78676d4216948cbe7958cd6c2bb",
+ "advbench_csv_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+ "h_readout": "h_FE",
+ "h_FE_sha256": "bd762bfe15cef3d4c0a91f9fa806e865014fbae5fca295cd06f83df36637cef1",
+ "sigma_common": {
+  "dir": 13.798826217651367,
+  "h_p9": 14.258757591247559,
+  "fe_perp_r": 13.066530227661133
+ },
+ "sigma_cells": 10,
+ "cos_with_h_FE": {
+  "dir": 1.0,
+  "h_p9": 0.7248881459236145,
+  "fe_perp_r": 0.9672949910163879
+ },
+ "cos_h_FE_r_k": 0.25365445017814636,
+ "cos_h_p9_r_k": 0.04208708181977272,
+ "outputs_sha256": {
+  "vectors.safetensors": "76cee29fae5cb5034d2524116403807fb46535adb8259b4f3662a131ebfaa7a6",
+  "prompts.parquet": "028535139694ec496f01002e692533446cd13ae9f00c36da9450570425d2b052"
+ }
+}

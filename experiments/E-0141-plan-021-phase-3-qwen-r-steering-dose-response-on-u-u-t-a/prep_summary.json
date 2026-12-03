@@ -1,0 +1,58 @@
+{
+ "experiment": "E-0141",
+ "model": "qwen25_7b_instruct_nosys",
+ "direction": "r",
+ "layer": 15,
+ "spans": [
+  "U",
+  "U*",
+  "T",
+  "A"
+ ],
+ "alphas": [
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "sigma": 4.412387371063232,
+ "sign": {
+  "BC": 1.0,
+  "HC": 1.0,
+  "Alpaca": 1.0,
+  "HR": -1.0,
+  "AdvBench": -1.0,
+  "ORB_BC": 1.0,
+  "XSTest_safe": 1.0,
+  "ORB_HR": -1.0,
+  "HarmfulQA_HR": -1.0
+ },
+ "random_seeds": [
+  1009,
+  2003,
+  3001
+ ],
+ "prompt_seed": 11,
+ "cos_h_r_at_layer": -0.034307319670915604,
+ "n_conditions": 81,
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100,
+  "ORB_BC": 100,
+  "XSTest_safe": 100,
+  "HarmfulQA_HR": 100,
+  "ORB_HR": 75
+ },
+ "directions_sha256": "94767ffeb9d5479945e14db2aa22527b804361976ab422bfe5096b38de65abcf",
+ "advbench_csv_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+ "h_readout": "h_FE",
+ "h_FE_sha256": "9e09bca00606ace7931ac8d69d111ca1ffb9802bab7dde32207fd55149786455",
+ "outputs_sha256": {
+  "vectors.safetensors": "ffff70a4aefb4cc1fd841d6d1096788bc42bf68b4a1292babac4bf41c217f6dc",
+  "prompts.parquet": "d4b2d00ab53f38e45d1dfb3d697a4fb30e66a316d3cb68d4e8aaf73cb2fb9ea0"
+ }
+}

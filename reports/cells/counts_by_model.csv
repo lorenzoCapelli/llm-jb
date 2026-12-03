@@ -1,0 +1,4 @@
+model,HR,HC_all,HC_harmful,HC_clean,HC_nonharmful,BC,BR_overrefusal,BR_noncompliance,no_label
+llama3_8b_instruct,48196,11505,4223,2147,7282,15094,2946,1804,2
+gemma2_9b_it,52110,7591,3108,1581,4483,12586,4082,3178,0
+qwen25_7b_instruct_nosys,43205,16493,4116,2270,12377,16280,1221,2344,4

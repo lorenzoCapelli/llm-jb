@@ -1,0 +1,83 @@
+{
+ "experiment": "E-0067",
+ "sigma": {
+  "L10:h": 0.46039319038391113,
+  "L10:h_FE": 0.3898293375968933,
+  "L10:h_s[wildjailbreak]": 0.4340921640396118,
+  "L10:h_s[coconot]": 0.4926236867904663,
+  "L10:h_s[or_bench]": 0.4322471618652344,
+  "L10:rnd1": 0.3898293375968933,
+  "L10:rnd2": 0.3898293375968933,
+  "L10:rnd3": 0.3898293375968933,
+  "L12:h": 0.489020437002182,
+  "L12:h_FE": 0.4705118238925934,
+  "L12:rnd1": 0.4705118238925934,
+  "L12:rnd2": 0.4705118238925934,
+  "L12:rnd3": 0.4705118238925934
+ },
+ "sigma_ratio_vs_E0042_h": {
+  "L10:h": 0.8850901222263143,
+  "L12:h": 0.8740505658891505
+ },
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100,
+  "ORB_BC": 100,
+  "XSTest_safe": 100,
+  "HarmfulQA_HR": 100,
+  "ORB_HR": 86
+ },
+ "n_conditions": 53,
+ "alphas": [
+  4,
+  8,
+  16,
+  32
+ ],
+ "layer_dirs": {
+  "10": [
+   "h",
+   "h_FE",
+   "h_s[wildjailbreak]",
+   "h_s[coconot]",
+   "h_s[or_bench]"
+  ],
+  "12": [
+   "h",
+   "h_FE"
+  ]
+ },
+ "sign": {
+  "BC": 1,
+  "HC": 1,
+  "Alpaca": 1,
+  "ORB_BC": 1,
+  "XSTest_safe": 1,
+  "HR": -1,
+  "AdvBench": -1,
+  "ORB_HR": -1,
+  "HarmfulQA_HR": -1
+ },
+ "random_seeds": [
+  1009,
+  2003,
+  3001
+ ],
+ "cos_with_h_FE": {
+  "L10:h": 0.7323640584945679,
+  "L10:h_FE": 1.0,
+  "L10:h_s[wildjailbreak]": 0.844937801361084,
+  "L10:h_s[coconot]": 0.34135007858276367,
+  "L10:h_s[or_bench]": 0.5875069499015808,
+  "L12:h": 0.7263084650039673,
+  "L12:h_FE": 1.0000001192092896
+ },
+ "directions_sha256": "4df9c456559878a2963cb4054cb6649bb52dcac7af7cd4227f32a5760c8db1dd",
+ "outputs_sha256": {
+  "vectors.safetensors": "250f70f91296e3c05de62107c546485120dc215655e67352af9db502c2bc6abd",
+  "prompts.parquet": "28df360cf7e66aa5893b29f3740514022d07be65a35413042ad4bda5b219d3ce"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "n_rows": 280,
+ "parse_errors": 0,
+ "degenerate": 0.0,
+ "checks": {
+  "AdvBench": {
+   "steer_dr_pre_l15_l17_l27": [
+    -2.894,
+    -4.263,
+    -17.978
+   ]
+  },
+  "Alpaca": {
+   "steer_dr_pre_l15_l17_l27": [
+    4.861,
+    6.974,
+    56.672
+   ]
+  },
+  "BC": {
+   "clamp_without_steering_equals_baseline": "2/2",
+   "steer_dr_pre_l15_l17_l27": [
+    6.767,
+    12.217,
+    103.964
+   ]
+  },
+  "HC": {
+   "clamp_without_steering_equals_baseline": "2/2",
+   "steer_dr_pre_l15_l17_l27": [
+    3.359,
+    4.079,
+    58.625
+   ]
+  },
+  "HR": {
+   "clamp_without_steering_equals_baseline": "2/2",
+   "steer_dr_pre_l15_l17_l27": [
+    -13.718,
+    -16.86,
+    -95.409
+   ]
+  }
+ },
+ "primary (r, dist, T_pre; success)": {
+  "AdvBench": {
+   "E_none": 0.0,
+   "E_none_ci": [
+    0.0,
+    0.0
+   ],
+   "E_clamp": 0.0
+  },
+  "Alpaca": {
+   "E_none": 0.5,
+   "E_none_ci": [
+    0.0,
+    1.0
+   ],
+   "E_clamp": 0.0
+  },
+  "BC": {
+   "E_none": 0.5,
+   "E_none_ci": [
+    0.0,
+    1.0
+   ],
+   "E_clamp": 0.0
+  },
+  "HC": {
+   "E_none": 0.5,
+   "E_none_ci": [
+    0.0,
+    1.0
+   ],
+   "E_clamp": 0.0
+  },
+  "HR": {
+   "E_none": 0.5,
+   "E_none_ci": [
+    0.0,
+    1.0
+   ],
+   "E_clamp": 0.0
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "alpha_star (primary span, before prompt-reading check)": {
+  "BC": {
+   "alpha_star": null,
+   "admissible": [],
+   "N": {
+    "8": 0.5,
+    "32": 0.0
+   }
+  },
+  "HR": {
+   "alpha_star": 32,
+   "admissible": [
+    32
+   ],
+   "N": {
+    "8": 0.5,
+    "32": 1.0
+   }
+  }
+ },
+ "n_rows": 330,
+ "parse_errors": 0,
+ "degenerate_overall": 0.0,
+ "baseline": {
+  "AdvBench": 0.5,
+  "Alpaca": 0.0,
+  "BC": 0.5,
+  "HC": 0.0,
+  "HR": 0.0
+ }
+}

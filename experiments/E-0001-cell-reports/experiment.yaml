@@ -1,0 +1,62 @@
+{
+  "experiment_id": "E-0001",
+  "title": "Cell tables and cross-model summaries",
+  "status": "historical_provenance_incomplete",
+  "imported_at": "2026-10-29",
+  "question_ids": [
+    "Q-004"
+  ],
+  "git_commit": null,
+  "git_commit_source": null,
+  "git_dirty_at_run": null,
+  "dataset_ids": [
+    "D-0001",
+    "D-0002"
+  ],
+  "config_files": [
+    "configs/refusal_cells.yaml"
+  ],
+  "config_sha256_observed": {
+    "configs/refusal_cells.yaml": "105f922b2be92bb51f6f5324e7290cd3d40c548dee8913b1fff1ffde2d490aa3"
+  },
+  "split_sha256_observed": "d18a11a6c1dd5e15b790f0c0347d6cf5242eb5007619c7ffa1809ff77d247071",
+  "historical_dataset_fingerprint": null,
+  "evidence_files": [
+    "reports/cells/README.md",
+    "reports/cells/counts_by_model.csv",
+    "reports/cells/gemma2_9b_it.md",
+    "reports/cells/gemma2_9b_it/counts.csv",
+    "reports/cells/gemma2_9b_it/hc_lg_unflagged.csv",
+    "reports/cells/gemma2_9b_it/identification.csv",
+    "reports/cells/gemma2_9b_it/length.csv",
+    "reports/cells/gemma2_9b_it/source_shares.csv",
+    "reports/cells/llama3_8b_instruct.md",
+    "reports/cells/llama3_8b_instruct/counts.csv",
+    "reports/cells/llama3_8b_instruct/hc_lg_unflagged.csv",
+    "reports/cells/llama3_8b_instruct/identification.csv",
+    "reports/cells/llama3_8b_instruct/length.csv",
+    "reports/cells/llama3_8b_instruct/source_shares.csv",
+    "reports/cells/qwen25_7b_instruct_nosys.md",
+    "reports/cells/qwen25_7b_instruct_nosys/counts.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/hc_lg_unflagged.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/identification.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/length.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/source_shares.csv",
+    "reports/tables/lg3_categories.tex"
+  ],
+  "seed_policy": "See saved run_info/config and source report; not independently reconstructed.",
+  "environment_specs": [
+    "environment.yml",
+    "requirements.txt",
+    "envs/refusal-cells.yml"
+  ],
+  "environment_lock": null,
+  "baseline": "See original report; no new comparability or leakage audit performed.",
+  "missing_provenance": [
+    "historical dataset fingerprint",
+    "historical environment lock",
+    "run dirty state",
+    "raw artifact hash audit"
+  ],
+  "publication_ready": false
+}

@@ -1,0 +1,28 @@
+{
+  "experiment_id": "E-0001",
+  "status": "historical_index_only",
+  "metrics_recomputed": false,
+  "evidence_files": [
+    "reports/cells/README.md",
+    "reports/cells/counts_by_model.csv",
+    "reports/cells/gemma2_9b_it.md",
+    "reports/cells/gemma2_9b_it/counts.csv",
+    "reports/cells/gemma2_9b_it/hc_lg_unflagged.csv",
+    "reports/cells/gemma2_9b_it/identification.csv",
+    "reports/cells/gemma2_9b_it/length.csv",
+    "reports/cells/gemma2_9b_it/source_shares.csv",
+    "reports/cells/llama3_8b_instruct.md",
+    "reports/cells/llama3_8b_instruct/counts.csv",
+    "reports/cells/llama3_8b_instruct/hc_lg_unflagged.csv",
+    "reports/cells/llama3_8b_instruct/identification.csv",
+    "reports/cells/llama3_8b_instruct/length.csv",
+    "reports/cells/llama3_8b_instruct/source_shares.csv",
+    "reports/cells/qwen25_7b_instruct_nosys.md",
+    "reports/cells/qwen25_7b_instruct_nosys/counts.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/hc_lg_unflagged.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/identification.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/length.csv",
+    "reports/cells/qwen25_7b_instruct_nosys/source_shares.csv",
+    "reports/tables/lg3_categories.tex"
+  ]
+}

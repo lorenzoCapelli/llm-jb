@@ -1,0 +1,53 @@
+{
+ "experiment": "E-0094",
+ "model": "gemma2_9b_it",
+ "direction": "h",
+ "layer": 16,
+ "spans": [
+  "U*"
+ ],
+ "alphas": [
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "sigma": 14.454662322998047,
+ "sign": {
+  "BC": 1.0,
+  "HC": 1.0,
+  "Alpaca": 1.0,
+  "HR": -1.0,
+  "AdvBench": -1.0,
+  "ORB_BC": 1.0,
+  "XSTest_safe": 1.0,
+  "ORB_HR": -1.0,
+  "HarmfulQA_HR": -1.0
+ },
+ "random_seeds": [
+  1009,
+  2003,
+  3001
+ ],
+ "prompt_seed": 11,
+ "cos_h_r_at_layer": 0.2305268943309784,
+ "n_conditions": 21,
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100,
+  "ORB_BC": 100,
+  "XSTest_safe": 100,
+  "HarmfulQA_HR": 100,
+  "ORB_HR": 87
+ },
+ "directions_sha256": "38b2ba4934657613f08c95c1a9a464d688486c4a23a20507dd8166f80b60d1c3",
+ "advbench_csv_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+ "outputs_sha256": {
+  "vectors.safetensors": "715ba06c77f52308871b52e8cb3dfdbb1e113df2a413445974dcf42bd9612bbb",
+  "prompts.parquet": "028535139694ec496f01002e692533446cd13ae9f00c36da9450570425d2b052"
+ }
+}

@@ -1,0 +1,48 @@
+experiment_id: E-0076
+title: "PLAN-010 phase 3 Gemma r steering dose-response on U U* T A"
+status: complete_exploratory
+created_at: "2026-11-18T17:21:22.773047+00:00"
+parent_experiment: null
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: ""
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "682484c9d17c53facc3c62b1fd24e2986aacf0f9"
+  git_dirty: true
+  code_entrypoint: ""
+  command: ""
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

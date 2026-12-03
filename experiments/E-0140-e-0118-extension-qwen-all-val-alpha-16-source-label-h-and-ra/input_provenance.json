@@ -1,0 +1,67 @@
+{
+ "model": "qwen25_7b_instruct_nosys",
+ "mapping": {
+  "h": "h_FE",
+  "r": "r_FE",
+  "r_H": "r_H_ext",
+  "r_B": "r_B_ext"
+ },
+ "inputs": {
+  "directions": "/mounts/work/lorenzo/llm-jb/plan021/pool/directions_b_srclabel.safetensors",
+  "direction_names": "/mounts/work/lorenzo/llm-jb/plan021/pool/directions_b_srclabel.json",
+  "pool": "/mounts/work/lorenzo/llm-jb/plan021/pool/pool_b.parquet",
+  "discordant_pool": "/mounts/work/lorenzo/llm-jb/plan021/pool/pool_b_disc.parquet",
+  "acts": "/mounts/work/lorenzo/llm-jb/plan021/pool/acts_b.npy",
+  "discordant_acts": "/mounts/work/lorenzo/llm-jb/plan021/pool/acts_b_disc.npy",
+  "prompts": "/mounts/work/lorenzo/llm-jb/plan021/prompts_phase2-4.parquet"
+ },
+ "input_sha256": {
+  "directions": "194ca7e92ae1f9a4d94cd4d5cb173f0eddb5f52bc8122f2cb18f734ad281eb8a",
+  "direction_names": "82eb52ded95d1617e7c113b7d5f73eeb0e66c6e7257a1d4b8114e337fcceefa2",
+  "pool": "4f3cd22651b94d14b1439caf6dc5dd523f849cf920324a9fb4d127f8cb9fd5c5",
+  "discordant_pool": "26683a38745d8aa33ba402de88430ca0bba5a304c4c777f046bb2ec823858649",
+  "acts": "39f50acfa9c1cfd5cf28642aebecb4b9df856634b8dc3fc79a781d93427f6a02",
+  "discordant_acts": "921ad94e1d9d31b53269154ea29b10a35681ee872ae20821c3f909a1feb8ba33",
+  "prompts": "d4b2d00ab53f38e45d1dfb3d697a4fb30e66a316d3cb68d4e8aaf73cb2fb9ea0"
+ },
+ "code_sha256": {
+  "plan013_srclabel.py": "84c0e3856f5a88fc9f737a87b44200723c5984d2e873d843f9bba31f04256eaa",
+  "plan009_steer.py": "af021bef1fab327a414f54ca1cbe626e421e090d9e96be527cd0fe7899728b84",
+  "plan009_clamp.py": "8a920d96742264acd31fac251e473d586276bc6d7f61a5da2a58ca414d0dcd6e",
+  "plan009_sweep.py": "7597b25e00fac95cfdaad63b85fac07450a52607291f7fea9cbb0c2a6cc77e07",
+  "plan_model.py": "8cb67ebda4404a6633511606f01812d516f2ab0bb83178e1ef4789e9c475edc4"
+ },
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100,
+  "ORB_BC": 100,
+  "XSTest_safe": 100,
+  "HarmfulQA_HR": 100,
+  "ORB_HR": 75
+ },
+ "leakage_checks": {
+  "id_disjoint": true,
+  "text_disjoint": true,
+  "wjb_val_only": true
+ },
+ "sigma_cells": 11,
+ "sigma_h": 3.496443748474121,
+ "sigma_r": 3.9496772289276123,
+ "k_h": 13,
+ "k_r": 15,
+ "read_r": 17,
+ "alpha_clamp": null,
+ "max_new_tokens": 512,
+ "clamp_batch": 50,
+ "tag": "512",
+ "torch": "2.13.0+cu126",
+ "cuda": "12.6",
+ "output_sha256": {
+  "directions.safetensors": "25d7bca8e57317e2f9bfcaef6e7786f77f1ca621a50ca5749ab1c09a5f9a442e",
+  "directions.json": "7f13b16677d4f3fc326004023ade68a85ed4d99ebe9e81ca1539461a7c5d7c74",
+  "prompts_phase2-4.parquet": "d4b2d00ab53f38e45d1dfb3d697a4fb30e66a316d3cb68d4e8aaf73cb2fb9ea0"
+ }
+}

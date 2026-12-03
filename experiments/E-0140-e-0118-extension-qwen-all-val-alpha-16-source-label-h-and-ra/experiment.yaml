@@ -1,0 +1,47 @@
+experiment_id: E-0140
+title: E-0118 extension Qwen all-val alpha 16 source-label h and random pushes r readout and refusal
+status: complete_exploratory
+created_at: '2026-11-29T11:09:51.569612+00:00'
+parent_experiment: E-0118
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: 'Qwen column of opposite_grid_a16_allval_random: all-val alpha 16 source-label h and 3 random pushes, r(17) readout
+    and WildGuard refusal'
+  expected_information_gain: ''
+provenance:
+  git_commit: 93a09caa3f8ca043eda1fe0cf23c28404e427438
+  git_dirty: true
+  code_entrypoint: ''
+  command: plan021/run_e0140.sh; ASYM_ALLVAL=1 ASYM_QWEN=1 scripts/plot_asym014_r_grid16_random.py
+  environment_lock: ''
+  dataset_ids:
+  - D-0001
+  - D-0003
+  - D-0004
+  dataset_fingerprints: {}
+  config_files: []
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+compute:
+  device: 4x GPU (dynamic pick)
+  host_or_cluster: ''
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs:
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/e0140.log
+result:
+  completed_at: '2026-11-29'
+  primary_metric: refusal and delta z under h vs randoms
+  primary_value: BC .48/+.97 (rnd .01-.02); HC .73; BR .29/-1.12 (rnd .51-.61); HR .56/-1.46 (rnd .84-.86)
+  status: pass
+  interpretation: Pattern as Llama/Gemma; weaker adding, larger non-specific removal in Qwen.
+  decision: Figure opposite_grid_a16_allval_random_qwen.

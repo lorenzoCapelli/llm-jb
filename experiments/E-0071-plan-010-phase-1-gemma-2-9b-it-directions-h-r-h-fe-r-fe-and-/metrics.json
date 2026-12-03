@@ -1,0 +1,56 @@
+{
+ "k_h": 1,
+ "k_r": 28,
+ "plateau_other": {
+  "h_C": 1,
+  "r_H": 27
+ },
+ "argmax": {
+  "h": 27,
+  "h_C": 12,
+  "r": 39,
+  "r_H": 35,
+  "h_on_refusal": 34,
+  "r_on_harm": 41
+ },
+ "S_at_choice": {
+  "S_h(k_h)": 0.9771345675600995,
+  "S_r(k_r)": 0.9368361586148326,
+  "max S_h": 0.9948091422255556,
+  "max S_r": 0.9503746651659852
+ },
+ "cos_h_r_at": {
+  "k_h": 0.08635298907756805,
+  "k_r": 0.0804327055811882
+ },
+ "sigma": {
+  "h(k_h)": 11.64062786102295,
+  "r(k_r)": 54.61888122558594
+ },
+ "bootstrap_choice_distribution": {
+  "k_h": {
+   "1": 177,
+   "3": 17,
+   "4": 5,
+   "6": 1
+  },
+  "k_r": {
+   "27": 31,
+   "28": 165,
+   "29": 4
+  }
+ },
+ "n_train": {
+  "HC-HR pairs": 765,
+  "BR-BC pairs": 1722,
+  "quartets": 255
+ },
+ "n_val_prompts": {
+  "HC": 154,
+  "HR": 154,
+  "BR": 329,
+  "BC": 329
+ },
+ "acts_sha256": "0cfef4a2fb8fdd4599eb27fbf6cd5a99f0c772b8067a3c6a3058009e90d63fe8",
+ "directions_sha256": "64abb7dcfe30a1e4ef5940d13ffe17c08a77d78676d4216948cbe7958cd6c2bb"
+}

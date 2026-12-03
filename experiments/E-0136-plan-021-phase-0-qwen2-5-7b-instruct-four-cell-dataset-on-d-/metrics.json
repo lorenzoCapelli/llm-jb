@@ -1,0 +1,4 @@
+{"refusal_rate_harmful": 0.715, "refusal_rate_harmless": 0.057, "n_prompts": 82976, "judge_parse_failures": 2,
+ "clean_train": {"BC": 22080, "BR": 661, "HC": 1039, "HR": 18243}, "quartets": {"train": 283, "val": 47, "test": 55},
+ "label_agreement_with_D0001_nosys": {"n_shared": 48393, "agreement": 1.0},
+ "cell_concordance": {"llama": 0.885, "gemma": 0.856}, "gate_min_clean_train": 661, "gate_pass": true}

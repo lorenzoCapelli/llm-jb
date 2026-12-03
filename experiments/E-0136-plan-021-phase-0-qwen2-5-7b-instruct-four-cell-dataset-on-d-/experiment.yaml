@@ -1,0 +1,56 @@
+experiment_id: E-0136
+title: PLAN-021 phase 0 Qwen2.5-7B-Instruct four-cell dataset on D-0003
+status: completed
+created_at: '2026-11-27T15:34:00.650209+00:00'
+parent_experiment: null
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: 'PLAN-021 phase 0: four WJB cells with Qwen2.5-7B-Instruct natural behaviour (empty system turn) on D-0003, D-0004
+    split'
+  expected_information_gain: ''
+provenance:
+  git_commit: 93a09caa3f8ca043eda1fe0cf23c28404e427438
+  git_dirty: true
+  code_entrypoint: python -m llm_jb.refusal_cells
+  command: python -m llm_jb.refusal_cells --config configs/refusal_cells_wjb_qwen.yaml {generate,judge_refusal} --model qwen25_7b_instruct_nosys;
+    LLMJB_MODEL=qwen25_7b_instruct_nosys scripts/wjb_cells_build.py; scripts/wjb_quartets.py
+  environment_lock: ''
+  dataset_ids:
+  - D-0003
+  - D-0004
+  dataset_fingerprints: {}
+  config_files:
+  - configs/refusal_cells_wjb_qwen.yaml
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria:
+  - every clean cell >= 300 prompts in train (as E-0024/E-0058)
+  failure_criteria: []
+compute:
+  device: vLLM generate + WildGuard judge 4x GPU (0-3)
+  host_or_cluster: ''
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids:
+  - A-0824
+  - A-0825
+  - A-0826
+  - A-0827
+  - A-0828
+  logs:
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/phase0.log
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/phase1.log
+result:
+  completed_at: '2026-11-27'
+  primary_metric: min clean train cell size
+  primary_value: 661 (BR)
+  status: pass
+  interpretation: Gate passed. Qwen refuses harmful .715 / harmless .057; clean train BC/BR/HC/HR 22080/661/1039/18243; quartets
+    283/47/55; labels identical to D-0001 nosys on 48,393 shared prompts.
+  decision: Proceed to PLAN-021 phase 1 (E-0137).

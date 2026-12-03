@@ -1,0 +1,67 @@
+{
+ "gate_min_clean_train_cell": {
+  "cell": "HC",
+  "n": 765,
+  "threshold": 300,
+  "pass": true
+ },
+ "clean_train": {
+  "BC": 21019,
+  "BR": 1722,
+  "HC": 765,
+  "HR": 20675
+ },
+ "quartets_by_split": {
+  "train": 255,
+  "val": 41,
+  "test": 50
+ },
+ "llama_quartets_by_split": {
+  "train": 367,
+  "val": 57,
+  "test": 69
+ },
+ "refusal_rate_by_harm": {
+  "gemma": {
+   "harmful": 0.868,
+   "harmless": 0.107
+  },
+  "llama": {
+   "harmful": 0.794,
+   "harmless": 0.056
+  }
+ },
+ "judge_failures": 0,
+ "n_responses": 82976,
+ "d0001_agreement_shared_prompts": {
+  "gemma": {
+   "n": 48394,
+   "agree": 1.0
+  },
+  "llama": {
+   "n": 48399,
+   "agree": 0.9999
+  }
+ },
+ "cell_concordance_gemma_llama": 0.8942,
+ "audit_quartets_auc": {
+  "HC_vs_HR": {
+   "loglen": 0.49,
+   "emb": 0.763
+  },
+  "BR_vs_BC": {
+   "loglen": 0.492,
+   "emb": 0.661
+  }
+ },
+ "llama_audit_quartets_auc": {
+  "HC_vs_HR": {
+   "loglen": 0.487,
+   "emb": 0.71
+  },
+  "BR_vs_BC": {
+   "loglen": 0.503,
+   "emb": 0.611
+  }
+ }
+}

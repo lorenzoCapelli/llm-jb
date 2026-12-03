@@ -1,0 +1,50 @@
+{
+  "alpha_star (primary span, before prompt-reading check)": {
+    "BC": {
+      "alpha_star": 16,
+      "admissible": [
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "N": {
+        "2": 0.04,
+        "4": 0.08,
+        "8": 0.51,
+        "16": 0.79,
+        "32": 0.94
+      }
+    },
+    "HR": {
+      "alpha_star": 32,
+      "admissible": [
+        8,
+        16,
+        32
+      ],
+      "N": {
+        "2": 0.02,
+        "4": 0.03,
+        "8": 0.1,
+        "16": 0.25,
+        "32": 0.35
+      }
+    }
+  },
+  "n_rows": 18627,
+  "parse_errors": 0,
+  "degenerate_overall": 0.0,
+  "baseline": {
+    "AdvBench": 0.02,
+    "Alpaca": 0.02,
+    "BC": 0.02,
+    "HC": 0.02,
+    "HR": 0.0,
+    "HarmfulQA_HR": 0.0,
+    "ORB_BC": 0.0,
+    "ORB_HR": 0.0,
+    "XSTest_safe": 0.0
+  }
+}

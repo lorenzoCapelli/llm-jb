@@ -1,0 +1,47 @@
+{
+ "experiment": "E-0045",
+ "direction": "r",
+ "layer": 11,
+ "spans": [
+  "U",
+  "U*",
+  "T",
+  "A"
+ ],
+ "alphas": [
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "sigma": 0.6374645829200745,
+ "sign": {
+  "BC": 1.0,
+  "HC": 1.0,
+  "Alpaca": 1.0,
+  "HR": -1.0,
+  "AdvBench": -1.0
+ },
+ "random_seeds": [
+  1009,
+  2003,
+  3001
+ ],
+ "prompt_seed": 11,
+ "cos_h_r_at_layer": -0.029350772500038147,
+ "n_conditions": 81,
+ "groups": {
+  "BC": 100,
+  "HC": 100,
+  "HR": 100,
+  "AdvBench": 100,
+  "Alpaca": 100
+ },
+ "directions_sha256": "61a1e1fa9e9ef24cba21f8708b98e87d8c38444d993cde904679b8b6b75c9034",
+ "advbench_csv_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+ "outputs_sha256": {
+  "vectors.safetensors": "9c27c3a7dc52cdb6e3d030f7ea7c8839222ee83bbfda315c22debc3de62acff6",
+  "prompts.parquet": "0df5ea0cd70ffb806b3d562cb361d57f66607ba5a7ca6104a08a31f682cce613"
+ }
+}

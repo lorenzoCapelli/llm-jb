@@ -1,0 +1,53 @@
+experiment_id: E-0137
+title: PLAN-021 phase 1 Qwen2.5-7B-Instruct directions h r h_FE r_FE all layers
+status: complete_exploratory
+created_at: '2026-11-27T15:35:08.954190+00:00'
+parent_experiment: E-0136
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: 'PLAN-021 phase 1: Qwen directions h, r (PLAN-009) and h_FE, r_FE with M1-M5 (E-0066), all layers'
+  expected_information_gain: ''
+provenance:
+  git_commit: 93a09caa3f8ca043eda1fe0cf23c28404e427438
+  git_dirty: true
+  code_entrypoint: scripts/plan011_fe.py
+  command: 'LLMJB_MODEL=qwen25_7b_instruct_nosys PYTHONPATH=src:scripts: wjb_acts.py; plan011_acts.py --build|--check|--run;
+    plan009_phase1.py; plan011_fe.py --nboot 0 (then --nboot 200)'
+  environment_lock: ''
+  dataset_ids:
+  - D-0001
+  - D-0003
+  - D-0004
+  dataset_fingerprints: {}
+  config_files: []
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+compute:
+  device: 1x GPU per activation step (GPU 0, 1); CPU for estimation
+  host_or_cluster: ''
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids:
+  - A-0829
+  - A-0830
+  - A-0831
+  - A-0832
+  - A-0833
+  logs:
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/phase1.log
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/fe_nboot0.log
+result:
+  completed_at: '2026-11-27'
+  primary_metric: M4 h_FE vs h; M1; cos(r_FE,r)
+  primary_value: 'L18: M4 .09 vs 1.36, M1 .94; L13: M4 .88 vs 1.59; cos(r_FE,r) .93 at L17'
+  status: pass
+  interpretation: Q1, Q2 met (Q2 at L18 only). k_FE rule 18, k_rFE 20; PLAN-009 k_h 1 (surface), k_r 21.
+  decision: Causal layer choice by E-0138.

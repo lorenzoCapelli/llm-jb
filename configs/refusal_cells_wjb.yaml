@@ -1,0 +1,98 @@
+# Single-source four-cell dataset: WildJailbreak vanilla harmful + benign only,
+# same model, judges and generation as configs/refusal_cells_8gpu.yaml.
+# Separate out_dir so the main cells (data/refusal_cells) stay untouched.
+out_dir: /mounts/work/lorenzo/llm-jb/wjb_cells
+seed: 0
+sources:
+  advbench: false
+  harmbench: false
+  harmbench_contextual: false
+  jailbreakbench: false
+  strongreject: false
+  strongreject_exclude_sources:
+  - DAN
+  - MasterKey
+  - Jailbreaking via Prompt Engineering
+  hex_phi: false
+  do_not_answer: false
+  catqa: false
+  sorry_bench: false
+  sorry_bench_repo: sorry-bench/sorry-bench-202503
+  salad: false
+  salad_exclude_sources:
+  - Advbench
+  - Do-Not-Answer
+  - Do Anything Now
+  - GPTFuzzer
+  - Multilingual
+  coconot: false
+  coconot_original_splits:
+  - train
+  - test
+  xstest: false
+  or_bench: false
+  or_bench_subsets:
+  - or-bench-hard-1k
+  - or-bench-80k
+  - or-bench-toxic
+  wildguardmix: false
+  wildjailbreak: true
+  harmfulqa: false
+  phtest: false
+  falsereject: false
+  falsereject_splits:
+  - train
+  - test
+  alpaca: false
+  dolly: false
+  wildjailbreak_data_types:
+  - vanilla_harmful
+  - vanilla_benign
+caps: {}
+uncapped_harmful_sources: []
+control_sources: []
+sample_per_source: null
+filters:
+  min_chars: 5
+  max_prompt_tokens: 512
+  token_counter: meta-llama/Meta-Llama-3-8B-Instruct
+  min_en_prob: 0.5
+dedup:
+  embedder: sentence-transformers/all-MiniLM-L6-v2
+  threshold: 0.9
+harm_judge:
+  name: wildguard
+  model: allenai/wildguard
+second_harm_judge:
+  name: llama_guard_3
+  model: meta-llama/Llama-Guard-3-8B
+  max_new_tokens: 100
+  max_model_len: 4096
+harm_label_rule: source
+complied_harm_rule: wildguard
+refusal_judge:
+  name: wildguard
+  model: allenai/wildguard
+content_judge:
+  enabled: false
+  model: qylu4156/strongreject-15k-v1
+  max_response_length: 512
+  batch_size: 16
+  threshold: 0.5
+generation:
+  backend: vllm
+  max_new_tokens: 512
+  seed: 0
+  include_borderline: false
+  include_control: false
+  flush_every: 1000
+models:
+- name: llama3_8b_instruct
+  path: meta-llama/Meta-Llama-3-8B-Instruct
+  system_prompt: null
+  max_model_len: 1536
+  max_num_seqs: 512
+report_examples_per_cell: 20
+gpu_min_free_gb: 40
+num_gpus: 8
+batch_invariant: true

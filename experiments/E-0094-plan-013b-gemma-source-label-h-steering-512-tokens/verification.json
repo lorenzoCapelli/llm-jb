@@ -1,0 +1,9 @@
+{
+ "grid_complete": true,
+ "unique": true,
+ "judge_alignment": true,
+ "n_rows": 18627,
+ "parse_errors": 0,
+ "degenerate": 0.0,
+ "source_label_direction_identity": true
+}

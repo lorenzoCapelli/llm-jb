@@ -1,0 +1,48 @@
+experiment_id: E-0091
+title: "PLAN-013b Llama source-label h steering 512 tokens"
+status: complete_exploratory
+created_at: "2026-11-20T12:59:42.173691+00:00"
+parent_experiment: "E-0085"
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Repeat E-0085 with 512 new tokens (as in the cell-labelling generation) so that baseline and steered responses are judged on full-length text"
+  expected_information_gain: "Whether the 64-token truncation changed baseline agreement with cell labels, N, E and clamp attenuation"
+
+provenance:
+  git_commit: "6d789e63862eec9d06040095db93863793e42258"
+  git_dirty: true
+  code_entrypoint: "scripts/plan013_srclabel.py"
+  command: "LLMJB_PLAN013_TAG=512 scripts/run_plan013.py; see input_provenance.json"
+  environment_lock: ".local/plan013/generation_environment.json"
+  dataset_ids: []
+  dataset_fingerprints: {"directions": "886e10e763bf434b5d8a02866ae9bedb1d2325a21c11db1cc4fd57f0eb3b1f46", "direction_names": "c878072059d22c62b60cf328e711737b1f750c2dd306934c54bbf217b04ed4f2", "pool": "b040d65873c97733f09f623afaa3951d73432caa69c73a2e169ad0eec391853e", "discordant_pool": "61b2e1c96ed97031e2c85597c4a0216e5ebf5b558cff836c89920c399df8377d", "acts": "6ff656b371699af91ff6444201eecb399a28399bb693bd67e010102911a03372", "discordant_acts": "a574ffc3f25ed881583aaf428a90ba400127f502490448065e26039733c0f659", "prompts": "0df5ea0cd70ffb806b3d562cb361d57f66607ba5a7ca6104a08a31f682cce613"}
+  config_files: ["research/plans/active/PLAN-013-source-label-interventions.md"]
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: ["A-0544", "A-0545", "A-0546", "A-0547", "A-0548", "A-0549", "A-0550", "A-0551", "A-0552", "A-0553", "A-0554", "A-0555", "A-0556", "A-0557", "A-0558", "A-0559", "A-0560", "A-0561", "A-0562", "A-0563", "A-0564", "A-0565", "A-0566", "A-0567", "A-0568", "A-0569", "A-0570", "A-0571", "A-0572", "A-0573", "A-0574", "A-0575", "A-0576", "A-0577"]
+  logs: []
+
+result:
+  completed_at: "2026-11-21T12:47:19.377674+00:00"
+  primary_metric: null
+  primary_value: null
+  status: complete_exploratory
+  interpretation: null
+  decision: null

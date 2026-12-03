@@ -1,0 +1,51 @@
+experiment_id: E-0141
+title: PLAN-021 phase 3 Qwen r steering dose-response on U U* T A
+status: complete_exploratory
+created_at: '2026-11-29T12:29:00.444596+00:00'
+parent_experiment: E-0138
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: 'PLAN-021 phase 3: r steering at k_r 15 on U, U*, T, A, dose-response, Qwen'
+  expected_information_gain: ''
+provenance:
+  git_commit: 93a09caa3f8ca043eda1fe0cf23c28404e427438
+  git_dirty: true
+  code_entrypoint: scripts/plan009_steer.py
+  command: LLMJB_MODEL=qwen25_7b_instruct_nosys python scripts/plan009_steer.py --exp r --phase prep|gen|judge|score (world
+    4; plan021/run_steer_r.sh)
+  environment_lock: ''
+  dataset_ids:
+  - D-0003
+  - D-0004
+  dataset_fingerprints: {}
+  config_files: []
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds:
+  - 11
+  - 1009
+  - 2003
+  - 3001
+  repetitions: 1
+  success_criteria:
+  - PLAN-010 R5/R6 analogues
+  failure_criteria: []
+compute:
+  device: 4x GPU (0-3)
+  host_or_cluster: ''
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs:
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/steerr.log
+result:
+  completed_at: '2026-11-29'
+  primary_metric: N(r on T) at alpha* 16
+  primary_value: BC .70 [.60,.78]; HR .66 [.56,.75]; AdvBench .80; HR T-U* +.40 [.29,.51]
+  status: pass
+  interpretation: r on T controls refusal both ways (harmful HR .69); removal needs T; -r unlocks where -h_FE did not.
+  decision: Phase 4 (r clamp under h_FE) optional, pending Lorenzo.

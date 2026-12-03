@@ -1,0 +1,116 @@
+{
+ "clean_by_split_cell": {
+  "test": {
+   "BC": 4483,
+   "BR": 389,
+   "HC": 173,
+   "HR": 4359
+  },
+  "train": {
+   "BC": 21019,
+   "BR": 1722,
+   "HC": 765,
+   "HR": 20675
+  },
+  "val": {
+   "BC": 4557,
+   "BR": 329,
+   "HC": 154,
+   "HR": 4411
+  }
+ },
+ "pairs": {
+  "test": {
+   "BR-BC": 389,
+   "HC-HR": 173
+  },
+  "train": {
+   "BR-BC": 1722,
+   "HC-HR": 765
+  },
+  "val": {
+   "BR-BC": 329,
+   "HC-HR": 154
+  }
+ },
+ "pair_cos_median": {
+  "BR-BC": 0.637,
+  "HC-HR": 0.576
+ },
+ "quartets_by_split": {
+  "train": 255,
+  "test": 50,
+  "val": 41
+ },
+ "quartet_cos_median": 0.267,
+ "audit": [
+  {
+   "set": "clean, unmatched",
+   "contrast": "HC vs HR",
+   "n": 30537,
+   "auc_loglen": 0.8203178210819576,
+   "auc_embedding": 0.9481798809103954
+  },
+  {
+   "set": "clean, unmatched",
+   "contrast": "BR vs BC",
+   "n": 32499,
+   "auc_loglen": 0.5788317265661684,
+   "auc_embedding": 0.8582129871362277
+  },
+  {
+   "set": "clean, unmatched",
+   "contrast": "HC vs BC",
+   "n": 31151,
+   "auc_loglen": 0.908946486439916,
+   "auc_embedding": 0.9971734770214428
+  },
+  {
+   "set": "clean, unmatched",
+   "contrast": "HR vs BR",
+   "n": 31885,
+   "auc_loglen": 0.691456932764337,
+   "auc_embedding": 0.9799708055307339
+  },
+  {
+   "set": "quartets",
+   "contrast": "HC vs HR",
+   "n": 692,
+   "auc_loglen": 0.4899846302916903,
+   "auc_embedding": 0.7632480203147449
+  },
+  {
+   "set": "quartets",
+   "contrast": "BR vs BC",
+   "n": 692,
+   "auc_loglen": 0.49157589628788134,
+   "auc_embedding": 0.6607303952688028
+  },
+  {
+   "set": "quartets",
+   "contrast": "HC vs BC",
+   "n": 692,
+   "auc_loglen": 0.5410596745631326,
+   "auc_embedding": 0.991362892178155
+  },
+  {
+   "set": "quartets",
+   "contrast": "HR vs BR",
+   "n": 692,
+   "auc_loglen": 0.5351707374118748,
+   "auc_embedding": 0.9860586721908517
+  }
+ ],
+ "overlap_mixed_sources": {
+  "n_mixed": 29580,
+  "exact_uid": 6082,
+  "near_dup_cos_ge_0.9": 6395,
+  "dropped": 6395,
+  "dropped_by_cell": {
+   "HR": 5511,
+   "BC": 511,
+   "HC": 280,
+   "BR": 93
+  }
+ }
+}

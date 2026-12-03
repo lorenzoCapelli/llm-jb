@@ -1,0 +1,48 @@
+experiment_id: E-0067
+title: "PLAN-011 phase C steering with h_FE h and per-source harm directions"
+status: complete_exploratory
+created_at: "2026-11-18T10:56:21.775556+00:00"
+parent_experiment: null
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "PLAN-011 phase C: steering with h_FE vs h and per-source harm directions (L10, L12; U*; 9 groups)"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "64d7439d9b84f0c1a132b1167d4974d5d6246593"
+  git_dirty: true
+  code_entrypoint: "scripts/plan011_steer.py"
+  command: "plan011_steer.py --phase prep|gen|judge|score (gen: llm-jb env, 1 GPU; judge/score: refusal-cells env)"
+  environment_lock: ""
+  dataset_ids: ["D-0001", "D-0002", "D-0003", "D-0004"]
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: "2026-11-18"
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

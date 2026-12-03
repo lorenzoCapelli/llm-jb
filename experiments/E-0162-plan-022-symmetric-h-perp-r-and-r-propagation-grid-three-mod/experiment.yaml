@@ -1,0 +1,48 @@
+experiment_id: E-0162
+title: "PLAN-022 symmetric h perp r and r propagation grid, three models"
+status: complete_exploratory
+created_at: "2026-12-02T18:40:29.732364+00:00"
+parent_experiment: null
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Symmetric test of h perp r -> r vs r -> h perp r propagation, no block choice"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "c214960cb896b42a149d814a6e1bf3769affbc08"
+  git_dirty: true
+  code_entrypoint: "scripts/plan022_propgrid.py"
+  command: "LLMJB_MODEL=<model> PYTHONPATH=src:scripts <llm-jb env>/bin/python scripts/plan022_propgrid.py --phase gen|score"
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

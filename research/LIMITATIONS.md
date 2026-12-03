@@ -1,0 +1,3 @@
+# Limitations
+
+Source identity predicts harm labels; sources and refusal strata are imbalanced. Manual validation was incomplete at the critical review. Response-harm judges disagree and StrongREJECT is not a harm label. One mechanistically analyzed model and inherited intervention layer limit generalization. Small source groups, limited random controls, missing confidence intervals and weak isotropic nulls affect inference. The inversion readout itself can refuse. Retrospective experiment grouping cannot recover missing original run timestamps, dirty state, data versions, environment locks or raw artifact hashes. See reports/10_critical_review.md for details.

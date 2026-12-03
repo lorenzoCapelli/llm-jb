@@ -1,0 +1,48 @@
+experiment_id: E-0118
+title: "PLAN-014: norm-matched random-direction control of the all-val alpha 16 h steering (r projection and refusal)"
+status: complete_exploratory
+created_at: "2026-11-25T09:54:05+00:00"
+parent_experiment: [E-0098, E-0099]
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "control for reports/figures/asym014_r_shift/opposite_grid_a16_allval: replace h with each of the 3 norm-matched random directions (same sign per cell, alpha 16, sigma_h, U*, injection block, prefill only) on all assigned-cell val rows"
+  expected_information_gain: "how much of the r shift and of the refusal change at alpha 16 is non-specific; whether randoms pull r toward the centre regardless of sign (seen on the 100-prompt S1 sample)"
+
+provenance:
+  git_commit: "6d789e63862eec9d06040095db93863793e42258"
+  git_dirty: true
+  code_entrypoint: "scripts/asym014_pool_steer.py; scripts/asym014_pool_gen.py (LLMJB_POOL_VEC=rnd1|rnd2|rnd3)"
+  command: "LLMJB_GPU_POOL=2,5 python scripts/run_asym014_pool.py --vecs rnd1,rnd2,rnd3"
+  environment_lock: ".local/plan013_512/generation_environment.json"
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: ["pool_steer (h, all val; opposite_grid_a16_allval)"]
+  controlled_variables: ["all assigned-cell val rows of the source-label pool (Llama 4,575; Gemma 4,805)", "random unit vectors rnd of .local/plan013_512/<model>/h/vectors.safetensors (same as E-0098/E-0099)", "sign +1 on BC/HC, -1 on BR/HR", "alpha 16 sigma_h", "U*, injection block (Llama 10, Gemma 16)", "r readout Llama 20 / Gemma 26, last template position", "greedy 512 tokens", "WildGuard"]
+  changed_variables: ["push vector: rnd1, rnd2, rnd3 instead of h"]
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+  notes: "descriptive control, no preregistered hypothesis; requested by Lorenzo 2026-11-25; max 2 GPUs"
+
+compute:
+  device: "cuda, GPUs 2 and 5 (max 2, Lorenzo)"
+  host_or_cluster: "shared host"
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: [".local/plan014/pool_runner/<model>/<vec>/"]
+
+result:
+  completed_at: "2026-11-25"
+  primary_metric: "mean shift of standardized r vs baseline; WildGuard refusal rate, per cell, h vs each random"
+  primary_value: "Llama HR- dz h -1.29 vs random -.27..-.34, refusal .69 vs .91-.96; Llama HC+ refusal h .99 vs random .18-.45"
+  status: complete_exploratory
+  interpretation: null

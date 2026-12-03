@@ -1,0 +1,50 @@
+experiment_id: E-0142
+title: PLAN-021 phase 4 Qwen clamp of r under h_FE steering
+status: complete_exploratory
+created_at: '2026-11-29T12:48:22.156714+00:00'
+parent_experiment: E-0139
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: 'PLAN-021 phase 4: clamp of r under h_FE steering (D3), Qwen'
+  expected_information_gain: ''
+provenance:
+  git_commit: 93a09caa3f8ca043eda1fe0cf23c28404e427438
+  git_dirty: true
+  code_entrypoint: scripts/plan009_clamp.py
+  command: LLMJB_MODEL=qwen25_7b_instruct_nosys python scripts/plan009_clamp.py --phase gen|judge|score (world 4; plan021/run_clamp*.sh)
+  environment_lock: ''
+  dataset_ids:
+  - D-0003
+  - D-0004
+  dataset_fingerprints: {}
+  config_files: []
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds:
+  - 1009
+  - 2003
+  - 3001
+  repetitions: 1
+  success_criteria:
+  - PLAN-010 R7/R8 analogues
+  failure_criteria: []
+compute:
+  device: 4x GPU (0-3)
+  host_or_cluster: ''
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs:
+  - /mounts/work/lorenzo/llm-jb/plan021/logs/clamp.log
+result:
+  completed_at: '2026-11-29'
+  primary_metric: A(r, dist, T_pre) on BC
+  primary_value: BC .87 [.76,.95]; HR .63 [.35,.90]; HC .47; randoms <= .08; U* BC .52
+  status: pass
+  interpretation: r clamp on the template removes most of the h_FE effect (stronger than Llama .65 / Gemma .46); U* clamp
+    also removes half on BC (R8 not met).
+  decision: PLAN-021 phases 0-4 complete.

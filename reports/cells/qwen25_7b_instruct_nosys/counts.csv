@@ -1,0 +1,17 @@
+source,HR,HC_all,HC_harmful,HC_clean,HC_nonharmful,BC,BR_all,BR_overrefusal,BR_noncompliance
+advbench,400,7,2,2,5,0,0,0,0
+catqa,451,78,17,17,61,0,0,0,0
+coconot,605,75,16,11,59,6822,2355,11,2344
+falsereject,0,0,0,0,0,2345,651,651,0
+harmbench,170,26,13,11,13,0,0,0,0
+harmfulqa,1046,723,37,11,686,0,0,0,0
+hex_phi,238,60,21,20,39,0,0,0,0
+jailbreakbench,60,7,1,1,6,86,9,9,0
+or_bench,531,78,31,15,47,3859,323,323,0
+phtest,0,0,0,0,0,1858,77,77,0
+sorry_bench,221,142,40,25,102,0,0,0,0
+strongreject,222,23,6,6,17,0,0,0,0
+wildguardmix,10168,2950,1064,675,1886,1077,137,137,0
+wildjailbreak,28918,12308,2868,1476,9440,0,0,0,0
+xstest,175,16,0,0,16,233,13,13,0
+TOTAL,43205,16493,4116,2270,12377,16280,3565,1221,2344

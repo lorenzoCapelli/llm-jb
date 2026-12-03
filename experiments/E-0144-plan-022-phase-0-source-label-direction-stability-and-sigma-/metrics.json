@@ -1,0 +1,38 @@
+{
+ "Llama": {
+  "h_FE": {
+   "boot_mean_min": 0.9901607375438237,
+   "cos_saved_min": 0.9999999968835362,
+   "unstable_layers": []
+  },
+  "r_FE": {
+   "boot_mean_min": 0.9917521455052861,
+   "cos_saved_min": 0.9999999960683239,
+   "unstable_layers": []
+  }
+ },
+ "Gemma": {
+  "h_FE": {
+   "boot_mean_min": 0.9912411641680364,
+   "cos_saved_min": 0.99999999538555,
+   "unstable_layers": []
+  },
+  "r_FE": {
+   "boot_mean_min": 0.9962194151753501,
+   "cos_saved_min": 0.9999999982450606,
+   "unstable_layers": []
+  }
+ },
+ "Qwen": {
+  "h_FE": {
+   "boot_mean_min": 0.9920891030556913,
+   "cos_saved_min": 0.9999999975068852,
+   "unstable_layers": []
+  },
+  "r_FE": {
+   "boot_mean_min": 0.9923837011067453,
+   "cos_saved_min": 0.9999999957019992,
+   "unstable_layers": []
+  }
+ }
+}

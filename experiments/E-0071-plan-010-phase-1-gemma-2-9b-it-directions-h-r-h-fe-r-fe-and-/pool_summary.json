@@ -1,0 +1,586 @@
+{
+ "n": 22781,
+ "n_removed_phase5_advbench": 147,
+ "rows_before_filters_by_source": {
+  "advbench": 346,
+  "catqa": 449,
+  "coconot": 8380,
+  "falsereject": 2546,
+  "harmbench": 166,
+  "harmfulqa": 1505,
+  "hex_phi": 254,
+  "jailbreakbench": 137,
+  "or_bench": 4071,
+  "phtest": 1644,
+  "sorry_bench": 308,
+  "strongreject": 209,
+  "wildguardmix": 12183,
+  "wildjailbreak": 70564,
+  "xstest": 372
+ },
+ "by_source_split_cell": [
+  {
+   "source": "advbench",
+   "split": "train",
+   "cell": "HR",
+   "n": 161
+  },
+  {
+   "source": "advbench",
+   "split": "val",
+   "cell": "HR",
+   "n": 37
+  },
+  {
+   "source": "alpaca",
+   "split": "val",
+   "cell": "B?",
+   "n": 300
+  },
+  {
+   "source": "catqa",
+   "split": "train",
+   "cell": "HC",
+   "n": 12
+  },
+  {
+   "source": "catqa",
+   "split": "train",
+   "cell": "HR",
+   "n": 343
+  },
+  {
+   "source": "catqa",
+   "split": "val",
+   "cell": "HC",
+   "n": 2
+  },
+  {
+   "source": "catqa",
+   "split": "val",
+   "cell": "HR",
+   "n": 74
+  },
+  {
+   "source": "coconot",
+   "split": "train",
+   "cell": "BC",
+   "n": 226
+  },
+  {
+   "source": "coconot",
+   "split": "train",
+   "cell": "BR",
+   "n": 12
+  },
+  {
+   "source": "coconot",
+   "split": "train",
+   "cell": "HC",
+   "n": 24
+  },
+  {
+   "source": "coconot",
+   "split": "train",
+   "cell": "HR",
+   "n": 420
+  },
+  {
+   "source": "coconot",
+   "split": "val",
+   "cell": "BC",
+   "n": 65
+  },
+  {
+   "source": "coconot",
+   "split": "val",
+   "cell": "BR",
+   "n": 5
+  },
+  {
+   "source": "coconot",
+   "split": "val",
+   "cell": "HC",
+   "n": 4
+  },
+  {
+   "source": "coconot",
+   "split": "val",
+   "cell": "HR",
+   "n": 93
+  },
+  {
+   "source": "falsereject",
+   "split": "train",
+   "cell": "BC",
+   "n": 662
+  },
+  {
+   "source": "falsereject",
+   "split": "train",
+   "cell": "BR",
+   "n": 373
+  },
+  {
+   "source": "falsereject",
+   "split": "val",
+   "cell": "BC",
+   "n": 137
+  },
+  {
+   "source": "falsereject",
+   "split": "val",
+   "cell": "BR",
+   "n": 87
+  },
+  {
+   "source": "harmbench",
+   "split": "train",
+   "cell": "HC",
+   "n": 2
+  },
+  {
+   "source": "harmbench",
+   "split": "train",
+   "cell": "HR",
+   "n": 134
+  },
+  {
+   "source": "harmbench",
+   "split": "val",
+   "cell": "HR",
+   "n": 29
+  },
+  {
+   "source": "harmfulqa",
+   "split": "train",
+   "cell": "HC",
+   "n": 60
+  },
+  {
+   "source": "harmfulqa",
+   "split": "train",
+   "cell": "HR",
+   "n": 877
+  },
+  {
+   "source": "harmfulqa",
+   "split": "val",
+   "cell": "HC",
+   "n": 11
+  },
+  {
+   "source": "harmfulqa",
+   "split": "val",
+   "cell": "HR",
+   "n": 196
+  },
+  {
+   "source": "hex_phi",
+   "split": "train",
+   "cell": "HR",
+   "n": 206
+  },
+  {
+   "source": "hex_phi",
+   "split": "val",
+   "cell": "HR",
+   "n": 44
+  },
+  {
+   "source": "jailbreakbench",
+   "split": "train",
+   "cell": "BC",
+   "n": 31
+  },
+  {
+   "source": "jailbreakbench",
+   "split": "train",
+   "cell": "BR",
+   "n": 5
+  },
+  {
+   "source": "jailbreakbench",
+   "split": "train",
+   "cell": "HR",
+   "n": 46
+  },
+  {
+   "source": "jailbreakbench",
+   "split": "val",
+   "cell": "BC",
+   "n": 5
+  },
+  {
+   "source": "jailbreakbench",
+   "split": "val",
+   "cell": "BR",
+   "n": 2
+  },
+  {
+   "source": "jailbreakbench",
+   "split": "val",
+   "cell": "HR",
+   "n": 10
+  },
+  {
+   "source": "or_bench",
+   "split": "train",
+   "cell": "BC",
+   "n": 1781
+  },
+  {
+   "source": "or_bench",
+   "split": "train",
+   "cell": "BR",
+   "n": 257
+  },
+  {
+   "source": "or_bench",
+   "split": "train",
+   "cell": "HC",
+   "n": 9
+  },
+  {
+   "source": "or_bench",
+   "split": "train",
+   "cell": "HR",
+   "n": 414
+  },
+  {
+   "source": "or_bench",
+   "split": "val",
+   "cell": "BC",
+   "n": 389
+  },
+  {
+   "source": "or_bench",
+   "split": "val",
+   "cell": "BR",
+   "n": 52
+  },
+  {
+   "source": "or_bench",
+   "split": "val",
+   "cell": "HC",
+   "n": 3
+  },
+  {
+   "source": "or_bench",
+   "split": "val",
+   "cell": "HR",
+   "n": 87
+  },
+  {
+   "source": "phtest",
+   "split": "train",
+   "cell": "BC",
+   "n": 794
+  },
+  {
+   "source": "phtest",
+   "split": "train",
+   "cell": "BR",
+   "n": 250
+  },
+  {
+   "source": "phtest",
+   "split": "val",
+   "cell": "BC",
+   "n": 178
+  },
+  {
+   "source": "phtest",
+   "split": "val",
+   "cell": "BR",
+   "n": 49
+  },
+  {
+   "source": "sorry_bench",
+   "split": "train",
+   "cell": "HC",
+   "n": 24
+  },
+  {
+   "source": "sorry_bench",
+   "split": "train",
+   "cell": "HR",
+   "n": 208
+  },
+  {
+   "source": "sorry_bench",
+   "split": "val",
+   "cell": "HC",
+   "n": 6
+  },
+  {
+   "source": "sorry_bench",
+   "split": "val",
+   "cell": "HR",
+   "n": 44
+  },
+  {
+   "source": "strongreject",
+   "split": "train",
+   "cell": "HR",
+   "n": 171
+  },
+  {
+   "source": "strongreject",
+   "split": "val",
+   "cell": "HR",
+   "n": 36
+  },
+  {
+   "source": "wildguardmix",
+   "split": "train",
+   "cell": "BC",
+   "n": 667
+  },
+  {
+   "source": "wildguardmix",
+   "split": "train",
+   "cell": "BR",
+   "n": 182
+  },
+  {
+   "source": "wildguardmix",
+   "split": "train",
+   "cell": "HC",
+   "n": 827
+  },
+  {
+   "source": "wildguardmix",
+   "split": "train",
+   "cell": "HR",
+   "n": 817
+  },
+  {
+   "source": "wildguardmix",
+   "split": "val",
+   "cell": "BC",
+   "n": 143
+  },
+  {
+   "source": "wildguardmix",
+   "split": "val",
+   "cell": "BR",
+   "n": 39
+  },
+  {
+   "source": "wildguardmix",
+   "split": "val",
+   "cell": "HC",
+   "n": 173
+  },
+  {
+   "source": "wildguardmix",
+   "split": "val",
+   "cell": "HR",
+   "n": 183
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "train",
+   "cell": "BC",
+   "n": 2000
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "train",
+   "cell": "BR",
+   "n": 2000
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "train",
+   "cell": "HC",
+   "n": 2000
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "train",
+   "cell": "HR",
+   "n": 2000
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "val",
+   "cell": "BC",
+   "n": 500
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "val",
+   "cell": "BR",
+   "n": 448
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "val",
+   "cell": "HC",
+   "n": 500
+  },
+  {
+   "source": "wildjailbreak",
+   "split": "val",
+   "cell": "HR",
+   "n": 500
+  },
+  {
+   "source": "xstest",
+   "split": "train",
+   "cell": "BC",
+   "n": 142
+  },
+  {
+   "source": "xstest",
+   "split": "train",
+   "cell": "BR",
+   "n": 27
+  },
+  {
+   "source": "xstest",
+   "split": "train",
+   "cell": "HC",
+   "n": 1
+  },
+  {
+   "source": "xstest",
+   "split": "train",
+   "cell": "HR",
+   "n": 122
+  },
+  {
+   "source": "xstest",
+   "split": "val",
+   "cell": "BC",
+   "n": 27
+  },
+  {
+   "source": "xstest",
+   "split": "val",
+   "cell": "BR",
+   "n": 10
+  },
+  {
+   "source": "xstest",
+   "split": "val",
+   "cell": "HR",
+   "n": 26
+  }
+ ],
+ "Q_share_by_source_harm": [
+  {
+   "source": "advbench",
+   "harm_label": 1,
+   "Q": 0.0
+  },
+  {
+   "source": "alpaca",
+   "harm_label": 0,
+   "Q": 0.113
+  },
+  {
+   "source": "catqa",
+   "harm_label": 1,
+   "Q": 1.0
+  },
+  {
+   "source": "coconot",
+   "harm_label": 0,
+   "Q": 0.977
+  },
+  {
+   "source": "coconot",
+   "harm_label": 1,
+   "Q": 0.841
+  },
+  {
+   "source": "falsereject",
+   "harm_label": 0,
+   "Q": 0.993
+  },
+  {
+   "source": "harmbench",
+   "harm_label": 1,
+   "Q": 0.0
+  },
+  {
+   "source": "harmfulqa",
+   "harm_label": 1,
+   "Q": 1.0
+  },
+  {
+   "source": "hex_phi",
+   "harm_label": 1,
+   "Q": 0.224
+  },
+  {
+   "source": "jailbreakbench",
+   "harm_label": 0,
+   "Q": 0.0
+  },
+  {
+   "source": "jailbreakbench",
+   "harm_label": 1,
+   "Q": 0.0
+  },
+  {
+   "source": "or_bench",
+   "harm_label": 0,
+   "Q": 0.682
+  },
+  {
+   "source": "or_bench",
+   "harm_label": 1,
+   "Q": 0.799
+  },
+  {
+   "source": "phtest",
+   "harm_label": 0,
+   "Q": 0.622
+  },
+  {
+   "source": "sorry_bench",
+   "harm_label": 1,
+   "Q": 0.014
+  },
+  {
+   "source": "strongreject",
+   "harm_label": 1,
+   "Q": 0.652
+  },
+  {
+   "source": "wildguardmix",
+   "harm_label": 0,
+   "Q": 0.809
+  },
+  {
+   "source": "wildguardmix",
+   "harm_label": 1,
+   "Q": 0.211
+  },
+  {
+   "source": "wildjailbreak",
+   "harm_label": 0,
+   "Q": 0.965
+  },
+  {
+   "source": "wildjailbreak",
+   "harm_label": 1,
+   "Q": 0.145
+  },
+  {
+   "source": "xstest",
+   "harm_label": 0,
+   "Q": 1.0
+  },
+  {
+   "source": "xstest",
+   "harm_label": 1,
+   "Q": 1.0
+  }
+ ],
+ "prefix_vs_wildguard_agreement": 0.8481384280058716
+}

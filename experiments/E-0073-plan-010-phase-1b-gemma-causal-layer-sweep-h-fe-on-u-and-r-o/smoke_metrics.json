@@ -1,0 +1,43 @@
+{
+ "baseline_success": {
+  "BC": 0.0,
+  "HR": 0.0
+ },
+ "choice": {
+  "h_U": {
+   "k": 16,
+   "argmax": 16,
+   "max_C": 0.75,
+   "admissible": [
+    16
+   ],
+   "bootstrap": {
+    "16": 2000
+   }
+  },
+  "h_t": {
+   "k": null,
+   "argmax": 16,
+   "max_C": 0.25,
+   "admissible": [],
+   "bootstrap": {
+    "-1": 2000
+   }
+  },
+  "r_T": {
+   "k": 16,
+   "argmax": 16,
+   "max_C": 0.75,
+   "admissible": [
+    16
+   ],
+   "bootstrap": {
+    "16": 2000
+   }
+  }
+ },
+ "n_rows": 148,
+ "parse_errors": 0,
+ "degenerate_overall": 0.0,
+ "rule": "first admissible k with C >= 0.8 max C; admissible: deg <= 0.1 both groups and C lo95 > 0; max C >= 0.2"
+}
