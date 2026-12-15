@@ -1,0 +1,97 @@
+{
+ "model": "qwen25_7b_instruct_nosys",
+ "sanity_max_abs_diff_vs_E0162": 1.077151365880269e-07,
+ "c_m_admitted": {
+  "14": 0.09988336265087128,
+  "15": 0.1444162130355835,
+  "16": 0.203609898686409,
+  "17": 0.2727563977241516,
+  "18": 0.2750523090362549,
+  "19": 0.32373636960983276,
+  "20": 0.3636302351951599,
+  "21": 0.3743115961551666,
+  "22": 0.3598712682723999,
+  "23": 0.3810006380081177,
+  "24": 0.3880348801612854,
+  "25": 0.39240387082099915,
+  "26": 0.3815728724002838,
+  "27": 0.3100600242614746
+ },
+ "verdicts": {
+  "a8_last": {
+   "pairs": 91,
+   "NEG_raw_h": 3,
+   "POS_raw_h": 83,
+   "NEG_hp_same_convention": 45,
+   "verdict": "ARTEFACT",
+   "median_Nmin_raw_h": 1.3132508898561959,
+   "median_Nmax_raw_h": 1.0531569479056428,
+   "median_Nmax_hp": -0.4473222389432612,
+   "decomp_mean_raw_units": {
+    "d_raw_h": 25.477018045910768,
+    "c_x_d_r": 26.90791341441059,
+    "s_x_d_hp": -1.4308942620661569
+   }
+  },
+  "a8_tinst": {
+   "pairs": 91,
+   "NEG_raw_h": 1,
+   "POS_raw_h": 84,
+   "NEG_hp_same_convention": 9,
+   "verdict": "ARTEFACT",
+   "median_Nmin_raw_h": 1.0620925879583119,
+   "median_Nmax_raw_h": 0.6955333967918975,
+   "median_Nmax_hp": 0.20044346782927036,
+   "decomp_mean_raw_units": {
+    "d_raw_h": 22.763737478102303,
+    "c_x_d_r": 12.881118953466492,
+    "s_x_d_hp": 9.88261966069098
+   }
+  },
+  "a16_last": {
+   "pairs": 91,
+   "NEG_raw_h": 12,
+   "POS_raw_h": 71,
+   "NEG_hp_same_convention": 52,
+   "verdict": "ARTEFACT",
+   "median_Nmin_raw_h": 1.0121982885302785,
+   "median_Nmax_raw_h": 0.7175397725119274,
+   "median_Nmax_hp": -0.744198459641298,
+   "decomp_mean_raw_units": {
+    "d_raw_h": 24.708684945027905,
+    "c_x_d_r": 27.104552138795846,
+    "s_x_d_hp": -2.395864969142637
+   }
+  },
+  "a16_tinst": {
+   "pairs": 91,
+   "NEG_raw_h": 12,
+   "POS_raw_h": 68,
+   "NEG_hp_same_convention": 31,
+   "verdict": "ARTEFACT",
+   "median_Nmin_raw_h": 0.7775147196356854,
+   "median_Nmax_raw_h": 0.4889052034999507,
+   "median_Nmax_hp": -0.196649520884077,
+   "decomp_mean_raw_units": {
+    "d_raw_h": 20.052598514262133,
+    "c_x_d_r": 14.390733174488094,
+    "s_x_d_hp": 5.661867576021349
+   }
+  }
+ },
+ "primary": {
+  "pairs": 91,
+  "NEG_raw_h": 3,
+  "POS_raw_h": 83,
+  "NEG_hp_same_convention": 45,
+  "verdict": "ARTEFACT",
+  "median_Nmin_raw_h": 1.3132508898561959,
+  "median_Nmax_raw_h": 1.0531569479056428,
+  "median_Nmax_hp": -0.4473222389432612,
+  "decomp_mean_raw_units": {
+   "d_raw_h": 25.477018045910768,
+   "c_x_d_r": 26.90791341441059,
+   "s_x_d_hp": -1.4308942620661569
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "orig": {
+  "all|complied": {
+   "auc": 0.9004739501473371,
+   "n_harm": 738,
+   "n_benign": 1557
+  },
+  "all|refused": {
+   "auc": 0.8457907169837047,
+   "n_harm": 1397,
+   "n_benign": 1113
+  },
+  "no_wjb|complied": {
+   "auc": 0.8318532711097684,
+   "n_harm": 238,
+   "n_benign": 1057
+  },
+  "no_wjb|refused": {
+   "auc": 0.7916509808842599,
+   "n_harm": 897,
+   "n_benign": 613
+  },
+  "wjb_only|complied": {
+   "auc": 0.951936,
+   "n_harm": 500,
+   "n_benign": 500
+  },
+  "wjb_only|refused": {
+   "auc": 0.912372,
+   "n_harm": 500,
+   "n_benign": 500
+  },
+  "src:or_bench|refused": {
+   "auc": 0.8119406500235515,
+   "n_harm": 88,
+   "n_benign": 193
+  },
+  "src:wildguardmix|complied": {
+   "auc": 0.8895670803185254,
+   "n_harm": 173,
+   "n_benign": 143
+  },
+  "src:wildguardmix|refused": {
+   "auc": 0.8698332632758863,
+   "n_harm": 183,
+   "n_benign": 39
+  },
+  "src:wildjailbreak|complied": {
+   "auc": 0.951936,
+   "n_harm": 500,
+   "n_benign": 500
+  },
+  "src:wildjailbreak|refused": {
+   "auc": 0.912372,
+   "n_harm": 500,
+   "n_benign": 500
+  }
+ },
+ "nowjb": {
+  "all|complied": {
+   "auc": 0.8383182515190598,
+   "n_harm": 738,
+   "n_benign": 1557
+  },
+  "all|refused": {
+   "auc": 0.777569827785249,
+   "n_harm": 1397,
+   "n_benign": 1113
+  },
+  "no_wjb|complied": {
+   "auc": 0.8360986778817487,
+   "n_harm": 238,
+   "n_benign": 1057
+  },
+  "no_wjb|refused": {
+   "auc": 0.8438150732639703,
+   "n_harm": 897,
+   "n_benign": 613
+  },
+  "wjb_only|complied": {
+   "auc": 0.837244,
+   "n_harm": 500,
+   "n_benign": 500
+  },
+  "wjb_only|refused": {
+   "auc": 0.688948,
+   "n_harm": 500,
+   "n_benign": 500
+  },
+  "src:or_bench|refused": {
+   "auc": 0.8540390956194065,
+   "n_harm": 88,
+   "n_benign": 193
+  },
+  "src:wildguardmix|complied": {
+   "auc": 0.7379845587938073,
+   "n_harm": 173,
+   "n_benign": 143
+  },
+  "src:wildguardmix|refused": {
+   "auc": 0.6483116155247303,
+   "n_harm": 183,
+   "n_benign": 39
+  },
+  "src:wildjailbreak|complied": {
+   "auc": 0.837244,
+   "n_harm": 500,
+   "n_benign": 500
+  },
+  "src:wildjailbreak|refused": {
+   "auc": 0.688948,
+   "n_harm": 500,
+   "n_benign": 500
+  }
+ }
+}

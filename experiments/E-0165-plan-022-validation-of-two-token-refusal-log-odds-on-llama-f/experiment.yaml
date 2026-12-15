@@ -1,0 +1,48 @@
+experiment_id: E-0165
+title: "PLAN-022 validation of two-token refusal log-odds on Llama (first token ambiguous)"
+status: complete
+created_at: "2026-12-03T12:57:39.872046+00:00"
+parent_experiment: null
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: ""
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "4ad843a4504566c35db6a0476d2f7c92bb6c62d2"
+  git_dirty: true
+  code_entrypoint: ""
+  command: ""
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

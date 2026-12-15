@@ -1,0 +1,15 @@
+% Source: E-0177 verified model metrics, C2 (P-008 / F-035).
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\hline
+Model & Complied & Refused \\
+\hline
+Llama & \shortstack{0.854 [0.840, 0.867] \\ 1\,446 / 1\,976} & \shortstack{0.852 [0.839, 0.866] \\ 5\,270 / 674} \\[3pt]
+Gemma & \shortstack{0.871 [0.855, 0.885] \\ 953 / 1\,618} & \shortstack{0.851 [0.839, 0.862] \\ 5\,763 / 1\,033} \\[3pt]
+Qwen & \shortstack{0.841 [0.829, 0.852] \\ 2\,042 / 2\,138} & \shortstack{0.890 [0.878, 0.901] \\ 4\,674 / 513} \\[3pt]
+\hline
+\end{tabular}
+\caption{AUROC of the $h_\perp$ projection for source-labeled harmful versus benign requests, split by historical baseline refusal. Cells give the estimate with its 95\% bootstrap interval and harmful / benign counts. Results pool EST sources. The preregistered AUROC threshold was 0.70 in both strata.}
+\label{tab:fixed-refusal-readout}
+\end{table}

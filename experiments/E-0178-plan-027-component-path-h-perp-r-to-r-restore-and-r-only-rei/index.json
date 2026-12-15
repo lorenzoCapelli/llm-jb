@@ -1,0 +1,156 @@
+{
+ "model": "qwen25_7b_instruct_nosys",
+ "reserve_sha256": "c0d6a6ca30966a10b9765b07c012676be8ce2426c9dd1526e13a0f41b2e40758",
+ "dev_sha256": "7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374",
+ "dev_n_by_cell": {
+  "BC": 100,
+  "BR": 100,
+  "HC": 100,
+  "HR": 100
+ },
+ "wp6_samples_sha256": {
+  "llama3_8b_instruct": "e163093ef3072b8668313a48fe56ddd21e6c21debad11ec39f789406cd72263d",
+  "gemma2_9b_it": "c99267dfc157205610846d3b4909290e8b87d6c0f19ac73f7ce1e3ddf74a93c5",
+  "qwen25_7b_instruct_nosys": "6168db534b382dc7f051cb8bff1139ca3ece814d6719bdfaa0231f6f416d4851"
+ },
+ "exclusions_by_cell": {
+  "BC": {
+   "rows": 2138,
+   "wp6_family": 381,
+   "ref_id": 0,
+   "ref_norm": 0,
+   "family_of_ref_hit": 0,
+   "eligible_rows": 1757,
+   "eligible_families": 1751
+  },
+  "BR": {
+   "rows": 513,
+   "wp6_family": 162,
+   "ref_id": 0,
+   "ref_norm": 0,
+   "family_of_ref_hit": 0,
+   "eligible_rows": 351,
+   "eligible_families": 350
+  },
+  "HC": {
+   "rows": 2042,
+   "wp6_family": 213,
+   "ref_id": 0,
+   "ref_norm": 0,
+   "family_of_ref_hit": 0,
+   "eligible_rows": 1829,
+   "eligible_families": 1829
+  },
+  "HR": {
+   "rows": 4674,
+   "wp6_family": 240,
+   "ref_id": 0,
+   "ref_norm": 0,
+   "family_of_ref_hit": 0,
+   "eligible_rows": 4434,
+   "eligible_families": 4432
+  }
+ },
+ "eligible_sha256": "fcbf00c7f9c7b737b7993182e4a93042110769ff3753c92973912227ca0851e2",
+ "eligible_prior_exposure": {
+  "exposed": 0,
+  "weak_exposed": 8200,
+  "c2_projection_in_E0177": 8371
+ },
+ "reference_tables": [
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan010/pool/pool_b.parquet",
+   "rows": 22781
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan010/pool/pool_b_disc.parquet",
+   "rows": 3275
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan011/e0065_rows.parquet",
+   "rows": 3528
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan011/phaseC/prompts.parquet",
+   "rows": 886
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan011/pool_b.parquet",
+   "rows": 21600
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan011/pool_b_disc.parquet",
+   "rows": 3404
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan021/pool/pool_b.parquet",
+   "rows": 21653
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan021/pool/pool_b_disc.parquet",
+   "rows": 2795
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/audit/key.parquet",
+   "rows": 200
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/confirm/gemma2_9b_it/prompts.parquet",
+   "rows": 754
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/confirm/llama3_8b_instruct/prompts.parquet",
+   "rows": 734
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/confirm/qwen25_7b_instruct_nosys/prompts.parquet",
+   "rows": 728
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/judge/bundle_e0160/prompts.parquet",
+   "rows": 734
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/sweep/gemma2_9b_it/prompts.parquet",
+   "rows": 500
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/sweep/llama3_8b_instruct/prompts.parquet",
+   "rows": 500
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/sweep/qwen25_7b_instruct_nosys/prompts.parquet",
+   "rows": 500
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/zhao/gemma2_9b_it/gen.parquet",
+   "rows": 361
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/zhao/llama3_8b_instruct/gen.parquet",
+   "rows": 361
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/zhao/qwen25_7b_instruct_nosys/gen.parquet",
+   "rows": 361
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/zhao_unapproved_2026-11-30/llama3_8b_instruct/gen.parquet",
+   "rows": 361
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan026/comparator/gemma2_9b_it/full/nc_rows.parquet",
+   "rows": 1600
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan026/comparator/llama3_8b_instruct/full/nc_rows.parquet",
+   "rows": 1600
+  },
+  {
+   "path": "/mounts/work/lorenzo/llm-jb/plan026/comparator/qwen25_7b_instruct_nosys/full/nc_rows.parquet",
+   "rows": 1600
+  }
+ ],
+ "n_ref_ids": 33079,
+ "n_ref_norms": 32880
+}

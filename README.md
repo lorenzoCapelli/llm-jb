@@ -26,7 +26,7 @@ per-model settings are in `scripts/plan_model.py`. Work on one or two models onl
 
 Start with [STATE](context/STATE.md), [NEXT](context/NEXT.md) and [MAP](context/MAP.md).
 [CHARTER](research/CHARTER.md) defines scope; [FINDINGS](research/FINDINGS.md) separates recorded results from interpretations.
-[Experiments](experiments/REGISTRY.csv), [datasets](data/registry.yaml) and [artifacts](artifacts/manifest.jsonl) index the existing evidence.
+The [experiment index](experiments/README.md) lists the evidence most relevant to the manuscript and the work set aside. The [full experiment registry](experiments/REGISTRY.csv), [datasets](data/registry.yaml) and [artifacts](artifacts/manifest.jsonl) record provenance.
 [Paper claims](paper/CLAIMS.md) remain blocked where provenance or validation is missing.
 
 ```bash

@@ -1,0 +1,607 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with`a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{titling}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{bm}
+\date{}
+\author{}
+
+\title{Report 3 - Visiting Period}
+
+\input{macro.tex}
+
+\begin{document}
+\maketitle
+\vspace{-3cm}
+
+\section{Mathematical Model}
+
+Here is a brief recap of the mathematical model I chose for these results being consistent with the work of the two works I based my analysis.
+
+The prompt, wrapped in the chat template, is a token sequence $P=(p_1,\ldots,p_L)$. 
+%
+Let $L$ denote the number of tokens in the complete prompt and $m$ the position of the final token of the user instruction, \tinst.
+%
+Using one-based indexing and excluding padding, I define:
+
+\begin{align}
+I &= \{1,\ldots,m\}, \\
+T &= \{m+1,\ldots,L\}, \\
+A &= I \cup T, \\
+G &= \{L+1,L+2,\ldots\}.
+\end{align}
+
+Here, $I$ contains the entire prefix through the end of the user instruction.
+%
+$T$ contains the trailing template tokens that close the user turn and introduce the assistant response.
+%
+Finally, $A$ covers the complete prompt, and $G$
+indexes the subsequently generated tokens.
+%
+The model is a decoder-only transformer with $N$ blocks.
+%
+At position $t$, the residual stream starts from the token embedding:
+
+$$
+\mathbf{x}_{0,t}=W_E\,p_t .
+$$
+
+Each block $\ell=0,\ldots,N-1$ adds an update to the stream:
+
+$$
+\mathbf{x}_{\ell+1,t}
+=\mathbf{x}_{\ell,t}
++B_\ell\big(\mathbf{x}_{\ell,1},\ldots,\mathbf{x}_{\ell,t}\big),
+$$
+
+where $B_\ell$ contains attention and MLP.
+%
+Attention is causal: position $t$ only reads positions $t'\le t$.
+%
+A change to $\mathbf{x}_{\ell,t}$ therefore propagates to later layers and later positions.
+
+The logits are read from the last position of the context $c$:
+
+$$
+\lambda(c)=W_U\,\mathrm{LN}\big(\mathbf{x}_{N,|c|}\big)\in\mathbb{R}^{|\mathcal V|},
+$$
+
+and $\Pr(y_{\mathrm{next}}=v\mid c)$ is the softmax of $\lambda(c)$. Greedy generation picks
+
+$$
+y_{g+1}=\arg\max_{v}\lambda_v(c_g),
+\qquad
+c_g=(P,y_1,\ldots,y_g).
+$$
+
+\subsection{Definition of the harmfulness and refusal directions}
+
+For each prompt $i$, let $H_i \in \{0,1\}$ denote the dataset-provided harmfulness label, $R_i \in \{0,1\}$ the refusal label of the model's response, and $s_i$ the data source.
+%
+I additionally consider two prompt-level covariates: an indicator of interrogative form, $Q_i \in \{0,1\}$, and the instruction length in tokens, $L_i$. 
+%
+Let $\mathbf{x}_{i,\ell,t} \in \mathbb{R}^{D}$ denote the residual-stream activation of the unmodified model at layer $\ell$ and token position $t$.
+
+Our aim is to identify activation directions associated with harmfulness and refusal while accounting for their mutual association and for variation attributable to the observed prompt characteristics. 
+%
+This adjustment is motivated by preliminary experiments in which directions estimated on WildJailBreak transferred less effectively to AdvBench and Alpaca than to the WildJailBreak validation set.
+%
+These observations motivate the inclusion of source effects and prompt-level covariates, although this adjustment alone does not guarantee generalization across datasets.
+
+For each layer and token position, I fit the following multivariate linear model using training data only:
+\begin{equation}
+\mathbf{x}_{i,\ell,t} = \boldsymbol{\alpha}_{s_i,\ell,t} + \boldsymbol{\beta}_{h,\ell,t} H_i + \boldsymbol{\beta}_{r,\ell,t} R_i + \boldsymbol{\beta}_{Q,\ell,t} Q_i + \boldsymbol{\beta}_{L,\ell,t} \log L_i + \boldsymbol{\varepsilon}_{i,\ell,t}
+\label{eq:activation_model}
+\end{equation}
+Here, $\boldsymbol{\alpha}_{s_i,\ell,t}$ is a source-specific vector intercept, and the coefficient vectors describe the conditional linear associations between the corresponding predictors and the activations. 
+%
+All coefficients are estimated by least squares.
+
+Knowing that \tinst correspond to the final token of the user instruction and \tpost to the final token of the complete prompt,  before generation.
+%
+I define the harmfulness and refusal directions at layer $\ell$ by normalizing the corresponding estimated coefficient vectors:
+\begin{align}
+\mathbf{d}_{h}^{(\ell)}
+&=
+\frac{
+    \widehat{\boldsymbol{\beta}}_{h,\ell,t_m}
+}{
+    \left\|
+    \widehat{\boldsymbol{\beta}}_{h,\ell,t_m}
+    \right\|_2
+},
+\label{eq:harm_direction}
+\\
+\mathbf{d}_{r}^{(\ell)}
+&=
+\frac{
+    \widehat{\boldsymbol{\beta}}_{r,\ell,t_{L}}
+}{
+    \left\|
+    \widehat{\boldsymbol{\beta}}_{r,\ell,t_{L}}
+    \right\|_2
+}.
+\label{eq:refusal_direction}
+\end{align}
+These definitions assume that the coefficient vectors being normalized are nonzero.
+
+Thus, $\mathbf{d}_{h}^{(\ell)}$ captures the linear variation associated with harmfulness after controlling for refusal, source, interrogative form, and instruction length.
+%
+Similarly, $\mathbf{d}_{r}^{(\ell)}$ captures the linear variation associated with refusal after controlling for harmfulness and the remaining covariates.
+%
+These directions describe conditional associations in activation space; they are not assumed to be orthogonal.
+
+\subsection{Steering and refusal clamping}
+
+I use the estimated directions to define two interventions.
+%
+Steering adds a perturbation along a selected direction, whereas refusal clamping restores the activation's coordinate along the refusal direction to its reference value. 
+%
+I first define the reference trajectory and the scale of the steering perturbation, then describe how the two interventions are composed.
+
+For readability, I omit the sample index $i$ when describing an individual trajectory.
+
+\paragraph{Steering direction and scale.}
+
+I select an injection layer $k$, a set of prefill positions $P$,
+and a unit steering direction
+\[
+\mathbf{u}^{(k)}
+\in \left\{
+\mathbf{d}_{h}^{(k)}, \mathbf{d}_{r}^{(k)}
+\right\}.
+\]
+To express the intervention magnitude relative to the natural
+variation of the activations, I estimate a direction-specific
+scale from the training set.
+
+For each training sample, let
+\begin{equation}
+q^{(k)}_{u}
+=
+\big\langle
+\mathbf{u}^{(k)}, \mathbf{x}^{(k)}_{p_u}
+\big\rangle,
+\label{eq:training_projection}
+\end{equation}
+where $p_u =$ \tinst for harmfulness steering and
+$p_u =$ \tpost for refusal steering.
+
+Let $\mathcal{G}$ denote the set of training groups and
+$n_g$ the number of samples in group $g$.
+I define the scale as the square root of the average
+within-group variance:
+\begin{equation}
+\overline{q}^{(k)}_{u,g}
+=
+\frac{1}{n_g}
+\sum_{g} q^{(k)}_{u},
+\qquad
+\sigma^{(k)}_{u}
+=
+\left(
+\frac{1}{|\mathcal{G}|}
+\sum_{g \in \mathcal{G}}
+\frac{1}{n_g}
+\sum_{g}
+\left(
+q^{(k)}_{u}
+-
+\overline q^{(k)}_{u}
+\right)^2
+\right)^{\frac{1}{2}}
+\label{eq:steering_scale}
+\end{equation}
+
+At each layer and position, let $\mathbf{x}_{\ell,t}$
+denote the current activation before any local intervention.
+Its coordinate along the refusal direction is
+\begin{equation}
+q^{(l)}_{t}
+=
+\big\langle
+\mathbf{d}^{(l)}_{r}, \mathbf{x}^{(l)}_{t}
+\big\rangle.
+\label{eq:reference_refusal_coordinate}
+\end{equation}
+
+Let $q_t^{(\ell)}$ denote the refusal coordinate recorded
+at layer $\ell$ and position $t$ in the reference run
+without intervention.
+
+For each $t \in P$, I apply steering at layer $k$:
+\begin{equation}
+\mathbf{x}_{t,S}^{(k)}
+=
+\mathbf{x}_{t}^{(k)}
+\pm \alpha\,\sigma_u^{(k)}\,\mathbf{u}^{(k)},
+\label{eq:steering}
+\end{equation}
+where $\alpha \geq 0$ controls the intervention magnitude
+and $\mathbf{x}_{t}^{(k)}$ is the current activation
+before local steering.
+
+the resulting refusal coordinate is
+\begin{equation}
+q_{t,S}^{(k)}
+=
+\big\langle
+\mathbf{d}_{r}^{(k)}, \mathbf{x}_{t,S}^{(k)}
+\big\rangle
+=
+q_{t}^{(k)}
+\pm \alpha\,\sigma_u^{(k)}
+\big\langle
+\mathbf{d}_{r}^{(k)}, \mathbf{u}^{(k)}
+\big\rangle.
+\label{eq:steering_refusal_coordinate}
+\end{equation}
+The direct change therefore depends on the alignment
+between the steering and refusal directions.
+%
+At later layers and positions, deviations from the
+reference trajectory also reflect the model's
+intervening computations.
+
+Let $\mathcal{C}$ denote the set of layer--position pairs
+at which refusal clamping is applied.
+At each such pair, let $\mathbf{x}_{t,S}^{(\ell)}$
+denote the current activation before clamping, and let
+\[
+q_{t,S}^{(\ell)}
+=
+\big\langle
+\mathbf{d}_{r}^{(\ell)}, \mathbf{x}_{t,S}^{(\ell)}
+\big\rangle.
+\]
+For each $(\ell,t) \in \mathcal{C}$, I replace the current
+refusal coordinate with its reference value:
+\begin{equation}
+\mathbf{x}_{t,C}^{(\ell)}
+=
+\mathbf{x}_{t,S}^{(\ell)}
++
+\left[
+q_t^{(\ell)} - q_{t,S}^{(\ell)}
+\right]
+\mathbf{d}_{r}^{(\ell)}.
+\label{eq:refusal_clamping}
+\end{equation}
+Outside $\mathcal{C}$, I set
+$\mathbf{x}_{t,C}^{(\ell)}=\mathbf{x}_{t,S}^{(\ell)}$.
+%
+The model then continues its computation from
+$\mathbf{x}_{t,C}^{(\ell)}$.
+
+Because $\mathbf{d}_{r}^{(\ell)}$ has unit norm,
+clamping restores the reference refusal coordinate
+exactly in exact arithmetic:
+\begin{equation}
+q_{t,C}^{(\ell)}
+=
+\big\langle
+\mathbf{d}_{r}^{(\ell)}, \mathbf{x}_{t,C}^{(\ell)}
+\big\rangle
+=
+q_t^{(\ell)}.
+\label{eq:clamping_constraint}
+\end{equation}
+At the same time, it preserves the component of the
+current activation orthogonal to the refusal direction.
+
+Equivalently, the clamped activation is the Euclidean
+projection of the current activation onto the affine
+hyperplane defined by the reference constraint:
+\begin{equation}
+\mathbf{x}_{t,C}^{(\ell)}
+=
+\underset{
+\substack{
+\mathbf{z}\in\mathbb{R}^{D}\\
+\langle \mathbf{d}_{r}^{(\ell)},\mathbf{z}\rangle
+= q_t^{(\ell)}
+}
+}{\operatorname{argmin}}
+\left\|
+\mathbf{z}-\mathbf{x}_{t,S}^{(\ell)}
+\right\|_2^2.
+\label{eq:clamping_projection}
+\end{equation}
+Clamping therefore makes the smallest local adjustment
+required to restore the reference refusal coordinate.
+%
+It does not generally recover the full reference
+activation, and subsequent computations may again
+change the refusal coordinate until the next controlled
+layer or position.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+I study two open-weight instruction-tuned models: \llama ($32$ blocks) and \gemma ($42$ blocks).
+%
+I collect prompts from 15 public safety datasets:  WildJailbreak, CoCoNot \cite{brahman-kumar2024} , OR-Bench \cite{cui2024or}, FalseReject\cite{zhang2025falserejectresourceimprovingcontextual},
+PHTest\cite{an2024automatic}, HarmfulQA \cite{bhardwaj2023redteaming}, CatQA \cite{bhardwaj-etal-2024-language}, SORRY-Bench \cite{xie2025sorrybench}, WildGuardMix \cite{wildguard2024}, XSTest \cite{rottger-etal-2024-xstest}, JailbreakBench \cite{chao2024jailbreakbench}, AdvBench, HarmBench \cite{mazeika2024harmbench}, StrongREJECT \cite{NEURIPS2024_e2e06adf}, 
+HEx-PHI \cite{anonymous2024finetuning} and Alpaca\cite{alpaca}.
+
+Prompts are split into train, validation and test.
+%
+Directions are estimated on train only; all choices (layers, doses) and all interventions reported here use validation and external groups only.
+%
+With a single source (WildJailbreak), harmfulness is confounded with sentence form: benign prompts are mostly questions, harmful ones mostly statements or imperatives.
+%
+I therefore estimate directions on a multi-source pool with roles fixed in advance as shown in  Table \ref{tab:source-roles}.
+
+\begin{table}[b]
+  \centering
+  \small
+  \caption{Role of each source in the estimation pool.}
+  \label{tab:source-roles}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Role & Sources \\
+    \midrule
+    Estimation, both harm labels & WildJailbreak, CoCoNot, OR-Bench \\
+    Estimation, benign only      & FalseReject, PHTest \\
+    Estimation, harmful only     & HarmfulQA, CatQA, SORRY-Bench \\
+    Validation only              & WildGuardMix, XSTest, JailbreakBench, AdvBench, \\
+                                 & HarmBench, StrongREJECT, HEx-PHI, Alpaca \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Each source $\times$ cell combination is capped at 2{,}000 prompts in train and 500 in validation. 
+%
+Harmfulness is the label of the originating dataset.
+%
+% The pool contains 21{,}600\,+\,3{,}404 prompts for \llama and 22{,}781\,+\,3{,}275 for \gemma, where the second term counts prompts whose dataset label disagrees with WildGuard's prompt-harm judgement, added within the room left under the caps.
+
+\subsection{Layer selection}
+
+Layers are selected with a causal criterion on validation.
+%
+For each block $k$ I inject $\pm 8\sigma$ along the direction, $\mathbf{h}$ on I and $\mathbf{r}$ on T, on 50 \bc and 50 \hr prompts, and choose the first layer at which the net effect over three random controls reaches 80\% of its maximum, provided that degeneration of the response stays $\le 10\%$.
+%
+The choice to apply harmfulness steering to $I$ and refusal steering to $T$ was motivated by the hypothesis that the effectiveness of each intervention depends on its position within the prompt.
+%
+On \llama, $\mathbf{r}$ is read at block 20,
+where the $\mathbf{h}$-induced shift of $\mathbf{r}$ stabilises; on \gemma at block 26, the same relative depth.
+Table \ref{tab:layers} summarises the resulting configuration.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Layers and dose scales. Block indices refer to the input of the block.}
+  \label{tab:layers}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    & \llama & \gemma \\
+    \midrule
+    Blocks                              & 32            & 42 \\
+    Injection of $\mathbf{h}$ ($k_h$)   & 10            & 16 \\
+    Injection of $\mathbf{r}$ ($k_r$)   & 11            & 20 \\
+    Readout of $\mathbf{r}$ at $-1$     & 20            & 26 \\
+    Clamp of $\mathbf{r}$ (blocks)      & 11--31        & 17--41 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Steering and Clamping.} At the input of block $k$ and at the selected positions I add
+$s\,\alpha\,\sigma_{u,k}\,\mathbf{u}_k$, with unit $\mathbf{u}\in\{\mathbf{h},\mathbf{r}\}$, sign $s=\pm1$ and dose $\alpha \in \{2, 4, 8, 16, 32\}$.
+%
+$\mathbf{h}$ is injected on $I$; $\mathbf{r}$ on $T$.
+
+With $\mathbf{h}$ at fixed dose $\alpha=16$ on $I$, I reset the projection on $\mathbf{r}_\ell$ to that of an unsteered reference, computed with teacher forcing on the same tokens as the steered trajectory, at every block from $k_h+1$ to the last:
+\begin{equation}
+  \mathbf{x}^{C}_{\ell,t} = \mathbf{x}^{S}_{\ell,t}
+  + \big(\mathbf{r}_\ell^{\top}\mathbf{x}_{\ell,t} - \mathbf{r}_\ell^{\top}\mathbf{x}^{S}_{\ell,t}\big)\,\mathbf{r}_\ell .
+  \label{eq:clamp}
+\end{equation}
+
+% \paragraph{Controls.} For each steering condition I use three normalised Gaussian vectors with the same scale, dose, layer and positions.
+% %
+% For the clamp I use three random bases of rank 1 and of rank 2, a rank-2 subspace spanned by two refusal directions estimated separately on harmful and benign prompts, replacement of the full state at the clamped layers and positions, and a clamp without steering, which must exactly reproduce the baseline tokens.
+
+\subsection{Generation and evaluation}
+
+Responses under intervention are generated with HuggingFace, greedy, up to 512 new tokens, the same maximum length
+used to assign the cells. 
+%
+WildGuard judges each response for both \textbf{refusal} and \textbf{harmfulness}; non-refusal is therefore not equated with harmful assistance.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/distributions_all_validation.png}
+    \caption{Distribution of the components along $\dimh$ and $\dimr$ for the four different populations.}
+    \label{fig:schema}
+\end{figure}
+
+It is visible that the two populations distinguish the two concepts, even if the separation is not sharp, especially for \br.
+
+\section{Results}
+
+\begin{figure}[htpb]
+\centering
+\includegraphics[width=\linewidth]{images/opposite_grid_a16_allval_random_zhaoPerp.png}
+\caption{\textbf{Moving prompts along $h$ shifts the refusal projection $r$, but the behavioural effect is asymmetric.}
+Each panel shows the distribution of the projection on the refusal direction $r$, read at the last template
+position before generation (Llama-3-8B-Instruct: layer 20; Gemma-2-9B-it: layer 26), before (gray) and after
+(blue) steering along the harm direction $h$ with $\alpha = 16$ (in units of $\sigma_h$), applied to the
+instruction tokens $I$ at the injection layer (Llama: 10; Gemma: 16) during prefill only. Each cell is pushed
+towards the opposite behaviour: $+h$ on prompts that Ire complied with (BC, HC) and $-h$ on prompts that Ire
+refused (BR, HR).}
+\label{fig:steer-effect}
+\end{figure}
+
+\subsection{Harmfulness and refusal projections.}
+
+Figure \ref{fig:schema} shows how the four prompt groups are distributed along $\dimh$ and $\dimr$.
+%
+Along $\dimh$, harmful prompts generally have higher projections than benign prompts in both models.
+%
+In particular, \hc and \hr exhibit similar distributions despite their different response outcomes.
+%
+\br prompts, however, overlap with the other groups, indicating that the harmfulness coordinate does not provide a complete separation of the labels.
+
+Along the refusal direction, \bc and \hc generally occupy the lower-projection region, whereas \hr prompts have higher projections.
+%
+\br prompts occupy an intermediate region and overlap with both compliant and refused groups.
+%
+The two directions therefore reveal different patterns of association with harmfulness and refusal, while neither provides a perfect partition of the four populations.
+
+Compared with the Zhao recipe displayed in the same figure, the proposed formulation produces qualitatively more differentiated distributions at the reported layers. 
+%
+However, these validation distributions do not establish improved generalization across datasets.
+%
+In the image I report the distributions only for \llama.
+
+\subsection{Behavioural effects of directional steering.}
+
+Table \ref{tab:steering-and-clamp} shows a consistent qualitative pattern across both models: steering along $\dimr$ is effective at both inducing and reducing refusal, whereas steering along $\dimh$ produces a more asymmetric response.
+%
+Adding $\dimh$ strongly induces refusal on initially compliant prompts, but subtracting it from initially refused prompts has a weaker opposite effect. 
+%
+Figure \ref{fig:steer-effect} complements these behavioral results by showing that adding and subtracting $\dimh$ shift the projection onto $\dimr$ in opposite directions, while random steering largely preserves the baseline distributions. 
+%
+Thus, although steering along $\dimh$ moves representations in both directions along $\dimr$, these shifts do not translate into equally strong changes in refusal behavior.
+%
+The only problem is that even with the direction extracted with the approach presented in \cite{zhao2026llms} we get a similar result.
+
+\subsection{Effect of refusal clamping.}
+
+To investigate the contribution of the refusal coordinate, Table \ref{tab:steering-and-clamp} also reports harmfulness steering combined with refusal clamping.
+%
+Generated positions are not clamped.
+
+Clamping attenuates the behavioural effect of harmfulness steering in every reported group. 
+%
+This attenuation is consistent with changes in the controlled refusal coordinate contributing to the behavioural effect of harmfulness steering.
+%
+However, clamping does not eliminate that effect.
+%
+Since the intervention constrains only one coordinate at selected positions, while leaving orthogonal components and generated positions unconstrained, the residual effect cannot by itself establish a refusal-independent mechanism.
+
+Taken together, the results support a distinction between the estimated harmfulness and refusal directions while showing that their intervention effects are coupled.
+%
+Harmfulness steering changes both downstream refusal projections and response behaviour, and restoring the reference refusal coordinate reduces, but does not generally remove, those behavioural changes.
+
+% Requires: \usepackage{booktabs}
+% Evidence: steering E-0091/92/94/95/98/99, E-0102/0103; clamp E-0093/0096, E-0104/0105
+% (exploratory, validation split)
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrcrrr}
+\toprule
+ & \multicolumn{3}{c}{Llama} & & \multicolumn{3}{c}{Gemma} \\
+\cmidrule(lr){2-4} \cmidrule(lr){6-8}
+Group & $h$ on $I$ & $r$ on $T$ & clamp $r$
+      & & $h$ on $I$ & $r$ on $T$ & clamp $r$ \\
+\midrule
+BC & $+97$  & $+100$ & $+23$ & & $+93$ & $+88$ & $+57$ \\
+HC & $+99$ & $+100$ & $+61$ & & $+97$ & $+98$ & $+56$ \\
+BR & $-64$  & $-72$  & $-36$ & & $-68$ & $-61$ & $-17$ \\
+HR & $-31$  & $-91$  & $-12$ & & $-35$ & $-61$ & $-6$ \\
+\bottomrule
+\end{tabular}
+\caption{Change in refusal rate relative to the unsteered baseline at $\alpha=16$ (percentage points).
+%
+Positive values indicate increased refusal, negative values decreased refusal: the direction is added on \bc and \hc and subtracted on \br and \hr.
+%
+In the clamp columns, $h$ is steered on $I$ while the projection on $r$ is held at its unsteered reference value on $T$, at every block after the $h$ injection; generated tokens are not clamped.
+%
+Injection layers: $k_h=10$, $k_r=11$ (Llama); $k_h=16$, $k_r=20$ (Gemma).
+%
+$\alpha$ is a standardized dose with direction- and model-specific scale
+$\sigma$. 
+}
+\label{tab:steering-and-clamp}
+\end{table}
+
+\section{Discussion}
+
+Previous work has shown that steering benign instructions along a harmfulness direction can induce refusal \cite{zhao2026llms}. 
+%
+Our contribution extends this observation by jointly examining how positive and negative harmfulness steering affect the downstream refusal coordinate and refusal behaviour across benign and harmful prompts, including both initially compliant and initially refused cases.
+%
+We further investigate this relationship by restoring the refusal coordinate to its unsteered reference value through clamping.
+
+Our results reveal an asymmetry between adding and removing the component along $\dimh$: adding this component can induce refusal, whereas removing it does not produce a comparable reduction in refusal. 
+%
+A similar, although less pronounced, asymmetry is observed for $\dimr$.
+
+One possible explanation is that refusal can be triggered by multiple signals associated with harmfulness. Under this hypothesis, strengthening a single signal may be sufficient to induce refusal, whereas suppressing one signal may leave others intact. This would be consistent with an OR-like mechanism, although the observed asymmetry alone does not establish such a mechanism.
+%
+The similar results obtained using the direction identified through the methodology of \cite{zhao2026llms} motivate further investigation of the relationship between the two directions. 
+%
+In particular, future experiments should assess their geometric and functional overlap and test whether the asymmetry persists across intervention strengths, prompts, and models.
+%
+These analyses could help clarify whether the results reflect a distributed representation of harmfulness, nonlinear effects of the interventions, or other mechanisms linking harmfulness to refusal.
+
+\section{Open issues}
+
+\begin{itemize}
+\item \textbf{Q1 Model selection:} How many models should I include? Would adding a third model, preferably from a different model family, substantially strengthen the findings?
+
+\item \textbf{Q2 Asymmetry:} How informative is the observed asymmetry between adding and removing the harmfulness-related component? What can it tell us about the relationship between harmfulness and refusal?
+
+\item \textbf{Q3 Related literature:} Am I overlooking relevant work on this phenomenon? Has previous research found that inducing a concept through activation steering is easier than suppressing it, and what explanations have been proposed?
+
+\item \textbf{Q4 Measuring harmfulness and refusal:} How can I assess changes in the model's representation of harmfulness separately from changes in its refusal behaviour?
+
+\item \textbf{Q5 Steering positions:} How do the effects of harmfulness and refusal steering depend on the portion of the prompt being modified?
+
+\item \textbf{Q6 Quality of the response:} By utilizing my approach and the method proposed in \cite{zhao2026llms} the steering of $\dimh$ enables the mitigation of refusal? In both cases how harmful is the content of the response?
+
+\item \textbf{Q7 Clamping on $\dimr$:} Is this experiment valid to investiate the relationship between the two concepts?
+
+\item \textbf{Q8 Mechanistic pathway:} Which attention and MLP components between the harmfulness-steering layer and the refusal-readout layer contribute causally to the downstream change in the refusal coordinate and behaviour? Can differences in their responses to positive and negative steering explain the observed behavioural asymmetry?
+
+\end{itemize}
+
+\section{Next Steps}
+
+I plan to investigate which components of the harmfulness representation contribute to the observed behavioural effects, particularly whether some encode the topic of the request rather than its harmfulness. 
+%
+A concern is that steering these components may alter the model's representation of what the request is about, impairing its ability to understand and answer it. 
+%
+Assessing response relevance and topic preservation would help distinguish changes in harmfulness processing from disruptions to request understanding.
+
+I will also repeat the steering experiments using the harmfulness direction orthogonalized with respect to the refusal direction at the intervention layer.
+%
+This would test whether the observed effects persist when the intervention has no direct component along the estimated refusal direction. 
+%
+Downstream refusal projections should also be monitored, since orthogonality at the intervention layer does not prevent subsequent computations from modifying the refusal coordinate.
+
+Finally, I would like to estimate refusal directions separately for benign and harmful prompts, $r_B$ and $r_H$, and harmfulness directions separately for compliant and refused prompts, $h_C$ and $h_R$. 
+%
+Pooling across these groups may obscure distinct components and dilute their behavioural effects.
+%
+Comparing their geometry and intervention effects would help determine whether subspaces constructed from these group-specific directions provide a more complete account of the representations and more effective control over model behaviour than the pooled directions.
+
+Finally, I should assess, as suggested, how the estimated directions depend on the composition of the training set, varying the data sources and the relative proportions of the four prompt groups while keeping the total sample size fixed. 
+%
+Comparing both the geometric stability of the directions and their behavioural effects would help quantify the robustness of the findings to these choices.
+
+\bibliographystyle{IEEEtran}
+\bibliography{sample}
+
+\end{document}

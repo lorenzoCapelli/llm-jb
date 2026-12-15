@@ -1,0 +1,151 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with`a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{titling}
+\setlength{\droptitle}{-3cm} 
+\date{}
+\author{}
+
+\title{Report 1 - Visiting Period}
+
+\begin{document}
+\maketitle
+\vspace{-3cm}
+\section{Literature Review}
+I spent the last two weeks reading through the literature related both to adversarial machine learning on LLMs and mechanistic interpretability methodologies.
+%
+The aim of this literature review:
+\begin{enumerate}
+    \item Review of principal existing jailbreak attack algorithms for LLM and how they differ from classic attacks in image classification task \cite{zhao2024accelerating, liu2024autodan, chao2025jailbreaking};
+    \item Existing defense mechanisms for LLMs that have been proposed \cite{chennabasappa2025llamafirewall, zou2024improving, ji-etal-2025-defending};
+    \item Datasets and repository for LLMs robustness evaluation \cite{zou2023universal, pmlr-v235-mazeika24a, chao2024jailbreakbench, pmlr-v267-cui25a, rottger-etal-2024-xstest};
+    \item Review of the tasks evaluated in the established literature such as Indirect Object Identification (IOI) \cite{wang2023interpretability} and “Greater than” task \cite{hanna2023does};
+    \item Review and comparison of the upsides and downsides of the different methods established in literature such as Activation Patching \cite{NEURIPS2020_92650b2e, NEURIPS2022_6f1d43d5}, Information Flow Route (IFR) \cite{ferrando-voita-2024-information}, LogitLens \cite{nostalgebraist2020logitlens}, Sparse Autoencoders \cite{huben2024sparse};
+    \item Libraries and repositories for plug-and-play deployment of mechanistic interpretability methodologies \cite{nanda2022transformerlens, fiotto2025nnsight}.
+\end{enumerate}
+
+	
+Jailbreak attacks craft prompts that fool the refusal mechanisms of the LLM under test providing a harmful response.
+%
+In the image classification literature, several algorithms have been proposed that automate the generation of attacks and the cost of a successful attack can be relatively low in terms of computational cost and GPU time.
+%
+The same cannot be said for LLMs due to the discrete nature of tokens.
+%
+However, several approaches have been presented to automate the generation process \cite{zhao2024accelerating, liu2024autodan, chao2025jailbreaking} with different strategies. 
+%
+\cite{nasr2025attackermovessecondstronger} show that human-in-the-loop red teaming bypasses deployed defenses that automated attacks fail to break.
+
+On the mech interp side, there are different papers that work in the direction of mech interp and jailbreak attacks \cite{arditi2024refusal, wollschlager2025geometry, ball-etal-2026-understanding, zhao2026llms, lin-etal-2024-towards-understanding}. 
+%
+\cite{wollschlager2025geometry} is the follow-up of \cite{arditi2024refusal}.
+%
+They state that there exists either a direction \cite{arditi2024refusal} or multiple directions \cite{wollschlager2025geometry} that are representative of refusal and they can be either ablated or reinforced in the embeddings to guarantee either a response for harmful prompts or a refusal for harmful requests.
+%
+What is interesting in the work of \cite{wollschlager2025geometry} is that they state that the model doesn't exploit only a single direction to enhance refusal. 
+%
+Moreover, they do a preliminary analysis on how an adversarial suffix attack like GCG interacts with these multiple directions, \textbf{I think it would be interesting to see whether different attacks tackle different refusal directions reaching the same result of refusal suppression}.
+%
+\cite{ball-etal-2026-understanding} does a broader analysis on the relationship among different categories of jailbreaks. They extract a jailbreak vector for each jailbreak they considered using difference-in-means and verify whether the precomputed steering vector is able to influence other jailbreak types.
+%
+They arrive at the conclusion that there is some shared mechanism among the attacks to fool the LLM.
+%
+Finally, \cite{zhao2026llms} distinguish between the concepts of refusal and harmfulness, showing that it is possible that the model recognizes the harmfulness of the prompt and decides not to refuse it, and vice versa.
+%
+In particular, they localize it inside the token space where the evaluation of harmfulness and refusal are happening.
+%
+From their experiments performed on jailbreak attacks, it emerges that the attacks are acting on the refusal mechanism rather than on the harmfulness mechanism.
+%
+They make the example of an adversarial suffix jailbreak. The model identifies the harmfulness of the request and the only aim of the suffix is to reduce as much as possible the mechanism of refusal that can be triggered by the model after detecting the harmfulness. 
+%
+\textbf{I think that other types of attacks that rephrase or persuade act on the origin of the harmfulness of the request instead of bypassing the refusal}.
+
+\textbf{Among the papers I have read so far, \cite{zhao2026llms} is the first one that distinguishes between the concepts of refusal and harmfulness. In \cite{arditi2024refusal, wollschlager2025geometry, ball-etal-2026-understanding} these two concepts seem overlapping and mixed together.}
+
+Most of the papers mentioned so far don't push towards the definition of a defense mechanism to impose guardrails on the LLMs under test, they just limit themselves in the definition of components that play a role in the effectiveness of jailbreak attacks.
+%
+The literature already contains papers proposing the idea of deploying mech interp tools to implement defense mechanisms against jailbreak attacks \cite{zou2024improving, hu2026tracing}.
+%
+Different follow-up papers \cite{schwinn2024revisiting, nasr2025attackermovessecondstronger} showed some limitations of such methods due to an analysis constrained to non-adaptive attacks.
+%
+Adaptive attacks consider the worst-case scenario where the attacker has full access to the model under attack and also the defense mechanism that has been constructed on top so that it is possible to integrate the defense method in the jailbreak algorithm loss.
+%
+It has been shown that defense methods that are based on Linear Probes can be fooled by using the so-called obfuscated activations but at the same time these jailbreak attacks come with a cost in terms of the performance of the attack \cite{bailey2026obfuscated}.
+
+\section{Research Gaps}
+
+From the literature reviewed until now we can state:
+
+\begin{enumerate}
+    \item refusal is linearly represented either by a single direction \cite{arditi2024refusal} or as a cone of directions \cite{wollschlager2025geometry};
+    \item different jailbreak types work on specific steering directions that can be transferred to other attack types \cite{ball-etal-2026-understanding};
+    \item harmfulness and refusal are encoded separately at different token positions \cite{zhao2026llms}. 
+\end{enumerate}
+
+\cite{wollschlager2025geometry} defines a cone of refusal and they dedicate a short section to the analysis of the derived direction and the behavior of adversarial suffixes without analyzing other jailbreak types in greater depth.
+% 
+These results seem to be supported by the results proposed by \cite{ball-etal-2026-understanding} which identify different steering directions for different attack algorithms. 
+%
+Moreover, they show the transferability of such steering vectors across attack typesr to either suppress or enhance their success.
+
+Only \cite{zhao2026llms} separates harmfulness and refusal concepts, while \cite{arditi2024refusal,wollschlager2025geometry,ball-etal-2026-understanding,lin-etal-2024-towards-understanding} consider them as two overlapping mechanisms. 
+%
+When a jailbreak vector works, it is unknown whether it modifies the harmfulness circuit of the model, the refusal one, or both. \cite{zhao2026llms} reports some results for three different types of attacks and they generalize by stating that the attacks are all performing refusal suppression rather than misleading the harmfulness evaluation of the model. 
+%
+However, in the results, they show that this holds in the case of adversarial suffixes but it is not a consistent phenomenon for rephrasing jailbreaks.
+%
+Moreover, this evaluation whether LLMs actually separate components associated with harmfulness evaluation and refusal is not relevant only to jailbreak attacks but also to the concept of over-refusal \cite{pmlr-v267-cui25a, rottger-etal-2024-xstest}.
+
+\section{Research Question}
+
+\textbf{When a jailbreak succeeds in misleading an LLM, which internal representation does it modify with respect to the clean harmful prompt? 
+%
+Does it act on refusal, harmfulness or on both of them? 
+%
+Does this mechanism change based on the jailbreak family?}
+
+This question can be connected to the aspects of multiple directions considered by \cite{wollschlager2025geometry}. 
+%
+Since \cite{zhao2026llms} shows that harmfulness and
+refusal are encoded separately, it is possible
+that the cone of \cite{wollschlager2025geometry} is not spanned by refusal directions alone,
+but partly by a harmfulness direction.
+%
+I ask whether the cone basis decomposes
+onto the two directions of \cite{zhao2026llms}, and whether the reported independence
+survives that decomposition.
+%
+My hypothesis is that jailbreaks act on these two different mechanisms: either suppressing refusal without acting on the harmfulness of the prompt or misleading the model's harmfulness evaluation, so that no refusal is triggered in the final steps of the evaluation.
+
+\section{Proposed Next Steps}
+
+Firstly, the available benchmarks \cite{zou2023universal, pmlr-v235-mazeika24a, chao2024jailbreakbench, pmlr-v267-cui25a, rottger-etal-2024-xstest} do provide sets of harmful and harmless pairs but most of the time they do not provide the corresponding jailbreak samples. Since the computation of jailbreak prompts just on a single model could require some time, I am checking previous work to see whether they already provide public datasets of jailbreaks examples.
+% 
+As for the model, I was thinking of using Llama-3-8B-Instruct \cite{grattafiori2024llama} since it is analyzed in several papers presented in the reported literature review.
+%
+Due to comparability in terms of size, I was thinking of introducing either Gemma-2-9B \cite{team2024gemma} or a comparable Qwen \cite{qwen2.5} model and the model OLMo-2-7B-Instruct \cite{olmo20242olmo2furious}.
+%
+As a first step, I would focus the analysis on the Llama-3-8B-Instruct and then expand to further models if we find something interesting. 
+
+To assess the Attack Success Rate (ASR) of the original harmful prompt and the jailbreak version we will require an LLM-Judge that is provided by \cite{pmlr-v235-mazeika24a}.
+%
+The aim is to obtain a first dataset for Llama-3-8B-Instruct with the harmless, harmful and the corresponding jailbreak version and the corresponding ASR.
+%
+Moreover, I need a dataset that allows me to verify whether it is possible to identify refusal and harmfulness separately. I am still working on this side, but either I follow the approach proposed by \cite{zhao2026llms} or \cite{pmlr-v267-cui25a, rottger-etal-2024-xstest} seem good candidates.
+%
+The definition of this dataset is crucial to identify whether these two directions actually exist in terms of difference in means and whether different jailbreaks align more with one or the other or even with none or both.
+
+\bibliographystyle{IEEEtran}
+\bibliography{sample}
+
+\end{document}

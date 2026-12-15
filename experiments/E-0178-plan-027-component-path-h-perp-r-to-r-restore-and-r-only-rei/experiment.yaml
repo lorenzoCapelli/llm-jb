@@ -1,0 +1,52 @@
+experiment_id: E-0178
+title: "PLAN-027 component path h perp r to r: restore and r-only reinsertion of one attention/MLP output, Qwen"
+status: complete
+created_at: "2026-12-07T12:41:48.733424+00:00"
+parent_experiment: "E-0177"
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "PLAN-027: does one attention/MLP output carry part of the h perp r -> r -> refusal effect along r (restore + r-only reinsertion), Qwen only (Lorenzo scope decision 2026-12-07)"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/plan027_component.py"
+  command: "/mounts/work/lorenzo/llm-jb/plan027/run.sh qwen25_7b_instruct_nosys 1 smoke|dev|conf"
+  environment_lock: ""
+  dataset_ids: [D-0002]
+  dataset_fingerprints:
+    D-0002: "d18a11a6c1dd5e15b790f0c0347d6cf5242eb5007619c7ffa1809ff77d247071"
+    reserve_E-0171: "c0d6a6ca30966a10b9765b07c012676be8ce2426c9dd1526e13a0f41b2e40758"
+    dev_prompts: "7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374"
+    eligible_conf_pool: "fcbf00c7f9c7b737b7993182e4a93042110769ff3753c92973912227ca0851e2"
+  config_files: []
+
+design:
+  baseline_ids: [E-0177, E-0172]
+  controlled_variables: []
+  changed_variables: []
+  seeds: [27, 2027, 7101, 7103, 7107]
+  repetitions: 1
+  success_criteria: ["JOINT_POSITIVE: LCB95 > 0 for A_r, A_b, B_r, B_b on the frozen confirmation sample"]
+  failure_criteria: ["dev localisation INCONCLUSIVE (stop rule)", "any of A_r, A_b, B_r, B_b with LCB <= 0"]
+
+compute:
+  device: "1 GPU (index 1), 48 GB"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: [A-0967, A-0968, A-0969, A-0970, A-0971, A-0972, A-0973, A-0974, A-0975, A-0976]
+  logs: ["/mounts/work/lorenzo/llm-jb/plan027/logs/"]
+
+result:
+  completed_at: "2026-12-07T16:46:17+01:00"
+  primary_metric: "A_b restore of MLP 16 vs equal-norm control, aligned refusal (conf, n=1000)"
+  primary_value: 0.016
+  status: "LOCAL_R_SENSITIVITY_ONLY (A_r .065 [.041,.090], A_b .016 [-.008,.042], B_r .528 [.514,.541], B_b .083 [.063,.103])"
+  interpretation: "No single early module is a bottleneck for the r mediation; refusal is locally sensitive to r at block 17 input; mediation likely distributed (see report)."
+  decision: "Llama replica not triggered (joint result not positive; Lorenzo scope: Qwen only)."

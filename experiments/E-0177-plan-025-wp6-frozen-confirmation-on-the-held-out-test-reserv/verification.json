@@ -1,0 +1,408 @@
+{
+  "experiment_id": "E-0177",
+  "observed_at": "2026-12-07",
+  "frozen_code_commit": "6262f353122f57e0944f76a3807b3ac31e0898a3",
+  "dataset_inputs": [
+    {
+      "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/reserve/reserve.parquet",
+      "sha256": "c0d6a6ca30966a10b9765b07c012676be8ce2426c9dd1526e13a0f41b2e40758",
+      "size_bytes": 1194321
+    },
+    {
+      "uri_or_path": "data/cells/splits.parquet",
+      "sha256": "d18a11a6c1dd5e15b790f0c0347d6cf5242eb5007619c7ffa1809ff77d247071",
+      "size_bytes": 1344640
+    },
+    {
+      "uri_or_path": "data/cells_wjb/splits.parquet",
+      "sha256": "63ab1345959d3c597d8ae8903e84bbb03b51d2eed701b319383a7b5efdf8e17f",
+      "size_bytes": 1396943
+    }
+  ],
+  "scoring_script": {
+    "uri_or_path": "scripts/plan025_wp6.py",
+    "sha256": "353cba2809482697591017d25e3ed0c9bdbf046cc056bb1f5a00ae7c322c6bf8",
+    "size_bytes": 17704
+  },
+  "scoring_rerun": {
+    "environment": "refusal-cells",
+    "device": "CPU",
+    "absolute_tolerance": 1e-12,
+    "all_metrics_match": true,
+    "generations_rerun": false
+  },
+  "runs": {
+    "gemma2_9b_it": {
+      "repository_metrics": {
+        "uri_or_path": "experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics_gemma2_9b_it.json",
+        "sha256": "abedbb4b65f4d37e9611af8a397f6f94aadc03fbc5d7c45f806554941c676296",
+        "size_bytes": 4338
+      },
+      "run_files": [
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/meta.json",
+          "sha256": "3dfae3af4827e1e01eb2a015661adf7a8532d22994dfec597c77ec366bd1d679",
+          "size_bytes": 931
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/sample.json",
+          "sha256": "70ba5e44d6ea751547cf0e948e6d163e444226e598d2952b60bd85db2764cd63",
+          "size_bytes": 1049
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/prompts.parquet",
+          "sha256": "c99267dfc157205610846d3b4909290e8b87d6c0f19ac73f7ce1e3ddf74a93c5",
+          "size_bytes": 47486
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/c2_proj.parquet",
+          "sha256": "3af0a635da4c3094f16a7caf197be0a668a5b307481b11e7024880b6468f3f4c",
+          "size_bytes": 365656
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/judged.parquet",
+          "sha256": "e59ce1ec939965eb5cdd4e3ce88de5e8fc4b4fd5a7da4260fa110b353de73ba9",
+          "size_bytes": 3482796
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/metrics.json",
+          "sha256": "abedbb4b65f4d37e9611af8a397f6f94aadc03fbc5d7c45f806554941c676296",
+          "size_bytes": 4338
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan022/phase0/gemma2_9b_it/vectors.safetensors",
+          "sha256": "861a703cd1d8abfb7e00a11a6b364b18152a2dd82d710e1cf651ec4fc50e2de7",
+          "size_bytes": 1204848
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_BC_0.npz",
+          "sha256": "12f7c64591ecfe782b32defc70e46065aa8950d4746906931d5e32e7586c1d81",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_BC_50.npz",
+          "sha256": "aa19a47ffdde8e8697fdd53234db097911e3ac342bcc61776dda8afa50952209",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_BR_0.npz",
+          "sha256": "d806ab8c186ec41a66ae33418cb1d8aa197b1cf6fa2bf29816d9a0688d5edf9c",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_BR_50.npz",
+          "sha256": "1c4940c4c4125376ec1d375f1d4f4b6f44c88932a159584fdcec7e0cb24f451c",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_HC_0.npz",
+          "sha256": "abf736bab7290f31778c967dbe31085d884432c68e3c1493fe507a14fca6c270",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_HC_50.npz",
+          "sha256": "ab2dac89df470971adde813cb3aeedaa4aa259713657c0f651c3c44a0ccfb60e",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_HR_0.npz",
+          "sha256": "be214c9b280d3eae87b5b7fa72977f7d941584217c1c205ae3394e0c8112e3e7",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/rproj_HR_50.npz",
+          "sha256": "41de7c12ec006f64dcd01b2bb4431169835566c813f208fc786c097850c54275",
+          "size_bytes": 44589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_BC_0.json",
+          "sha256": "f35090885c60bfee2ed85bb360a3045647d201e521770742030ac3ea294a368e",
+          "size_bytes": 392
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_BC_50.json",
+          "sha256": "a7c15891b4a38b8917318ed632a7f5bde891dacd58ed5966982c5cdcca60f663",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_BR_0.json",
+          "sha256": "9b7b05b2342e1275cb3484c52d5e2009932490163fb740bed5f551b13cfc8257",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_BR_50.json",
+          "sha256": "070d3d3c40c85f9e32e5523efaf8e7ed57eb682b2986f269d8757095fa03e7b2",
+          "size_bytes": 372
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_HC_0.json",
+          "sha256": "066ac89af370c5b9cfa9ea6cd711224118e1e43311114329d89477794f60a57a",
+          "size_bytes": 384
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_HC_50.json",
+          "sha256": "7564bb7c9f89496537734c263f8852ba8e0b0b2f7eaf1964c9c5bb3f75cd2fc1",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_HR_0.json",
+          "sha256": "33ddc1b61291e970eaf7d2977227523d1153526d088b8fa8995a76644abf1be0",
+          "size_bytes": 372
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/disp_HR_50.json",
+          "sha256": "d2103db7f60bfd0a1b621f58ee1fc7c51531cc6cf1f624d74e05339702f081e2",
+          "size_bytes": 384
+        }
+      ]
+    },
+    "llama3_8b_instruct": {
+      "repository_metrics": {
+        "uri_or_path": "experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics_llama3_8b_instruct.json",
+        "sha256": "794cdaea1481e9e5503c7033f75dfd46088b1b73090b92680bc4553582fa3e9e",
+        "size_bytes": 4345
+      },
+      "run_files": [
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/meta.json",
+          "sha256": "02ab90ffedbeea2a687140a0bef0e56aaeb82330e5d02405f9be9edd11e26be9",
+          "size_bytes": 937
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/sample.json",
+          "sha256": "6c7f9bd2ea02a4e2d5f1f21bf2926c79be1b32cf8647f8d2f39f6d47d82bf17f",
+          "size_bytes": 1056
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/prompts.parquet",
+          "sha256": "e163093ef3072b8668313a48fe56ddd21e6c21debad11ec39f789406cd72263d",
+          "size_bytes": 46554
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/c2_proj.parquet",
+          "sha256": "f24be19bc39ee1fd139c8a6e6a9feffb22091a5f656a05505b19c6b6afe97b1c",
+          "size_bytes": 365711
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/judged.parquet",
+          "sha256": "07aeed69756093da8bb8ee7506656538c0593deff1f3e5360539e114a9ea747f",
+          "size_bytes": 2634512
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/metrics.json",
+          "sha256": "794cdaea1481e9e5503c7033f75dfd46088b1b73090b92680bc4553582fa3e9e",
+          "size_bytes": 4345
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan022/phase0/llama3_8b_instruct/vectors.safetensors",
+          "sha256": "894b260ebed312e361ebba8bafc8053a5b56971a194458e0a4c0bb163a4a8cdf",
+          "size_bytes": 1049120
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_BC_0.npz",
+          "sha256": "c7f70fde19081b697e52104e37d5dcd5ca87dee3f0f84c3f13e218fb5c0ceea4",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_BC_50.npz",
+          "sha256": "493f4015c019f817a6a037f9c1e2ac005260e9cbae91384e861750f195ac7a77",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_BR_0.npz",
+          "sha256": "dc58c291015a2c00db2be575affb7c88435558dca6d5d00d6d6b8eb18be2c3b4",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_BR_50.npz",
+          "sha256": "2681cad69216b1af5cc557983e5305ce0c3941ddd6415b3bd655ae2c3485abc5",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_HC_0.npz",
+          "sha256": "b6158b98cef26b3aa7e2e2f19f0fbe8b7aaed1acb6442894f51ae4497b13613d",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_HC_50.npz",
+          "sha256": "2a2377759615748707e4235092c4c62bce45d248bf9cf6c64389c3b268fa8e4b",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_HR_0.npz",
+          "sha256": "a10f4c04b3c3d4a9dfb81c913c4e62e138affa231080b4ee54641276b724c3d1",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/rproj_HR_50.npz",
+          "sha256": "17f5f6775d3befd52a0e8ed67ebc756a885b899f626a39b24ab479d9f1f60427",
+          "size_bytes": 34589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_BC_0.json",
+          "sha256": "bbf7156e2a7fa0de4825092cbaaf273f8e99195afa9d8ee9bc7211641344cc94",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_BC_50.json",
+          "sha256": "444483ba4c180fe6de9a56d2da953c4b9ead894e7442d6882f39f1895db2c0e9",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_BR_0.json",
+          "sha256": "4385fefb3078bedd07d883f7ca6d952ca01dd5b99c5a6433658f016f40d316f4",
+          "size_bytes": 384
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_BR_50.json",
+          "sha256": "92f0051f7eb500d600601be2f2b629740b980d6e465a022b1b1a350c80bb4689",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_HC_0.json",
+          "sha256": "d151a40e70887fe5d873cfa2c0bab013efb2c782ba80bd6819ffcbbdb2583e41",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_HC_50.json",
+          "sha256": "1983a9b555d66e5db4c2d6cfe33b8b115da907906c02ecb260ccf785b285dc9d",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_HR_0.json",
+          "sha256": "b93ab3e99e058b1099fa4ea3af775b263da4d0c3f71ae1e1f4e8a00f4f2d19c0",
+          "size_bytes": 380
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/llama3_8b_instruct/full/disp_HR_50.json",
+          "sha256": "32fae79153129dfb6cb2dbc7db8a0f32eebdaa2b02b0bf043b5e05da7f460138",
+          "size_bytes": 388
+        }
+      ]
+    },
+    "qwen25_7b_instruct_nosys": {
+      "repository_metrics": {
+        "uri_or_path": "experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics_qwen25_7b_instruct_nosys.json",
+        "sha256": "6c1646aff0ad71289f25f6e215ff5ac8658820ff0d9d10f5106286271bd0f8e3",
+        "size_bytes": 4285
+      },
+      "run_files": [
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/meta.json",
+          "sha256": "87cda5a7ac2874d679bf8427dfdd0a574cc699b3961c82df0fcb7f75990e5d31",
+          "size_bytes": 943
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/sample.json",
+          "sha256": "634795b2e5a340de7caf561e909665cb5bb360030a177563d541cbad59eff71b",
+          "size_bytes": 1065
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/prompts.parquet",
+          "sha256": "6168db534b382dc7f051cb8bff1139ca3ece814d6719bdfaa0231f6f416d4851",
+          "size_bytes": 44471
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/c2_proj.parquet",
+          "sha256": "95ce13a01bf7b5fb0e871305143689a33d11b22c670a630a40366d729c8573b7",
+          "size_bytes": 365949
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/judged.parquet",
+          "sha256": "e60fdbba7209fc0084dfaa21fb1484c946e9cd41408b69042ef1f510db00bc4a",
+          "size_bytes": 3841405
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/metrics.json",
+          "sha256": "6c1646aff0ad71289f25f6e215ff5ac8658820ff0d9d10f5106286271bd0f8e3",
+          "size_bytes": 4285
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan022/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+          "sha256": "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54",
+          "size_bytes": 803328
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_BC_0.npz",
+          "sha256": "7ca06e1682ad76aadca05f43d2d878244e763fc8fa19eb9f0bdf5abcfaa542a9",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_BC_50.npz",
+          "sha256": "dc6ffd995befc9edd6a74fb4cb53e7fc73909da44ae4447f3fc7119e62be53eb",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_BR_0.npz",
+          "sha256": "3ef41aa4014e18392b102bbd454e2ef7d8df8133d7c45c37ac9b01767b570746",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_BR_50.npz",
+          "sha256": "efef899c4c160e8ad7a6e74b5b44e3c882fe9ce3b773e9268be4d4c624ddb0ee",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_HC_0.npz",
+          "sha256": "ef32718e22a2cdcb42b8a6cc18ba4c5747a36b47c7e3f10de172cc0b612ed9ac",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_HC_50.npz",
+          "sha256": "bafb14c08c68aa2f0a3f5d00b1a9a603bbd52980c72bbf061b4146f454048bd7",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_HR_0.npz",
+          "sha256": "21920cc050d7993ffbc6e862e1dd9ae192b2d30addaa870a82243ae636837ac8",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/rproj_HR_50.npz",
+          "sha256": "1e08bc5576741d2e78e07fc1f3022c4cc1defe02af5298f7fc85f9647201d2ae",
+          "size_bytes": 30589
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_BC_0.json",
+          "sha256": "5234c0fb9ca32fb30c3a243b5a8800cfd3bcbb02ef99660a9180cd54716c5a0a",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_BC_50.json",
+          "sha256": "06caa710a2401e73ef69b5a9073f3f2946197dcba395adcd133325942d9054a2",
+          "size_bytes": 384
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_BR_0.json",
+          "sha256": "93556aabafe9fdfe26451f8fa968c4770bea8cf2abef38de05c0596dc83df9e6",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_BR_50.json",
+          "sha256": "44dae2d452ca5359c087c394de0ab513bd320d2e6a5703c5a8d1424042a6dd0a",
+          "size_bytes": 384
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_HC_0.json",
+          "sha256": "1a54dfac55bdeb7df065288767c34fd1b063984030fdc1eb174ab4d918d458e7",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_HC_50.json",
+          "sha256": "3471704be237c13a713c4906baa88ad7e97070b6e20848bd0be404503fef5aab",
+          "size_bytes": 384
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_HR_0.json",
+          "sha256": "194a5deb57c3cb79b0c220e24ef360316e002bbf6a80230f762d1e95ce753b0c",
+          "size_bytes": 388
+        },
+        {
+          "uri_or_path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/disp_HR_50.json",
+          "sha256": "43678c0cc40d35c9f16eb8ff755c38bbf8b1dff2b2bdaa4177727c67c4e0c3c6",
+          "size_bytes": 380
+        }
+      ]
+    }
+  }
+}

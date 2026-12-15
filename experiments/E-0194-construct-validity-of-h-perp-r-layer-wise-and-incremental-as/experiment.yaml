@@ -1,0 +1,56 @@
+experiment_id: E-0194
+title: 'Construct validity of h perp r: layer-wise and incremental association of
+  natural projections with the elicited harm judgement (E-0160/E-0161 data), three
+  models, CPU'
+status: complete_exploratory
+created_at: '2026-12-14T09:50:00.887646+00:00'
+parent_experiment: E-0160
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: Construct validity of h perp r against the elicited harm judgement (reliability,
+    layer profile, within-cell, incremental validity), CPU, saved E-0160/E-0161 data
+  expected_information_gain: ''
+provenance:
+  git_commit: d2fa918919d0e09e5eab56238059ab8eade65c17
+  git_dirty: true
+  code_entrypoint: scripts/e0194_construct_validity.py
+  command: LLMJB_MODEL=<model> PYTHONPATH=src:scripts <refusal-cells>/bin/python scripts/e0194_construct_validity.py
+    analyse; <llm-jb>/bin/python ... plot
+  environment_lock: ''
+  dataset_ids: []
+  dataset_fingerprints:
+    llama3_8b_instruct: 61d9e4a0c95eef775e10f0abb96a1def5b4c9b9ae5e41e9c3131bec283573264
+    gemma2_9b_it: 7dd996708fff0ebf68dc9193dca8a2287b95150f26ea2564f822e7388d165251
+    qwen25_7b_instruct_nosys: 7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374
+  config_files: []
+  code_sha256_analyse: 0be307ec2dc7fef6ec0feefe19dde63a3c8494fa52422a02b194d2fdadd5ec9d
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds:
+  - 0
+  repetitions: 1
+  success_criteria:
+  - 'R1: dR2cv(M3-M2) CI lo > 0 and beta_h CI excludes 0'
+  - 'R2: partial rho(h|r) - partial rho(r|h) CI sign'
+  failure_criteria: []
+compute:
+  device: cpu
+  host_or_cluster: rho2
+  scheduler_job_ids: []
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs:
+  - /mounts/work/lorenzo/llm-jb/e0194/logs/
+result:
+  completed_at: '2026-12-14'
+  primary_metric: R1/R2 per model
+  primary_value: R1 YES x3; R2 R_MORE Llama/Qwen, NO_DIFFERENCE Gemma
+  status: complete_exploratory
+  interpretation: h perp r adds .02-.04 CV R2 for the elicited judgement beyond label,
+    refusal and r; r tracks the judgement at least as much (more on Llama/Qwen); h
+    perp r association concentrated in HC (rho ~.50)
+  decision: pending Lorenzo

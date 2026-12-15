@@ -1,0 +1,346 @@
+{
+ "model": "qwen25_7b_instruct_nosys",
+ "block": 16,
+ "n_layers": 28,
+ "comparator": "/mounts/work/lorenzo/llm-jb/plan026/comparator/qwen25_7b_instruct_nosys/full/comparator.safetensors",
+ "sources": {
+  "E0177": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54",
+   "missing_vectors": [],
+   "prompts_sha256": "6168db534b382dc7f051cb8bff1139ca3ece814d6719bdfaa0231f6f416d4851",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0189_zhao": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan029/zhao/zhao/qwen25_7b_instruct_nosys/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan029/zhao/zhao/qwen25_7b_instruct_nosys/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan029/zhao/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "1f342926a34f979fb0858ca06663928d2806c88f86af2975a69ec6231677bdb8",
+   "missing_vectors": [],
+   "prompts_sha256": "6168db534b382dc7f051cb8bff1139ca3ece814d6719bdfaa0231f6f416d4851",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0184_orig": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/orig/qwen25_7b_instruct_nosys/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/orig/qwen25_7b_instruct_nosys/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54",
+   "missing_vectors": [],
+   "prompts_sha256": "234bcc530a8192432057904661f10b087ce7692ea4aa85653fa04761437081b1",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0184_nowjb": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/nowjb/qwen25_7b_instruct_nosys/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/nowjb/qwen25_7b_instruct_nosys/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "1eec09c6e141f7b49c22664a7b30d93cff052eb79fe8ff9168779cccc8a634db",
+   "missing_vectors": [],
+   "prompts_sha256": "234bcc530a8192432057904661f10b087ce7692ea4aa85653fa04761437081b1",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0186": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan026/specbehav/qwen25_7b_instruct_nosys/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan022/confirm/qwen25_7b_instruct_nosys/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "c_a12": 400,
+    "c_a16": 400,
+    "c_a4": 400,
+    "c_a8": 400,
+    "cc_a12": 400,
+    "cc_a16": 400,
+    "cc_a4": 400,
+    "cc_a8": 400,
+    "h_a8": 400,
+    "rnd1_a16": 400,
+    "rnd1_a8": 400,
+    "rnd2_a16": 400,
+    "rnd2_a8": 400,
+    "rnd3_a16": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "c",
+    "cc",
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    4.0,
+    8.0,
+    12.0,
+    16.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54",
+   "missing_vectors": [],
+   "prompts_sha256": "7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0188_dev": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan027/qwen25_7b_instruct_nosys/e0188/dev",
+   "kind": "readout",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan022/confirm/qwen25_7b_instruct_nosys/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "c@16": 400,
+    "c@4": 400,
+    "c@8": 400,
+    "cc@16": 400,
+    "cc@4": 400,
+    "cc@8": 400,
+    "h@16": 400,
+    "h@4": 400,
+    "h@8": 400,
+    "rnd1@16": 400,
+    "rnd1@8": 400,
+    "rnd2@16": 400,
+    "rnd2@8": 400,
+    "rnd3@16": 400,
+    "rnd3@8": 400
+   },
+   "directions": [
+    "c",
+    "cc",
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    4.0,
+    8.0,
+    16.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54",
+   "missing_vectors": [],
+   "prompts_sha256": "7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0188_conf": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan027/qwen25_7b_instruct_nosys/e0188/conf",
+   "kind": "readout",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan027/qwen25_7b_instruct_nosys/e0188/conf_prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "c@16": 400,
+    "c@4": 400,
+    "c@8": 400,
+    "cc@16": 400,
+    "cc@4": 400,
+    "cc@8": 400,
+    "h@16": 400,
+    "h@4": 400,
+    "h@8": 400,
+    "rnd1@16": 400,
+    "rnd1@8": 400,
+    "rnd2@16": 400,
+    "rnd2@8": 400,
+    "rnd3@16": 400,
+    "rnd3@8": 400
+   },
+   "directions": [
+    "c",
+    "cc",
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    4.0,
+    8.0,
+    16.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/qwen25_7b_instruct_nosys/vectors.safetensors",
+   "vectors_sha256": "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54",
+   "missing_vectors": [],
+   "prompts_sha256": "cdf3be1c602704f39aa7c67f50bb6f1039edc7930a76b0d77af1d2f810a4ea64",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  }
+ },
+ "samples": [
+  {
+   "sha256": "6168db534b382dc7f051cb8bff1139ca3ece814d6719bdfaa0231f6f416d4851",
+   "path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0177",
+    "E0189_zhao"
+   ]
+  },
+  {
+   "sha256": "234bcc530a8192432057904661f10b087ce7692ea4aa85653fa04761437081b1",
+   "path": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/orig/qwen25_7b_instruct_nosys/full/prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0184_orig",
+    "E0184_nowjb"
+   ]
+  },
+  {
+   "sha256": "7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374",
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/confirm/qwen25_7b_instruct_nosys/prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0186",
+    "E0188_dev"
+   ]
+  },
+  {
+   "sha256": "cdf3be1c602704f39aa7c67f50bb6f1039edc7930a76b0d77af1d2f810a4ea64",
+   "path": "/mounts/work/lorenzo/llm-jb/plan027/qwen25_7b_instruct_nosys/e0188/conf_prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0188_conf"
+   ]
+  }
+ ],
+ "sample_overlap_prompt_ids": {
+  "0x1": 0,
+  "0x2": 0,
+  "0x3": 0,
+  "1x2": 400,
+  "1x3": 0,
+  "2x3": 0
+ },
+ "dose_sample": "/mounts/work/lorenzo/llm-jb/plan025/wp6/qwen25_7b_instruct_nosys/full/prompts.parquet",
+ "code_sha256": "c435d555ffb59bd37389f510de06831c4353bd1289302c60d22bf3d85ad139f7"
+}

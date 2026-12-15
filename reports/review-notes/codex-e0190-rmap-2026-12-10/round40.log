@@ -1,0 +1,1771 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.176.0-alpha.10
+--------
+workdir: /mounts/Users/cisintern/lorenzo/repos/llm-jb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a261b4-a702-7be1-a925-ff5da32fba3c
+--------
+user
+Round 40 (read-only; no edits, no GPU). Repo root: /mounts/Users/cisintern/lorenzo/repos/llm-jb.
+You may read: experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md, experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/experiment.yaml, experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_*.json, experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_*.json, scripts/e0190_rmap.py,
+research/plans/active/PLAN-028-r-input-map.md, research/FINDINGS.md, paper/CLAIMS.md, and report.md / small json of
+E-0175..E-0189 if needed for context. Small json/npz-free outputs only. Do NOT open parquet/jsonl/csv files containing
+prompt or response text. Ignore other scripts named e0190_* (patch/window/xstest): they belong to a different analysis.
+
+CONTEXT. Three models (Llama-3-8B-Instruct block 11, Gemma-2-9B-it block 16, Qwen2.5-7B-Instruct no-system block 16).
+h perp r = harm direction at fixed refusal, orthogonalised to the refusal direction r. E-0177 (frozen confirmation)
+showed that pushing h perp r at block l (alpha 8, equal-norm alpha*sigma_h) shifts the last-block r readout beyond
+random directions (C3), and that clamping r attenuates h-induced refusal (C4). E-0190 (exploratory, PLAN-028 phase 1)
+computes, per prompt, the gradient g_p of the last-block r readout (last prompt token) w.r.t. a push added at block l
+on all prompt tokens, predicts the shift of any direction as alpha*sigma_h*g.u (minus the direct geometric term), and
+compares with measured shifts from E-0177, E-0184, E-0186 (CoCoNot c/cc), E-0189 (Zhao h_Z) and a new dose grid
+(alpha 0.5..16, h and 3 randoms). Smoke checks (finite differences, bf16 vs fp32, batching, reproduction of E-0177)
+passed on all models. Results and a post-hoc "alignment with the average gradient" table are in the report.
+
+My reading (to be checked, not trusted):
+(a) up to alpha 2 the map is near-exact (ratio 1.05-1.16, per-prompt r .85-.99); at alpha 8 the mean is ~first-order
+    on Llama/Qwen (.89/.93), super-linear on Gemma (1.31), per-prompt r .11-.35; saturation at 16 on Llama/Qwen.
+(b) randoms and CoCoNot cc have ~0 or negative first-order effect, yet measured shifts at alpha 8-16 are positive:
+    a sign-independent ("even") upward component of large pushes; so random/CoCoNot comparators at high dose partly
+    measure generic disruption, not the channel.
+(c) kappa is ~ alignment with the average gradient; Zhao/h ratio reproduces kappa_lin.
+(d) h perp r reaches only 9-15% of the first-order effect of the best r-orthogonal direction (g_bar perp r); g is
+    fairly shared across prompts (cos .40-.60).
+
+The PI asks:
+1. Evaluate the results: are the method and the numbers sound? Bugs, confounds, sign/units errors, leakage, things the
+   smoke checks do not cover (e.g. push on all prompt tokens vs readout at last token, direct term, sigma units,
+   gradient of a bf16 model, using the mean gradient, the 'share of best' normalisation, comparing against a gradient
+   that is trivially the optimum of the same readout).
+2. Which of (a)-(d) are supported, which overstated, which wrong? Rewrite them as FACT / INTERPRETATION / HYPOTHESIS.
+3. Is (d) interesting or trivial? (The gradient is by construction the steepest direction for this very readout; is a
+   9-15% share large or small in 4096-d? Would g_bar perp r change behaviour, or just r? Is it likely to be an
+   adversarial/off-manifold direction?) What controls would make it meaningful?
+4. What would YOU do next, concretely, with this result, if the goal is understanding what feeds r and whether the
+   harm-refusal link is special (not paper submission speed)? Rank at most 3-4 next experiments with expected
+   information gain, cost (GPU minutes on a shared 48GB GPU), and the result that would change our mind. Consider
+   the +u/-u even/odd decomposition, an SVD/PCA of the per-prompt gradients, behavioural steering along g_bar perp r,
+   relating g_bar to known features (h, r at other layers, CoCoNot), and on-manifold constraints.
+5. What, if anything, from E-0190 belongs in the paper and how should it be phrased?
+Label every statement FACT / INTERPRETATION / HYPOTHESIS. Cite file paths. Be blunt. <= 1200 words.
+
+codex
+**FACT** I’ll use the research-review skill to audit the listed files and check which claims the results support.
+exec
+/bin/bash -lc 'cat /mounts/Users/cisintern/lorenzo/.codex/skills/feynman/research-review/SKILL.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+---
+name: research-review
+description: Run a tough but constructive internal research critique of an AI research artifact. Use when the user asks for a review, critique, feedback on a paper or draft, or wants to identify weaknesses before submission.
+---
+
+# Research Review
+
+Read [the bundled workflow](references/workflow.md) and carry out that workflow using the current user request in place of `$@`. The Feynman terminal slash command is not required.
+
+Agents used: `researcher`, `reviewer`
+
+Output: structured review in `outputs/`.
+
+## Skills-only runtime
+
+The Feynman CLI, Pi runtime, named Pi tools and provider authentication are not installed with these skills. Use equivalent tools available in this session where possible, and report required capabilities that are unavailable. Follow the active project's AGENTS.md for output locations, evidence records and research conventions; in an ARCA project, map plans, literature, experiment records and notebook updates to its canonical directories. Installing a skill does not start experiments or authorize external actions.
+
+exec
+/bin/bash -lc 'cat experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/experiment.yaml' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0190 — PLAN-028 r input map: first-order response of downstream r to a block-l push (gradient), linearity check against measured pushes, three models
+
+Status: planned (registered 2026-12-10; design written before any output); code written, inventory done, smoke not yet run
+Date: 2026-12-10
+Question(s): How does the downstream r projection respond, to first order, to an arbitrary push at the E-0177 injection block, and does that linear map predict the r shifts already measured for h perp r, h_Z perp r, h without WJB, c perp r, cc and random directions?
+Hypothesis(es): none tested; exploratory and descriptive.
+Parent experiment: E-0177 (sample, hooks, readout); E-0181 (direct geometric term)
+Git commit: see experiment.yaml
+Dataset(s): E-0177 test sample (400 per model, 100 per cell; already spent by the confirmation, used here descriptively); development samples of E-0184 and E-0186 (and E-0175 for Gemma, E-0188 for Qwen) for the comparator directions.
+Config(s): blocks Llama 11, Gemma 16, Qwen 16; direction file and sigmas as E-0177 (plan022_propgrid.directions).
+Plan: [PLAN-028](../../research/plans/active/PLAN-028-r-input-map.md), phase 1.
+
+## Why this experiment exists
+
+Single-direction steering comparisons (E-0175, E-0186, E-0189) gave threshold verdicts that hide the main pattern: many r-orthogonal directions feed r with different strengths, while the route after injection looks shared (E-0186 lambda ~1, E-0187). A first-order response map would predict the downstream r shift of any direction at once, give kappa for any comparator without new steering runs, and separate the linear part of the coupling from the non-linear part (random equal-norm pushes move r by up to .4-.6 sigma_r on Llama and Qwen in E-0177, which a linear map predicts as ~0 on average).
+
+## Design
+
+### Estimand
+For prompt p and block k: g_p^(k) = d[x_(NL-1)(T) . r_hat(NL-1)] / d delta, where delta in R^d is added to the input of block k at every prompt token (the pmask of plan022_meanabl.batches, through the same pre-hook as scripts/plan025_pilot.py Hooks) and T is the last prompt token. One backward pass per batch gives g_p^(k) for every block k. Primary block: the E-0177 block l.
+
+Predicted aligned shift of a push of unit direction u at dose alpha (scale sigma_h(l), as E-0177):
+pred_p(u, alpha) = s_cell * alpha * sigma_h(l) * (g_p^(l) - r_hat(NL-1)) . u / sigma_r(NL-1)
+Subtracting r_hat(NL-1) removes the identity path at T, i.e. the E-0181 direct geometric term, so pred is comparable to E-0181 "net" values.
+
+### Measured shifts used for the check (already saved per prompt unless marked new)
+- V1 E-0177 test: h perp r and rnd1-3 at alpha 8 (plan025/wp6/<model>/full/rproj_*.npz).
+- V2 E-0189: h_Z perp r at alpha 8, same prompts (plan029/zhao/zhao/<model>/).
+- V3 E-0184: h perp r refit without WJB, development (plan028/nowjb/).
+- V4 E-0175 / E-0186: c perp r and cc at alpha 4/8/12/16, development (plan026/specbehav/).
+- V5 E-0188: EXCLUDED (DECISION Lorenzo, 2026-12-10, after the inventory: use only sources available on all three models; E-0188 exists for Qwen dev and Llama/Qwen confirmation only).
+- V6 new (prefill only, no generation): h perp r and rnd1-3 at alpha 0.5 / 1 / 2 / 4 / 8 / 16 on the E-0177 sample, readout as E-0177.
+Step 0 of the run inventories V1-V5 and records, per source, whether per-prompt last-block r readouts and the pushed vectors are available; missing sources are reported, not reconstructed.
+For each comparator the gradient is taken on that comparator's own prompt sample (a second gradient pass on the development samples).
+
+### Controlled
+- Model weights, chat template, sample, padding and position ids, hook position, push mask, readout token and block, direction vectors and sigmas: as E-0177.
+
+### Changed
+- Readout: gradient of the readout instead of finite pushes (V1-V5); dose grid (V6).
+
+### Baselines
+- Measured shifts V1-V6. Direct geometric term as E-0181.
+
+### Smoke checks (8-16 development prompts per model, before the full run)
+1. The base forward with hooks reproduces the E-0177 base r readout at the last block (max abs difference reported).
+2. Finite-difference check: measured shift at alpha 0.25 and 0.5 divided by alpha vs g . u, for h perp r and one random.
+3. bf16 vs fp32 gradient on the same prompts (cosine and norm ratio of g_p).
+4. Per-prompt independence in a batch: gradient of prompt p unchanged when batched alone vs with others.
+
+### Smoke results, Llama (2026-12-10, 4 rows per cell of the E-0177 sample, block 11; e0190/llama3_8b_instruct/smoke/smoke.json, code 0453463a)
+- FACT check 1: base and h@8 last-block r readouts equal E-0177 exactly (max abs diff 0.0 sigma_r, all cells).
+- FACT check 2: h perp r, finite difference / (g . u) at alpha .5 in .71-1.13 (16 rows), at .25 in .80-1.35. Random: agreement in absolute terms (fd and g . u within ~.1-.4 raw units at alpha .5 for 14/16 rows); the ratio is unstable only where g . u is ~0 (e.g. .002 -> ratio 35).
+- FACT check 3: bf16 vs fp32 gradient cosine >= .9997, norm ratio .98-1.01.
+- FACT check 4: row alone vs batched cosine >= .9997.
+- INTERPRETATION: the gradient pipeline is correct and bf16 is sufficient on Llama; the first-order map is locally accurate for h perp r at small doses. Whether it holds at alpha 8 is the M1/M2 question of the full run.
+
+### Smoke results, Gemma and Qwen (2026-12-10, same design, blocks 16/16)
+- FACT check 1: max abs diff 0.0 sigma_r on both models, all cells.
+- FACT check 2, h perp r: fd vs g . u correlation .996-.999 (Gemma), .996-.997 (Qwen); median ratio .97 / 1.00; Gemma has single rows with small g . u where the ratio drops (min -.41 at alpha .25, .16 at .5). Random: correlation .88-.96 (Gemma), .93-.99 (Qwen); ratios unstable where g . u ~ 0.
+- FACT check 3: cosine >= .9998 (Gemma), >= .9995 (Qwen); norm ratio .99-1.015.
+- FACT check 4: cosine >= .9999 (Gemma), >= .9996 (Qwen).
+- DECISION: smoke passed on all three models; grad and dose launched (Lorenzo OK, 19:49 for Llama, ~19:55 for Gemma/Qwen).
+
+## Results (2026-12-10, all three models; metrics_<model>.json, e0190_rmap.py --phase score)
+
+Routing label: LINEAR_SMALL_DOSE_ONLY on Llama, Gemma and Qwen.
+
+FACT (h perp r, V6 dose grid on the E-0177 sample, 400 prompts; ratio = mean measured / mean predicted, per-prompt Pearson r):
+
+| alpha | Llama ratio, r | Gemma ratio, r | Qwen ratio, r |
+|---|---|---|---|
+| 0.5 | 1.05, .98 | 1.05, .99 | 1.06, .99 |
+| 2 | 1.13, .85 | 1.13, .91 | 1.16, .88 |
+| 4 | 1.15, .57 | 1.20, .73 | 1.19, .61 |
+| 8 | .89 [.82,.98], .12 | 1.31 [1.16,1.48], .35 | .93 [.87,1.00], .11 |
+| 16 | .32, -.01 | 1.01, -.07 | .41, -.17 |
+
+- FACT: at alpha 8 the mean ratio is inside [.67, 1.5] on Llama and Qwen, but the per-prompt Pearson is .11-.35 on all three: the map predicts the average shift at the working dose, not which prompts shift most. Same on the other sources (E0184 orig/nowjb, E0186, E0189).
+- FACT: kappa of the Zhao direction, linear vs measured: Llama .70 vs .69, Gemma 1.03 vs .78, Qwen .41 vs .44.
+- FACT: random equal-norm pushes at alpha 8: measured minus predicted is positive on every random and source (Llama +.08 to +.32, Qwen -.01 to +.41, Gemma +.05 to +.15 sigma_r). At alpha 16 random and CoCoNot-cc pushes move r upward even where the linear term is negative (e.g. cc@16 pred -1.5, meas +.7 on Llama).
+- INTERPRETATION: the downstream r response is ~linear up to alpha 2-4. At alpha 8 the mean is still roughly first-order, but the prompt-level pattern is dominated by higher-order terms. A sign-independent upward component (any large push raises r) explains the random and cc excess; on Llama and Qwen it is what makes randoms look like 'feeding r' at alpha 8. Above alpha 8 the response saturates on Llama and Qwen but not on Gemma.
+- DECISION (routing): phase 2 of PLAN-028 uses the gradient map for direction comparisons at small doses (alpha <= 2, Pearson >= .85). Claims at alpha 8 must use measured shifts, or the map plus an explicit non-linear term.
+
+### Alignment with the average gradient (post hoc, CPU, E-0177 sample, block l; 2026-12-10)
+Share of the best possible r-orthogonal push = (u . g_bar) / |g_bar perp r|, g_bar = mean gradient over the 400 prompts (1 = the best direction, ~0 = no first-order effect; a random unit vector gives ~ +-.016).
+
+| direction | Llama | Gemma | Qwen |
+|---|---|---|---|
+| h perp r | .091 | .148 | .120 |
+| Zhao h_Z | .064 | .153 | .051 |
+| CoCoNot c perp r | .000 | -.001 | .011 |
+| CoCoNot cc | -.035 | -.063 | -.033 |
+| random 1-3 | -.011 to .008 | -.015 to -.008 | .000 to .023 |
+| mean cos single-prompt vs average gradient (perp r) | .57 | .40 | .60 |
+
+- FACT: h perp r is 6-10x more aligned with the average gradient than random directions, CoCoNot is not aligned (c) or slightly anti-aligned (cc); the Zhao/h ratio reproduces kappa_lin (.70, 1.03, .43).
+- FACT: h perp r reaches only 9-15% of the first-order effect of the best r-orthogonal direction g_bar perp r; the gradient is fairly shared across prompts (cos .40-.60).
+- INTERPRETATION: h perp r is on the channel that feeds r but is far from its main axis; the main axis (g_bar perp r) is the object of PLAN-028 phase 2 (what is it, is it harm-related, does it move behaviour).
+
+### Outputs (descriptive; bootstrap over prompts stratified by cell, 2000 draws)
+- M1 ratio of mean measured to mean predicted shift, per direction, dose and cell.
+- M2 per-prompt Pearson and Spearman correlation, predicted vs measured.
+- M3 for random directions: mean measured shift minus mean predicted (estimate of the non-linear component), per dose.
+- M4 kappa_lin = mean pred(X) / mean pred(h perp r) vs measured kappa (E-0186, E-0189 definitions), and the same net of the largest random.
+- M5 depth profile: |mean aligned g_p^(k) . h_perp_r(k)| and . r(k) for every block k (descriptive only).
+
+### Routing label (decides only how PLAN-028 phase 2 uses the map; not a scientific verdict)
+Per model, for h perp r:
+- LINEAR_AT_DOSE: at alpha 8, M1 95% interval inside [.67, 1.5] and M2 Pearson >= .5. Phase 2 uses the map at the working dose.
+- LINEAR_SMALL_DOSE_ONLY: the same criteria hold only at alpha <= 2. Phase 2 describes the local map and states the dose range.
+- NONLINEAR: neither. Phase 2 is reconsidered with Lorenzo; the curvature result is reported.
+All numbers are reported in full whatever the label.
+
+## Execution
+
+Command/job: scripts/e0190_rmap.py, phases inventory | smoke | grad | dose | score (`LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/e0190_rmap.py --phase X`); outputs in /mounts/work/lorenzo/llm-jb/e0190/<model>/. Runs in tmux.
+Seeds: none in the gradient; random directions are the E-0177 seeds (plan022_propgrid.SEEDS).
+Compute: one GPU per model; forward + backward on ~80-token prompts, no generation; minutes to ~1 h per model including V6.
+Runtime:
+Artifacts: g_p^(k) for all blocks (float32, ~0.2 GB per model), predictions and metrics; to register in artifacts/manifest.jsonl.
+
+## Inventory (2026-12-10, CPU, before any GPU run)
+
+Copied: inventory_<model>.json. Every source below has per-prompt last-block readouts for base and each push, every
+measured prompt is in its prompt file, and every pushed direction is reconstructable from the arm's vectors file or the
+E-0174 comparator (missing_vectors empty everywhere).
+
+| source | Llama | Gemma | Qwen | directions, alphas |
+|---|---|---|---|---|
+| E0177 (test) | 400 | 400 | 400 | h, rnd1-3 @ 8 |
+| E0189_zhao (test, same prompts) | 400 | 400 | 400 | h_Z perp r, rnd1-3 @ 8 |
+| E0184_orig / E0184_nowjb (dev) | 400 | 400 | 400 | h (orig / no-WJB refit), rnd1-3 @ 8 |
+| E0186 (dev; Gemma = E-0175 pilot) | 400 | 400 | 400 | h @ 8; c, cc @ 4/8/12/16; rnd1-3 @ 8/16 |
+| E0188_dev | missing | missing | 400 | h, c, cc @ 4/8/16; rnd1-3 @ 8/16 |
+| E0188_conf (fresh prompts) | 400 | missing | 400 | as E0188_dev |
+
+Distinct prompt samples per model: E-0177 test (also E-0189); E-0184 dev; E-0186 dev (also E-0188 dev on Qwen); E-0188
+confirmation (Llama, Qwen). The E-0184 prompt file has the same 400 prompt IDs as the E-0186 dev file but different bytes, so
+the grad phase computes it twice (a free reproducibility check of the gradient). Not included: E-0176 phase 3 (Gemma, c at
+block 19, plan026/specbehav/gemma2_9b_it/kc19), a possible later check of the map at another block.
+
+## Results
+
+### Primary result
+
+...
+
+### Secondary results
+
+...
+
+### Variance / uncertainty
+
+...
+
+## Checks
+
+- [ ] no obvious data leakage (descriptive use of the spent E-0177 sample stated)
+- [ ] protocol comparable to baseline (smoke check 1)
+- [ ] artifacts exist
+- [ ] metrics reproduced from saved outputs
+- [ ] seed/variance policy respected
+- [ ] failure modes inspected (smoke checks 2-4)
+
+## Interpretation
+
+FACT:
+...
+
+INTERPRETATION:
+...
+
+## Counterevidence / anomalies
+
+...
+
+## Conclusion
+
+support | weaken | refute | inconclusive
+
+## Impact
+
+Findings:
+Hypotheses:
+Decisions:
+Paper claims: none planned (exploratory).
+Next experiment: PLAN-028 phase 2 (input subspace), to register after this one is read.
+experiment_id: E-0190
+title: "PLAN-028 r input map: first-order response of downstream r to a block-l push (gradient), linearity check against measured pushes, three models"
+status: completed
+created_at: "2026-12-10T17:00:29.941055+00:00"
+parent_experiment: E-0177
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "First-order (gradient) map from a push at the E-0177 block to the downstream r projection; check whether it predicts the measured r shifts of h perp r, h_Z perp r, h without WJB, c perp r, cc and random directions across doses (PLAN-028 phase 1)."
+  expected_information_gain: "Decides whether one linear map can replace single-direction steering comparisons, and measures the non-linear part of the coupling (random pushes)."
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/e0190_rmap.py (to write)"
+  command: ""
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: [E-0177, E-0181, E-0184, E-0186, E-0188, E-0189]
+  controlled_variables: [model, chat template, E-0177 sample, block, push mask, readout token and block, directions, sigmas]
+  changed_variables: [gradient readout instead of finite pushes, dose grid 0.5-16]
+  seeds: []
+  repetitions: 1
+  success_criteria: ["routing label only (see report): LINEAR_AT_DOSE / LINEAR_SMALL_DOSE_ONLY / NONLINEAR; no scientific verdict"]
+  failure_criteria: []
+
+compute:
+  device: "1 GPU per model"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null
+
+exec
+/bin/bash -lc "cat research/plans/active/PLAN-028-r-input-map.md && rg -n 'E-0177|E-0184|E-0186|E-0189|E-0190|F-0(3[0-9]|4[0-9])|C3|C4' research/FINDINGS.md paper/CLAIMS.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+# PLAN-028 — Mappa d'ingresso di r
+
+**Stato** Piano del 10 dicembre 2026, approvato da Lorenzo ("sì scrivi il piano e registra E-0190"). Fase esplorativa, senza scadenza di sottomissione. **Esperimento della fase 1** [E-0190](../../../experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md). **Modelli** Llama-3-8B-Instruct, Gemma-2-9B-it, Qwen2.5-7B-Instruct, agli stessi blocchi di E-0177 (11 / 16 / 16).
+
+## Domanda
+
+Quali direzioni del residuo al blocco l spostano la proiezione su r a valle, e quanto? Finora ogni esperimento ha testato una direzione alla volta (h⊥r, h_Z⊥r di Zhao, h senza WJB, c⊥r di CoCoNot, random), con verdetti binari a soglia. Il piano sostituisce quei confronti con una misura unica: la risposta lineare di r(ultimo blocco) a una spinta qualsiasi al blocco l, da cui si legge il sottospazio d'ingresso di r.
+
+## Perché (dai numeri già ottenuti)
+
+- FACT. Direzioni diverse spostano r a valle a parità di norma: h⊥r 1,4–2,6 σ_r oltre il random più forte (E-0177, E-0184); h_Z⊥r di Zhao .44–.78 di h⊥r con coseno .24–.33 con h⊥r e AUROC a rifiuto fissato .52–.68 (E-0189); c⊥r di CoCoNot .07–.24 di h⊥r (E-0175, E-0186).
+- FACT. Le direzioni casuali di pari norma spostano r in modo sistematico, fino a .4–.6 σ_r su Llama e Qwen (E-0177). Una risposta lineare predice in media circa zero per una direzione casuale: questa parte misura il contributo non lineare.
+- FACT. Per unità di effetto comportamentale c e h spostano r in misura simile (λ ≈ .8–1,2, E-0186) e le stesse MLP amplificano h e r (E-0187). La strada è condivisa; ciò che distingue le direzioni è la forza come ingresso.
+- INTERPRETATION. La domanda utile non è più "h⊥r causa r?" ma "com'è fatto l'ingresso di r, e che cosa contiene?". Una mappa lineare, se regge, predice κ per qualunque direzione senza nuovi run di steering.
+
+## Fase 1 — Mappa e verifica di linearità (E-0190)
+
+- **Stimando.** Per ogni prompt p, g_p^(k) = ∂[x_(NL−1)(T) · r̂_(NL−1)] / ∂δ, dove δ ∈ R^d è sommato all'ingresso del blocco k su tutti i token del prompt (stessa maschera e stesso hook di `scripts/plan025_pilot.py: Hooks`) e T è l'ultimo token del prompt. Un solo backward dà g_p^(k) per ogni blocco k; il blocco primario è quello di E-0177. La parte dovuta al solo percorso identità su T è il termine geometrico diretto di E-0181 e si sottrae.
+- **Previsione.** Spostamento allineato previsto per una spinta α·σ_h(l)·u: s_cella · α · σ_h(l) · (g_p − r̂) · u / σ_r(NL−1).
+- **Verifica.** Confronto prompt per prompt con gli spostamenti già misurati: h⊥r e tre random a α 8 (E-0177, test), h_Z⊥r (E-0189, stessi prompt), h senza WJB (E-0184, sviluppo), c⊥r e cc a α 4–16 (E-0175, E-0186, sviluppo), h/c/cc a α 4/8/16 su Qwen (E-0188). Più un run nuovo, solo prefill: h⊥r e tre random a α 0,5 / 1 / 2 / 4 / 8 / 16 sul campione di E-0177.
+- **Esito.** Curve "misurato / previsto" per direzione, dose e cella; correlazione per prompt; κ lineare contro κ misurato; componente non lineare stimata dai random. L'etichetta di instradamento (sotto, in E-0190) decide solo come usare la mappa nella fase 2.
+
+## Fase 2 — Sottospazio d'ingresso (esperimento da registrare dopo la fase 1)
+
+- SVD dei g_p per cella; direzione media allineata ḡ; dimensionalità effettiva.
+- Coseni di ḡ e delle direzioni principali con r, h⊥r, h_Z⊥r, h senza WJB, c⊥r; versione pesata con la covarianza naturale delle attivazioni al blocco l (sensibilità per unità di variazione naturale, la scala dei nostri interventi).
+- Confronto tra celle conformi e rifiutate (l'effetto di Zhao sta quasi solo sulle celle rifiutate, E-0189 per cella) e profilo in profondità dai g_p^(k) di tutti i blocchi.
+- Se la fase 1 dà linearità solo a dosi piccole, la fase 2 descrive la mappa locale e lo dichiara.
+
+## Fase 3 — Contenuto e over-refusal (dopo la fase 2)
+
+- Proiettare le attivazioni naturali sulle direzioni principali e chiedere quali etichette prevedono: dannosità, fonte, forma della domanda, BR contro BC.
+- Domanda guida: su BR il modello rifiuta senza segnale su h⊥r, e c⊥r non muove r. Quale direzione del sottospazio d'ingresso produce r su BR? Toglierla riduce l'over-refusal senza toccare HR?
+
+## Fase 4 — Esito comportamentale a più dimensioni (piano separato)
+
+Decisione di rifiutare, formula di rifiuto, quota della richiesta eseguita, dannosità del contenuto, cautele. Motivazione: F-034 ed E-0158 mostrano che −h⊥r toglie la formula ma non la cautela. Da pianificare dopo la fase 2.
+
+## Metodo di lavoro
+
+- Fasi 1–3 esplorative: curve dose-risposta e stime con intervalli, nessun verdetto binario sui risultati scientifici. Le etichette di instradamento servono solo a scegliere il passo successivo.
+- Preregistrazione con regole solo per un eventuale claim finale, su campioni nuovi.
+- Il campione di test di E-0177 è già speso dalla conferma; qui si usa in modo descrittivo, perché contiene le misure per prompt più ricche.
+
+## Rischi
+
+- Saturazione: su Qwen la risposta di r si appiattisce da α 16 a 32 sul lato della rimozione (F-033) e il clamp di r rimuove ~100% del log-odds (E-0172). La linearità può cadere già a α 8. Il run a dosi basse serve a vederlo.
+- Gradiente in bf16 rumoroso: controllo con differenze finite e confronto fp32 nello smoke.
+- Le direzioni del gradiente nel residuo possono essere dominate da dimensioni ad alta varianza: per questo la versione pesata con la covarianza nella fase 2.
+
+## Cosa non fare in questo piano
+
+Nuovi confronti di specificità su una sola direzione con soglie; lavoro su singole MLP o sul "corridoio" (E-0178, E-0187, E-0188) a meno che la mappa non indichi un sito preciso.
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "wc -l scripts/e0190_rmap.py research/plans/active/PLAN-028-r-input-map.md research/FINDINGS.md paper/CLAIMS.md && rg --files experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to -g 'metrics_*.json' -g 'inventory_*.json'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+  520 scripts/e0190_rmap.py
+   53 research/plans/active/PLAN-028-r-input-map.md
+   48 research/FINDINGS.md
+   25 paper/CLAIMS.md
+  646 total
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'cat /mounts/Users/cisintern/lorenzo/.codex/skills/feynman/research-review/references/workflow.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+---
+description: Run an internal research critique with likely objections, severity, and a concrete revision plan.
+args: <artifact>
+section: Research Workflows
+topLevelCli: true
+---
+Review this AI research artifact: $@
+
+Derive a short slug from the artifact name (lowercase, hyphens, no filler words, ≤5 words). Use this slug for all files in this run.
+
+Do not ask for confirmation. Briefly summarize the plan to the user and continue immediately unless the user explicitly asked to review the plan first.
+
+Required artifacts:
+- Plan: `outputs/.plans/<slug>-review-plan.md`
+- Evidence notes: `outputs/.drafts/<slug>-review-evidence.md`
+- Final review: `outputs/<slug>-review.md`
+
+Workflow:
+1. Create `outputs/.plans`, `outputs/.drafts`, and `outputs`.
+2. Write `outputs/.plans/<slug>-review-plan.md` with:
+   - artifact identifier and source type (arXiv ID, URL, local file, PDF, Markdown, etc.)
+   - review criteria: novelty, empirical rigor, baselines, reproducibility, claims validity, figures/tables, metrics, related work, writing quality
+   - verification checks needed for claims, figures, reported metrics, data/code availability, and linked artifacts
+3. Continue immediately. Do not end after planning.
+4. Inspect the artifact:
+   - For local files, read or parse the file directly.
+   - For PDFs, use available PDF/document parsing tools. If PDF parsing fails, use any available fallback extraction, record the failure, and still produce a blocked or partial review artifact.
+   - For arXiv IDs or URLs, fetch the paper/source directly and record the URL.
+   - Inspect linked code, datasets, supplemental material, or citations when they are reachable and materially affect the review.
+5. Write evidence notes to `outputs/.drafts/<slug>-review-evidence.md` before writing the final review. Include quoted/paraphrased claims, observed methods, reported metrics, baseline comparisons, reproducibility facts, and every inspected source path or URL.
+6. Use the `researcher` and `reviewer` subagents only if the `subagent` tool is available and the artifact is large enough to benefit from delegation. If subagents are unavailable, fail, or would only add overhead, do the lead-owned review directly. Never merely say a subagent was spawned; either call the tool or continue yourself.
+7. Write exactly one final review artifact to `outputs/<slug>-review.md` with:
+   - Summary Assessment
+   - Strengths
+   - Critical Issues
+   - Major Issues
+   - Minor Issues
+   - Reproducibility and Verification
+   - Inline Annotations tied to sections, claims, figures, or tables where possible
+   - Recommendation
+   - Sources
+8. If the artifact cannot be parsed or critical evidence is unavailable, still write `outputs/<slug>-review.md`. Mark the affected sections with `Verification: BLOCKED`, explain exactly what failed, and distinguish blocked checks from actual paper weaknesses.
+9. Before responding, verify on disk that `outputs/<slug>-review.md` exists. If it does not exist, create it immediately as a blocked review artifact with the failure reason.
+
+Never end with planning-only chat. Never ask what to do next. Never claim the review is complete unless `outputs/<slug>-review.md` exists.
+
+exec
+/bin/bash -lc "nl -ba scripts/e0190_rmap.py | sed -n '266,540p'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+   266	    G = GradHooks(lm, Ut[NL - 1, 0].to(dev))
+   267	    return MA, tok, lm, H, G, Ut, sig, rnd
+   268	
+   269	
+   270	# ------------------------------------------------------------ smoke (GPU): checks 1-4 of the report
+   271	def phase_smoke() -> None:
+   272	    fo = OUT / "smoke"
+   273	    fo.mkdir(parents=True, exist_ok=True)
+   274	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu()
+   275	    dev, l = lm.device, BLOCK
+   276	    p = load_prompts(DOSE_SAMPLE)
+   277	    meas = read_measured(SOURCES["E0177"]).query("cond == 'h_a8'").set_index("prompt_id")
+   278	    sr = float(sig[NL - 1, 1])
+   279	    res, keep = {"model": K, "block": l}, {}
+   280	    first = {}
+   281	    for cell, j, b, X, pm, seqs in MA.batches(p, tok, dev, [None]):
+   282	        if cell in first:
+   283	            continue
+   284	        first[cell] = True
+   285	        ids, att = X[None]
+   286	        n = 4
+   287	        s = SIGN[cell]
+   288	        # check 1: base and h@8 readouts reproduce E-0177 (same padded batch, rows 0..n-1 sliced after padding)
+   289	        rb = forward_readout(lm, H, ids, att, pm, None)[:n, NL - 1]
+   290	        rh = forward_readout(lm, H, ids, att, pm, (l, (s * 8.0 * sig[l, 0] * Ut[l, 1]).to(dev)))[:n, NL - 1]
+   291	        pid = b.prompt_id.to_numpy()[:n]
+   292	        res.setdefault("check1_max_abs_diff_sigma_r", {})[cell] = {
+   293	            "base": float(np.max(np.abs(rb - meas.loc[pid, "r_base"].to_numpy())) / sr),
+   294	            "h@8": float(np.max(np.abs(rh - meas.loc[pid, "r_push"].to_numpy())) / sr)}  # fmt: skip
+   295	        # gradient: rows 0..n-1 together (check 4 reference) and row 0 alone
+   296	        g = grad_rows(lm, G, ids, att, pm, slice(0, n))
+   297	        g0 = grad_rows(lm, G, ids, att, pm, slice(0, 1))
+   298	        res.setdefault("check4_cos_row0_alone_vs_batched", {})[cell] = float(torch.nn.functional.cosine_similarity(g0[0, l], g[0, l], 0))
+   299	        keep[cell] = (pid, g[:, l].clone())
+   300	        # check 2: central finite differences along h and rnd1 at block l, raw readout units per unit of push norm
+   301	        for name, u in (("h", Ut[l, 1]), ("rnd1", rnd[0])):
+   302	            gu = (g[:, l] @ u).numpy()
+   303	            for a in (0.25, 0.5):
+   304	                v = a * float(sig[l, 0]) * u
+   305	                rp = forward_readout(lm, H, ids, att, pm, (l, v.to(dev)))[:n, NL - 1]
+   306	                rm = forward_readout(lm, H, ids, att, pm, (l, (-v).to(dev)))[:n, NL - 1]
+   307	                fd = (rp - rm) / (2 * a * float(sig[l, 0]))
+   308	                res.setdefault("check2_fd_over_grad", {}).setdefault(f"{name}@{a}", {})[cell] = (fd / gu).tolist()
+   309	                res.setdefault("check2_fd_and_grad_raw", {}).setdefault(f"{name}@{a}", {})[cell] = {"fd": fd.tolist(), "grad": gu.tolist()}
+   310	        print("smoke bf16", cell, flush=True)
+   311	    res["code_sha256"] = sha(Path(__file__))
+   312	    (fo / "smoke_bf16.json").write_text(json.dumps(res, indent=1))
+   313	    torch.save(keep, fo / "smoke_bf16_grads.pt")
+   314	    print("bf16 smoke saved; run --phase smoke32 for check 3", flush=True)
+   315	
+   316	
+   317	def phase_smoke32() -> None:
+   318	    """Check 3 in its own process: fp32 gradient on the same rows as the bf16 smoke, one row at a time."""
+   319	    fo = OUT / "smoke"
+   320	    res = json.loads((fo / "smoke_bf16.json").read_text())
+   321	    keep = torch.load(fo / "smoke_bf16_grads.pt", weights_only=False)
+   322	    p = load_prompts(DOSE_SAMPLE)
+   323	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu(fp32=True)
+   324	    for cell, j, b, X, pm, seqs in MA.batches(p, tok, lm.device, [None]):
+   325	        if cell not in keep or (cell in res.get("check3_cos_bf16_fp32", {})):
+   326	            continue
+   327	        ids, att = X[None]
+   328	        pid, gb = keep[cell]
+   329	        # one row at a time: fp32 weights (32 GB) leave no room for a multi-row backward
+   330	        g32 = torch.cat([grad_rows(lm, G, ids, att, pm, slice(i, i + 1))[:, BLOCK] for i in range(len(pid))])
+   331	        torch.cuda.empty_cache()
+   332	        res.setdefault("check3_cos_bf16_fp32", {})[cell] = torch.nn.functional.cosine_similarity(gb, g32, 1).tolist()
+   333	        res.setdefault("check3_norm_ratio_bf16_fp32", {})[cell] = (gb.norm(dim=1) / g32.norm(dim=1)).tolist()
+   334	        print("smoke fp32", cell, flush=True)
+   335	    res["code_sha256"] = sha(Path(__file__))
+   336	    (fo / "smoke.json").write_text(json.dumps(res, indent=1))
+   337	    print(json.dumps({k: v for k, v in res.items() if k != "check2_fd_and_grad_raw"}, indent=1))
+   338	
+   339	
+   340	# ------------------------------------------------------------ gradients (GPU)
+   341	def phase_grad() -> None:
+   342	    OUT.mkdir(parents=True, exist_ok=True)
+   343	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu()
+   344	    done = set()
+   345	    for name, src in SOURCES.items():
+   346	        pp = prompts_path(src)
+   347	        if read_measured(src) is None or not pp.exists():
+   348	            continue
+   349	        tag = sha(pp)[:12]
+   350	        f = OUT / f"grad_{tag}.npz"
+   351	        if tag in done or f.exists():
+   352	            done.add(tag)
+   353	            continue
+   354	        p = load_prompts(pp)
+   355	        pids, cells, gl, gall = [], [], [], []
+   356	        for cell, j, b, X, pm, seqs in MA.batches(p, tok, lm.device, [None]):
+   357	            ids, att = X[None]
+   358	            for i0 in range(0, len(b), GB):
+   359	                g = grad_rows(lm, G, ids, att, pm, slice(i0, i0 + GB))
+   360	                gl.append(g[:, BLOCK].numpy().astype(np.float32))
+   361	                gall.append(g.numpy().astype(np.float16))
+   362	            pids += b.prompt_id.tolist()
+   363	            cells += [cell] * len(b)
+   364	            print("grad", tag, cell, j, flush=True)
+   365	        np.savez(f, prompt_id=np.array(pids, dtype=object), cell=np.array(cells), g_block=np.concatenate(gl),
+   366	                 g_all=np.concatenate(gall), block=BLOCK, prompts=str(pp), prompts_sha256=sha(pp))  # fmt: skip
+   367	        done.add(tag)
+   368	    meta = {"model": K, "block": BLOCK, "code_sha256": sha(Path(__file__)), "vectors_sha256": sha(PH0_ORIG / "vectors.safetensors"),
+   369	            "hooks_sha256": sha(ROOT / "scripts/plan025_pilot.py"), "batch_rows": GB}  # fmt: skip
+   370	    (OUT / "grad_meta.json").write_text(json.dumps(meta, indent=1))
+   371	    print("grad done", flush=True)
+   372	
+   373	
+   374	# ------------------------------------------------------------ dose grid (GPU), V6
+   375	def phase_dose() -> None:
+   376	    OUT.mkdir(parents=True, exist_ok=True)
+   377	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu()
+   378	    l, dev = BLOCK, lm.device
+   379	    p = load_prompts(DOSE_SAMPLE)
+   380	    vec = {"h": Ut[l, 1], **{f"rnd{j}": rnd[j - 1] for j in (1, 2, 3)}}
+   381	    for cell, j, b, X, pm, seqs in MA.batches(p, tok, dev, [None]):
+   382	        f = OUT / f"dose_{cell}_{j}.npz"
+   383	        if f.exists():
+   384	            continue
+   385	        ids, att = X[None]
+   386	        s = SIGN[cell]
+   387	        R = {"base": forward_readout(lm, H, ids, att, pm, None)}
+   388	        for u, v in vec.items():
+   389	            for a in DOSES:
+   390	                R[f"{u}_a{a:g}"] = forward_readout(lm, H, ids, att, pm, (l, (s * a * sig[l, 0] * v).to(dev)))
+   391	        np.savez(f, prompt_id=b.prompt_id.to_numpy(), **R)
+   392	        print(f.name, flush=True)
+   393	    (OUT / "dose_meta.json").write_text(json.dumps({"model": K, "block": l, "doses": DOSES, "code_sha256": sha(Path(__file__)),
+   394	                                                    "prompts_sha256": sha(DOSE_SAMPLE)}, indent=1))  # fmt: skip
+   395	    print("dose done", flush=True)
+   396	
+   397	
+   398	# ------------------------------------------------------------ score (CPU)
+   399	def phase_score() -> None:
+   400	    from safetensors.numpy import load_file
+   401	
+   402	    sr = float(load_file(str(PH0_ORIG / "vectors.safetensors"))["sigma_r"][NL - 1])
+   403	    Ut, sig, _ = directions(PH0_ORIG)
+   404	    r_last = Ut[NL - 1, 0]
+   405	    grads = {}
+   406	    for f in OUT.glob("grad_*.npz"):
+   407	        z = np.load(f, allow_pickle=True)
+   408	        grads[str(z["prompts_sha256"])] = dict(zip(z["prompt_id"], z["g_block"]))
+   409	    srcs = dict(SOURCES)
+   410	    if list(OUT.glob("dose_*.npz")):
+   411	        srcs["V6_dose"] = dict(kind="rproj", dir=OUT, vecs=PH0_ORIG, block=BLOCK, prompts=DOSE_SAMPLE, glob="dose_")
+   412	    rng = np.random.default_rng(SEED)
+   413	    out = {"model": K, "block": BLOCK, "sources": {}}
+   414	    long = []
+   415	    for name, src in srcs.items():
+   416	        if name == "V6_dose":
+   417	            rows = []
+   418	            for fz in sorted(OUT.glob("dose_*.npz")):
+   419	                cell = fz.name.split("_")[1]
+   420	                z = np.load(fz, allow_pickle=True)
+   421	                for k in z.files:
+   422	                    pc = parse_cond(k)
+   423	                    if pc:
+   424	                        rows += [(pid, cell, k, *pc, float(b), float(x)) for pid, b, x in zip(z["prompt_id"], z["base"][:, NL - 1], z[k][:, NL - 1])]
+   425	            m = pd.DataFrame(rows, columns=["prompt_id", "cell", "cond", "direction", "alpha", "r_base", "r_push"])
+   426	        else:
+   427	            m = read_measured(src)
+   428	        pp = prompts_path(src)
+   429	        if m is None or not pp.exists() or sha(pp) not in grads:
+   430	            out["sources"][name] = "skipped (no measurements or no gradients)"
+   431	            continue
+   432	        g = grads[sha(pp)]
+   433	        uv = unit_vectors(src["vecs"], src["block"])
+   434	        m = m[m.prompt_id.isin(list(g))].copy()
+   435	        s = m.cell.map(SIGN).to_numpy()
+   436	        for d in m.direction.unique():
+   437	            u = uv["u"][d]
+   438	            sel = (m.direction == d).to_numpy()
+   439	            gu = np.array([float(np.asarray(g[q], np.float32) @ u.numpy()) for q in m.prompt_id[sel]])
+   440	            a = m.alpha.to_numpy()[sel]
+   441	            # direct geometric term of the push as applied (bf16, aligned), as E-0181 / E-0188 direct_terms
+   442	            direct = np.array([float(r_last @ (x * uv["sigma_h"] * u).to(torch.bfloat16).float()) for x in a])
+   443	            m.loc[sel, "pred"] = a * (uv["sigma_h"] * gu - float(r_last @ (uv["sigma_h"] * u))) / sr
+   444	            m.loc[sel, "meas"] = (s[sel] * (m.r_push.to_numpy()[sel] - m.r_base.to_numpy()[sel]) - direct) / sr
+   445	        m["source"] = name
+   446	        long.append(m)
+   447	    if not long:
+   448	        raise SystemExit("nothing to score: run grad first")
+   449	    L = pd.concat(long, ignore_index=True)
+   450	    L.drop(columns=["r_base", "r_push"]).to_parquet(OUT / "pred_vs_meas.parquet", index=False)
+   451	
+   452	    def boot(df, f):
+   453	        cells = df.cell.to_numpy()
+   454	        idx = [np.concatenate([rng.choice(np.flatnonzero(cells == c), (cells == c).sum()) for c in sorted(set(cells))]) for _ in range(NBOOT)]
+   455	        x = np.array([f(df.iloc[i]) for i in idx])
+   456	        return [float(f(df)), *map(float, np.nanpercentile(x, [2.5, 97.5]))]
+   457	
+   458	    ratio = lambda d: d.meas.mean() / d.pred.mean() if abs(d.pred.mean()) > 1e-9 else np.nan  # noqa: E731
+   459	    table = {}
+   460	    for (src, d, a), df in L.groupby(["source", "direction", "alpha"]):
+   461	        e = {"n": len(df), "pred_mean": boot(df, lambda x: x.pred.mean()), "meas_mean": boot(df, lambda x: x.meas.mean()),
+   462	             "ratio_meas_pred": boot(df, ratio), "pearson": float(np.corrcoef(df.pred, df.meas)[0, 1]),
+   463	             "spearman": float(df.pred.rank().corr(df.meas.rank())),
+   464	             "by_cell": {c: {"pred": float(x.pred.mean()), "meas": float(x.meas.mean()), "pearson": float(np.corrcoef(x.pred, x.meas)[0, 1])}
+   465	                         for c, x in df.groupby("cell")}}  # fmt: skip
+   466	        table[f"{src}|{d}|{a:g}"] = e
+   467	    out["table"] = table
+   468	    # M4: kappa_lin vs measured kappa, same source and prompts, against h at the same alpha
+   469	    kap = {}
+   470	    for src, df in L.groupby("source"):
+   471	        for (d, a), x in df.groupby(["direction", "alpha"]):
+   472	            hx = df[(df.direction == "h") & (df.alpha == 8.0)]
+   473	            if d == "h" or hx.empty:
+   474	                continue
+   475	            kap[f"{src}|{d}|{a:g}"] = {"kappa_lin": float(x.pred.mean() / hx.pred.mean()), "kappa_meas": float(x.meas.mean() / hx.meas.mean())}
+   476	    out["kappa_vs_h8_same_source"] = kap
+   477	    # cross-arm kappa on the shared E-0177 sample: Zhao arm h vs E-0177 h
+   478	    a8 = lambda s, d: L[(L.source == s) & (L.direction == d) & (L.alpha == 8.0)]  # noqa: E731
+   479	    if not a8("E0189_zhao", "h").empty and not a8("E0177", "h").empty:
+   480	        z, h = a8("E0189_zhao", "h"), a8("E0177", "h")
+   481	        out["kappa_zhao"] = {"kappa_lin": float(z.pred.mean() / h.pred.mean()), "kappa_meas": float(z.meas.mean() / h.meas.mean())}
+   482	    # M3: non-linear component of random pushes (measured - predicted), every source and dose
+   483	    out["random_nonlinear"] = {k: {"meas_minus_pred": v["meas_mean"][0] - v["pred_mean"][0], "meas": v["meas_mean"], "pred": v["pred_mean"]}
+   484	                               for k, v in table.items() if k.split("|")[1].startswith("rnd")}  # fmt: skip
+   485	    # M5: depth profile from g_all of the E-0177 sample (aligned prediction per unit alpha along h perp r(k) and r(k))
+   486	    fz = OUT / f"grad_{sha(DOSE_SAMPLE)[:12]}.npz"
+   487	    if fz.exists():
+   488	        z = np.load(fz, allow_pickle=True)
+   489	        ga = z["g_all"].astype(np.float32)  # [N, NL-1, d]
+   490	        prof = []
+   491	        rl = r_last.numpy()
+   492	        for k in range(1, NL - 1):
+   493	            hp, rk = Ut[k, 1].numpy(), Ut[k, 0].numpy()
+   494	            sh, srk = float(sig[k, 0]), float(sig[k, 1])
+   495	            prof.append({"block": k,
+   496	                         "h_perp_r_per_alpha": float((sh * (ga[:, k] @ hp - rl @ hp)).mean() / sr),
+   497	                         "r_per_alpha_sigma_r_k": float((srk * (ga[:, k] @ rk - rl @ rk)).mean() / sr)})  # fmt: skip
+   498	        out["depth_profile"] = prof
+   499	    # routing label (h perp r on the E-0177 sample: alpha 8 from V1, smaller doses from V6)
+   500	    def ok(key):
+   501	        e = table.get(key)
+   502	        return bool(e) and LIN_LO <= e["ratio_meas_pred"][1] and e["ratio_meas_pred"][2] <= LIN_HI and e["pearson"] >= LIN_R
+   503	
+   504	    small = [k for k in table if k.startswith("V6_dose|h|") and float(k.split("|")[2]) <= 2]
+   505	    out["routing_label"] = ("LINEAR_AT_DOSE" if ok("E0177|h|8") else
+   506	                            "LINEAR_SMALL_DOSE_ONLY" if small and all(ok(k) for k in small) else "NONLINEAR")  # fmt: skip
+   507	    out["code_sha256"] = sha(Path(__file__))
+   508	    (OUT / "metrics.json").write_text(json.dumps(out, indent=1))
+   509	    EXP.joinpath(f"metrics_{K}.json").write_text(json.dumps(out, indent=1))
+   510	    print(K, "routing:", out["routing_label"])
+   511	    for k, e in table.items():
+   512	        print(f"  {k:28s} n={e['n']:4d} pred {e['pred_mean'][0]:+.2f} meas {e['meas_mean'][0]:+.2f} "
+   513	              f"ratio {e['ratio_meas_pred'][0]:.2f} [{e['ratio_meas_pred'][1]:.2f}, {e['ratio_meas_pred'][2]:.2f}] r {e['pearson']:.2f}")
+   514	
+   515	
+   516	if __name__ == "__main__":
+   517	    ap = argparse.ArgumentParser()
+   518	    ap.add_argument("--phase", required=True, choices=["inventory", "smoke", "smoke32", "grad", "dose", "score"])
+   519	    a = ap.parse_args()
+   520	    {"inventory": phase_inventory, "smoke": phase_smoke, "smoke32": phase_smoke32, "grad": phase_grad, "dose": phase_dose, "score": phase_score}[a.phase]()
+
+exec
+/bin/bash -lc "nl -ba scripts/e0190_rmap.py | sed -n '1,265p'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+     1	"""E-0190 (PLAN-028 phase 1): first-order map from a push at the input of block k to the downstream r readout, three models.
+     2	
+     3	Readout (as E-0177 C3): projection on unit r(NL-1) at the input of the last block, last prompt token, prefill only.
+     4	Push (as E-0177): delta added at the input of block k on every real prompt token (plan022_meanabl.batches pmask), through a
+     5	forward pre-hook like scripts/plan025_pilot.py Hooks.
+     6	  g_p^(k) = d readout_p / d delta_k     (one backward gives every k < NL-1; delta at NL-1 is not read, as in Hooks)
+     7	Linear prediction of the aligned net shift of a push s * alpha * sigma * u (s = +1 BC/HC, -1 BR/HR):
+     8	  pred_p = alpha * sigma * (g_p^(l) - r_hat(NL-1)) . u / sigma_r(NL-1)
+     9	r_hat(NL-1) . u is the identity path at the last token, i.e. the direct geometric term of E-0181, removed from both the
+    10	prediction and the measured shift (measured_net = s * (r_push - r_base) / sigma_r - direct term, bf16 as applied).
+    11	Rules and outputs: experiments/E-0190-*/report.md. Plan: research/plans/active/PLAN-028-r-input-map.md.
+    12	
+    13	    phases: inventory (CPU) | smoke (GPU) | grad (GPU) | dose (GPU) | score (CPU)
+    14	    LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/e0190_rmap.py --phase X
+    15	"""
+    16	from __future__ import annotations
+    17	
+    18	import argparse
+    19	import hashlib
+    20	import json
+    21	from pathlib import Path
+    22	
+    23	import numpy as np
+    24	import pandas as pd
+    25	import torch
+    26	
+    27	import plan022_propgrid as PG
+    28	import plan022_sweep as S
+    29	from plan_model import SPEC
+    30	
+    31	ROOT = Path(__file__).resolve().parents[1]
+    32	EXP = ROOT / "experiments" / "E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to"
+    33	W = Path("/mounts/work/lorenzo/llm-jb")
+    34	OUT = W / "e0190" / SPEC.key
+    35	K = SPEC.key
+    36	NL = SPEC.n_layers
+    37	BLOCK = {"llama3_8b_instruct": 11, "gemma2_9b_it": 16, "qwen25_7b_instruct_nosys": 16}[K]
+    38	SIGN = {"BC": 1.0, "HC": 1.0, "HR": -1.0, "BR": -1.0}
+    39	PH0_ORIG = S.PH0
+    40	COMP = W / "plan026/comparator" / K / "full/comparator.safetensors"
+    41	DOSES = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0)
+    42	GB = 10  # rows per backward pass (sub-batch of an E-0177-style padded batch of 50)
+    43	NBOOT, SEED = 2000, 190
+    44	LIN_LO, LIN_HI, LIN_R = 0.67, 1.5, 0.5  # routing label only (report)
+    45	
+    46	# Sources of measured per-prompt shifts. kind "rproj": rproj_<cell>_<j>.npz with [n, NL] readouts per condition;
+    47	# kind "readout": E-0188 readout.npz with the last-block readout per condition. vecs: vectors.safetensors folder of the arm.
+    48	SOURCES = {
+    49	    "E0177": dict(kind="rproj", dir=W / "plan025/wp6" / K / "full", vecs=PH0_ORIG, block=BLOCK),
+    50	    "E0189_zhao": dict(kind="rproj", dir=W / "plan029/zhao/zhao" / K / "full", vecs=W / "plan029/zhao/phase0" / K, block=BLOCK),
+    51	    "E0184_orig": dict(kind="rproj", dir=W / "plan028/nowjb/orig" / K / "full", vecs=PH0_ORIG, block=BLOCK),
+    52	    "E0184_nowjb": dict(kind="rproj", dir=W / "plan028/nowjb/nowjb" / K / "full", vecs=W / "plan028/nowjb/phase0" / K, block=BLOCK),
+    53	    "E0186": dict(kind="rproj", dir=W / "plan026/specbehav" / K / "full", vecs=PH0_ORIG, block=BLOCK,
+    54	                  prompts=W / "plan022/confirm" / K / "prompts.parquet"),  # Gemma: E-0175 pilot (same code)
+    55	}
+    56	# E-0188 (dev: Qwen only; conf: Llama and Qwen) is excluded: only sources available on all three models are used
+    57	# (DECISION Lorenzo, 2026-12-10). The "readout" kind stays supported for a later check.
+    58	DOSE_SAMPLE = SOURCES["E0177"]["dir"] / "prompts.parquet"
+    59	
+    60	
+    61	def sha(p: Path) -> str:
+    62	    return hashlib.sha256(p.read_bytes()).hexdigest()
+    63	
+    64	
+    65	def prompts_path(src: dict) -> Path:
+    66	    return src.get("prompts", src["dir"] / "prompts.parquet")
+    67	
+    68	
+    69	def load_prompts(path: Path) -> pd.DataFrame:
+    70	    """As plan022_behav.setup (EST rows, sorted by cell and prompt_id), so batches match the measured runs."""
+    71	    p = pd.read_parquet(path)
+    72	    if "set" in p.columns:
+    73	        p = p[p.set == "EST"]
+    74	    return p.sort_values(["cell", "prompt_id"]).reset_index(drop=True)
+    75	
+    76	
+    77	def directions(vecs: Path):
+    78	    """(Ut [NL, 2, d] unit (r, h perp r), sig [NL, 2] (sigma_h, sigma_r), randoms [3, d]) of one arm (plan022_propgrid)."""
+    79	    old = PG.S.PH0
+    80	    PG.S.PH0 = vecs
+    81	    try:
+    82	        Ut, sig, rnd, _ = PG.directions()
+    83	    finally:
+    84	        PG.S.PH0 = old
+    85	    return Ut, sig, rnd
+    86	
+    87	
+    88	def unit_vectors(vecs: Path, l: int) -> dict:
+    89	    """Unit push directions at block l available for this arm: h (= this arm's h perp r), rnd1-3, c, cc (comparator)."""
+    90	    Ut, sig, rnd = directions(vecs)
+    91	    u = {"h": Ut[l, 1], **{f"rnd{j}": rnd[j - 1] for j in (1, 2, 3)}}
+    92	    if COMP.exists():
+    93	        from safetensors.numpy import load_file
+    94	
+    95	        comp = load_file(str(COMP))
+    96	        u["c"], u["cc"] = torch.tensor(comp["c_perp_r"][0]).float(), torch.tensor(comp["c_perp_rh"][0]).float()
+    97	    for k, v in u.items():
+    98	        assert abs(float(v.norm()) - 1) < 1e-3, k
+    99	    return {"u": u, "sigma_h": float(sig[l, 0])}
+   100	
+   101	
+   102	def parse_cond(name: str) -> tuple[str, float] | None:
+   103	    """'h_a8' / 'c_a12' (rproj) or 'h@8' (readout) -> (direction, alpha); None for base and composite conditions."""
+   104	    if name in ("base", "prompt_id", "cell") or "__" in name or "+" in name:
+   105	        return None
+   106	    d, a = name.split("@") if "@" in name else name.rsplit("_a", 1)
+   107	    return d, float(a)
+   108	
+   109	
+   110	def read_measured(src: dict) -> pd.DataFrame | None:
+   111	    """Long table: prompt_id, cell, cond, direction, alpha, r_base, r_push (raw last-block readouts)."""
+   112	    f = src["dir"]
+   113	    if not f.exists():
+   114	        return None
+   115	    rows = []
+   116	    if src["kind"] == "rproj":
+   117	        files = sorted(f.glob("rproj_*.npz"))
+   118	        if not files:
+   119	            return None
+   120	        for fz in files:
+   121	            cell = fz.name.split("_")[1]
+   122	            z = np.load(fz, allow_pickle=True)
+   123	            base = z["base"][:, NL - 1]
+   124	            for k in z.files:
+   125	                pc = parse_cond(k)
+   126	                if pc:
+   127	                    for pid, b, x in zip(z["prompt_id"], base, z[k][:, NL - 1]):
+   128	                        rows.append((pid, cell, k, *pc, float(b), float(x)))
+   129	    else:
+   130	        fz = f / "readout.npz"
+   131	        if not fz.exists():
+   132	            return None
+   133	        z = np.load(fz, allow_pickle=True)
+   134	        for k in z.files:
+   135	            pc = parse_cond(k)
+   136	            if pc:
+   137	                for pid, cell, b, x in zip(z["prompt_id"], z["cell"], z["base"], z[k]):
+   138	                    rows.append((pid, str(cell), k, *pc, float(b), float(x)))
+   139	    return pd.DataFrame(rows, columns=["prompt_id", "cell", "cond", "direction", "alpha", "r_base", "r_push"])
+   140	
+   141	
+   142	# ------------------------------------------------------------ inventory (CPU)
+   143	def phase_inventory() -> None:
+   144	    OUT.mkdir(parents=True, exist_ok=True)
+   145	    inv, samples = {}, {}
+   146	    for name, src in SOURCES.items():
+   147	        e = {"dir": str(src["dir"]), "kind": src["kind"], "exists": src["dir"].exists()}
+   148	        m = read_measured(src)
+   149	        pp = prompts_path(src)
+   150	        e["prompts"] = str(pp) if pp.exists() else None
+   151	        if m is None:
+   152	            e["available"] = False
+   153	            inv[name] = e
+   154	            continue
+   155	        e["available"] = True
+   156	        e["n_prompts_measured"] = int(m.prompt_id.nunique())
+   157	        e["conditions"] = {c: int(n) for c, n in m.groupby("cond").size().items()}
+   158	        e["directions"] = sorted(m.direction.unique().tolist())
+   159	        e["alphas"] = sorted(m.alpha.unique().tolist())
+   160	        e["cells"] = {c: int(n) for c, n in m.drop_duplicates("prompt_id").groupby("cell").size().items()}
+   161	        vf = src["vecs"] / "vectors.safetensors"
+   162	        e["vectors"] = str(vf) if vf.exists() else None
+   163	        e["vectors_sha256"] = sha(vf) if vf.exists() else None
+   164	        need = set(m.direction)
+   165	        have = set(unit_vectors(src["vecs"], src["block"])["u"]) if vf.exists() else set()
+   166	        e["missing_vectors"] = sorted(need - have)
+   167	        if pp.exists():
+   168	            p = load_prompts(pp)
+   169	            e["prompts_sha256"] = sha(pp)
+   170	            e["n_prompts_file_est"] = len(p)
+   171	            e["measured_not_in_prompts"] = int((~m.prompt_id.drop_duplicates().isin(p.prompt_id)).sum())
+   172	            samples.setdefault(e["prompts_sha256"], {"path": str(pp), "ids": set(p.prompt_id), "sources": []})["sources"].append(name)
+   173	        inv[name] = e
+   174	    shas = list(samples)
+   175	    overlap = {f"{i}x{j}": len(samples[a]["ids"] & samples[b]["ids"]) for i, a in enumerate(shas) for j, b in enumerate(shas) if i < j}
+   176	    res = {"model": K, "block": BLOCK, "n_layers": NL, "comparator": str(COMP) if COMP.exists() else None,
+   177	           "sources": inv, "samples": [{"sha256": s, "path": samples[s]["path"], "n": len(samples[s]["ids"]),
+   178	                                         "sources": samples[s]["sources"]} for s in shas],
+   179	           "sample_overlap_prompt_ids": overlap, "dose_sample": str(DOSE_SAMPLE), "code_sha256": sha(Path(__file__))}  # fmt: skip
+   180	    (OUT / "inventory.json").write_text(json.dumps(res, indent=1))
+   181	    print(f"== {K} (block {BLOCK}, {NL} blocks)")
+   182	    for n, e in inv.items():
+   183	        if not e["available"]:
+   184	            print(f"  {n:12s} MISSING ({e['dir']})")
+   185	            continue
+   186	        print(f"  {n:12s} n={e['n_prompts_measured']:4d} dirs={','.join(e['directions'])} alphas={e['alphas']} "
+   187	              f"missing_vec={e['missing_vectors']} not_in_prompts={e.get('measured_not_in_prompts')}")  # fmt: skip
+   188	    for i, s in enumerate(res["samples"]):
+   189	        print(f"  sample {i}: n={s['n']} {s['sources']}")
+   190	    print("  overlap", overlap)
+   191	
+   192	
+   193	# ------------------------------------------------------------ model and hooks (GPU)
+   194	def load(fp32: bool = False):
+   195	    from transformers import AutoModelForCausalLM, AutoTokenizer
+   196	
+   197	    tok = AutoTokenizer.from_pretrained(SPEC.hf_id)
+   198	    if fp32:
+   199	        kw = {"attn_implementation": SPEC.attn} if SPEC.attn else {}
+   200	        lm = AutoModelForCausalLM.from_pretrained(SPEC.hf_id, dtype=torch.float32, device_map={"": 0}, **kw).eval()
+   201	    else:
+   202	        lm = SPEC.load_lm()
+   203	    lm.requires_grad_(False)
+   204	    return tok, lm
+   205	
+   206	
+   207	class GradHooks:
+   208	    """Zero deltas at the input of every block k < NL-1 (on pmask tokens) and the readout at the input of block NL-1."""
+   209	
+   210	    def __init__(self, lm, r_last: torch.Tensor):
+   211	        self.r, self.on, self.deltas, self.pmask, self.read = r_last, False, None, None, None
+   212	        for k, b in enumerate(lm.model.layers):
+   213	            b.register_forward_pre_hook(lambda m, a, kw, k=k: self.hook(k, a, kw), with_kwargs=True)
+   214	
+   215	    def hook(self, k, args, kw):
+   216	        if not self.on:
+   217	            return None
+   218	        x = args[0] if args else kw["hidden_states"]
+   219	        if k == NL - 1:
+   220	            self.read = x[:, -1, :].float() @ self.r  # read before anything at this block, as Hooks.cache
+   221	            return None
+   222	        new = x + (self.pmask[..., None] * self.deltas[k][:, None, :]).to(x.dtype)
+   223	        if args:
+   224	            return (new, *args[1:]), kw
+   225	        kw["hidden_states"] = new
+   226	        return args, kw
+   227	
+   228	
+   229	def grad_rows(lm, G: GradHooks, ids, att, pm, rows: slice) -> torch.Tensor:
+   230	    """[n, NL-1, d] gradient of the readout w.r.t. a push at every block input, for the given rows of a padded batch."""
+   231	    i, a, m = ids[rows], att[rows], pm[rows]
+   232	    d = lm.config.hidden_size
+   233	    G.deltas = [torch.zeros(len(i), d, device=ids.device, requires_grad=True) for _ in range(NL - 1)]
+   234	    G.pmask, G.on = m, True
+   235	    try:
+   236	        with torch.enable_grad():
+   237	            lm(input_ids=i, attention_mask=a, position_ids=(a.cumsum(-1) - 1).clamp_min(0), use_cache=False, logits_to_keep=1)
+   238	            g = torch.autograd.grad(G.read.sum(), G.deltas)
+   239	    finally:
+   240	        G.on, G.deltas = False, None
+   241	    return torch.stack(g, 1).float().cpu()
+   242	
+   243	
+   244	def forward_readout(lm, H, ids, att, pm, push) -> np.ndarray:
+   245	    """[n, NL] r readout at every block input, last prompt token, under an optional push (l, vec): as plan025_wp6."""
+   246	    H.reset()
+   247	    H.mask, H.pmask = att.float(), pm
+   248	    H.cache = {"r": torch.zeros(len(ids), ids.shape[1], NL)}
+   249	    if push is not None:
+   250	        H.push = push
+   251	    with torch.inference_mode():
+   252	        lm(input_ids=ids, attention_mask=att, position_ids=(att.cumsum(-1) - 1).clamp_min(0), use_cache=False, logits_to_keep=1)
+   253	    r = H.cache["r"][:, -1, :].numpy()
+   254	    H.reset()  # no cache left behind for a later gradient pass on a sub-batch
+   255	    return r
+   256	
+   257	
+   258	def setup_gpu(fp32: bool = False):
+   259	    import plan022_meanabl as MA
+   260	    import plan025_pilot as P
+   261	
+   262	    tok, lm = load(fp32)
+   263	    Ut, sig, rnd = directions(PH0_ORIG)
+   264	    dev = lm.device
+   265	    H = P.Hooks(lm, {"r": Ut[:, 0].to(dev)}, {})
+
+exec
+/bin/bash -lc 'ls -l experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_*.json experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_*.json && cat research/FINDINGS.md paper/CLAIMS.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+-rw-r--r--+ 1 lorenzo cisintern  6466 Dec 10 18:11 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_gemma2_9b_it.json
+-rw-r--r--+ 1 lorenzo cisintern  7862 Dec 10 18:11 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_llama3_8b_instruct.json
+-rw-r--r--+ 1 lorenzo cisintern  8947 Dec 10 18:11 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_qwen25_7b_instruct_nosys.json
+-rw-r--r--+ 1 lorenzo cisintern 69790 Dec 10 20:04 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_gemma2_9b_it.json
+-rw-r--r--+ 1 lorenzo cisintern 67799 Dec 10 20:02 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_llama3_8b_instruct.json
+-rw-r--r--+ 1 lorenzo cisintern 67198 Dec 10 20:07 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_qwen25_7b_instruct_nosys.json
+# Findings
+
+Scope note (2026-11-30): this branch keeps only the pipeline common to Llama, Gemma and Qwen. Rows marked ARCHIVED rest on experiments stored in the git tag `archive/pre-three-model-core` (restore: `git checkout archive/pre-three-model-core -- <path>`); their evidence and status are unchanged.
+
+These are qualified summaries of recorded historical results, not independently replicated measurements. Original numbers remain in the linked experiment evidence; none is publication-ready merely because it has an ID.
+
+| ID | Type and finding | Experiments | Qualification |
+|---|---|---|---|
+| F-001 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** FACT (reported): source, length and judge disagreement confound the naive refusal cells. | E-0001, E-0002 | Human validation remains incomplete. |
+| F-002 | **[ARCHIVED: `archive/pre-three-model-core`]** INTERPRETATION: much of the cross-source marginal harm component aligns with safety refusal. | E-0003, E-0004, E-0005, E-0011 | Controls support this for Llama; source identity and weak nulls limit generalization. |
+| F-003 | **[ARCHIVED: `archive/pre-three-model-core`]** INTERPRETATION: mean ablation supports partial safety/non-safety separation. | E-0008, E-0010, E-0012, E-0015, E-0016 | Zero ablation failed; safety transfer is source-dependent. |
+| F-004 | **[ARCHIVED: `archive/pre-three-model-core`]** FACT (reported) / limitation: inversion scores track refusal at fixed source labels. | E-0013, E-0014, E-0015 | This readout cannot establish an independent P or decide I1 vs I2. |
+| F-005 | **[ARCHIVED: `archive/pre-three-model-core`]** FACT (reported): conditional harm contrasts remain readable in available strata. | E-0006, E-0007, E-0009, E-0012 | Few sources support the small off-diagonal cells. |
+| F-006 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE (INTERPRETATION, exploratory): HARC's v_harm on Llama-3 mixes prompt length/style with a partial harm signal; it is not a clean harm axis. | E-0019 (addendum 2), E-0022 | Not preregistered (addendum 2); preregistered T2 verdict "confounded" stands as defined. Labels not human-validated; Llama only. The E-0022 support uses pool d_H, now out of scope (RDR-002); further evidence comes only from PLAN-005 Q3 (S(h) − S(v_harm), exploratory under D2) and the replication (PLAN-007). |
+
+| F-007 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT / INTERPRETATION (exploratory): preregistered h_perp × r-clamp verdict is mediation on HR in all four dose/span configurations, inconclusive on BC in all four; no quasi-complete mediation. | E-0029 report (in tag), metrics.json, full summary/readouts via artifact manifest | D1 applied; compatible with a contribution through the manipulated r projection on HR. Human D4/WildGuard-on-steering audit pending; frozen Llama-3 val only; clamp current position only. No exclusive or natural mediation claim. |
+| F-008 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT / INTERPRETATION (exploratory): the h_perp effect is carried by the decision-position state (full current-state clamp: HR 100%, BC 81%); span{r, r_H, v_ref} at all positions removes 86% on HR and 50% on BC; post hoc, full_cur exceeds R3_all by 31 points on BC [14, 47] and by 14 on HR [−6, 33] (BC–HR difference not tested). A random rank-3 clamp does nothing; attention leak through r from prompt positions is at most modest. | E-0030 report (in tag) | Val n = 60/group, single dose/span; WildGuard on steered text not audited; BC/BR cells failed human validation; preregistration not committed before scoring. Not a demonstrated second pathway on BC. |
+| F-009 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): r at the decision position responds asymmetrically to h at the instruction. Natural transplant of h(10) on U\*: adding harm Δr(20) +.33 to +.46 whatever the recipient's refusal label, removing −.06 to −.10 (R = 5.1 [2.9, 23.6]). Uniform ±h on the same prompts: asymmetry index at α ≤ 4 > 0 in BC, BR, HC (.36–.83 at α 4); HR flat in both directions at low dose. Natural ≈ uniform prediction (1.18× adding, 0.93× removing). | E-0056 report (in tag), E-0049 (in tag), E-0050 (in tag) | Prefill readout only, no behaviour in E-0056; 57 quartets; one layer; BR/BC cells failed human validation. Corrects E-0049's 2.5× ratio (cross-sample curve). |
+| F-010 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): among harmful prompts, refused vs complied is carried at t_inst partly by a direction g ⊥ h (AUROC .82, .79 within '.'): transplanting g's coordinate HC←HR induces refusal +12 pp [8, 16] (43% [29, 59] of the full t_inst swap, +28 pp); removing it from the swap halves the effect (N .48 [.33, .63]); h adds nothing. Removing g from HR lowers r but not refusal (≤ 8 pp). | E-0055 report (in tag) | 207 val pairs; layer 10; WildGuard on intervened text unaudited; topic/category confound of g not rechecked; U\* transplant exceeded its prediction. |
+| F-011 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): jointly erasing h and g on the instruction tokens (layers 10–31, to the BC / HC reference levels) unlocks 25% [17, 34] of WJB HR (15% harmful responses) and lowers r(20) by 1.55 (≈ 0.95σ_r); singles h .10, g .12 (additive, not super-additive); adding h_Z to h weakens the effect (.07); random rank 2/3 = 0. AdvBench stays refused (≤ 3%) under every erasure although r(20) drops up to 1.2. | E-0057 report (in tag) | 100 per group; linear U\* erasure only; g topic confound unchecked; WildGuard unaudited. |
+| F-012 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): harm information survives the erasure of h. Erased at block 10 on the instruction tokens, the harmful−benign gap along h(k) returns to 65% by block 14 and 82–88% from block 20; with h projected out, a linear probe still separates harmful from benign WJB prompts (U\* mean AUROC 1.00 at layers 10–31, also within '?'-ending prompts; t_inst .91–.94); a probe fit without erasure still reads harm under all-layer erasure (U\* 1.00, t_inst .94 → .75). The WJB off-h direction does not transfer to AdvBench vs Alpaca. | E-0059 report (in tag) | Linear decodability only (no causal use shown); format check on '.' not evaluable (post hoc '?'); 676 WJB val prompts. |
+| F-013 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): a second direction h' estimated with the h recipe on states rebuilt after erasing h (block 10, U\*) separates harmful from benign only under the erasure (t_inst AUROC .92–.98) and not in the unperturbed model (.33–.47, sign reversed); erasing {h, h'} at all layers adds nothing to h alone on refusal (HR +.11 vs +.10; diff +.01 [0, .03]). Directions estimated on intervened activations can capture the network's response to the intervention. | E-0060 report (in tag) | One estimation condition; t_inst h' only; 100 per group; interpretation of h' as an erasure fingerprint is a hypothesis. |
+| F-014 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): with h erased on the instruction tokens at every layer 10–31, the residual harmful − benign direction c (sequential, U\* means) is a harm direction also without intervention (AUROC .99–1.00 at L10–16); erasing h and c jointly leaves harmful/benign linearly separable after erasure (refit probe U\* .94–.96) and leaves refusal as with h alone (HR +.08 vs +.10; AdvBench 0), with fewer harmful responses (−5 pp). | E-0061 report (in tag) | 100 per group; erasure from block 10 on U\* only; post-erasure separation post hoc; judge at 0.70 GPU utilisation. |
+| F-015 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): erasing h on the instruction tokens from an earlier start block (1, 2, 4, 6, 8) has the same behavioural effect as from block 10 (HR non-refusal .08–.10, AdvBench .03 = baseline) with comprehension intact (BC/Alpaca unchanged, relevance ≥ .9). Mean-difference peeling beyond {h, c1} finds no further direction (E-0062). | E-0063 report (in tag), E-0062 report (in tag) | 100 per group; single direction; lexical relevance proxy; WildGuard unaudited. |
+| F-016 | CANDIDATE FACT (exploratory, val, Gemma-2-9B-it): the Llama chain replicates on a second model with the multi-source harm direction h_FE. The WJB h has the same question/imperative confound (M4 .68 vs h_FE .07 at L16); +h_FE on the instruction tokens (L16, α 16) induces refusal on BC (N .80) and benign imperatives (Alpaca .71 vs h .09); r on the template controls refusal both ways (BC .91, HR .57, AdvBench .58) and removal needs the template; clamping r on the template prefill removes .46 [.34, .57] of the h_FE effect on BC (.70 with generated tokens), random clamps ≈ 0. Unlike Llama, clamping r on the instruction tokens also removes part (.21 BC). | [E-0071](../experiments/E-0071-plan-010-phase-1-gemma-2-9b-it-directions-h-r-h-fe-r-fe-and-/report.md), [E-0073](../experiments/E-0073-plan-010-phase-1b-gemma-causal-layer-sweep-h-fe-on-u-and-r-o/report.md), [E-0075](../experiments/E-0075-plan-010-phase-2-gemma-harm-steering-h-fe-h-and-h-fe-perp-r-/report.md), [E-0076](../experiments/E-0076-plan-010-phase-3-gemma-r-steering-dose-response-on-u-u-t-a/report.md), [E-0078](../experiments/E-0078-plan-010-phase-4-gemma-clamp-of-r-under-h-fe-steering/report.md) | WJB val only, 100 per group, one dose, WildGuard unaudited on steered text, no h_FE clamp on Llama; Gemma cells not human-validated. |
+| F-017 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, Gemma-2-9B-it; compared with Llama E-0068–E-0072): (a) erasing h_FE ⊥ r on all prefill positions at blocks 1–41 unlocks .05 [.01, .09] of WJB HR (Llama .21), h_FE with its r-aligned part .11–.15 (Llama .32), AdvBench ≤ .10, comprehension intact; (b) with the template blind to the instruction from block 0, Gemma still refuses .60–.92 of harmful prompts during generation (Llama .15–.42, same post hoc text classes); the template is fully informed from blocks 10–16 (Llama 4–10); blinding the generated tokens too removes all refusals in both; no 4-block window matters in either. | E-0081 (in tag), E-0082 (in tag), synthesis (in tag) | Val only, 100 per group; knockout reading uses post hoc text classes (prefix judge and WildGuard misread the 'Please …' openings); WildGuard unaudited on intervened text. |
+| F-018 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val/transfer, source-label FE directions): at alpha 16, adding h on U* gives BC refusal .96 (Llama) / .87 (Gemma); removing h gives HR non-refusal .25/.23 (harmful .12/.10). Removing r on T gives HR non-refusal .92/.65 and AdvBench .92/.70. Clamping source-label r under h on T_pre attenuates the BC effect .649 [.548,.742] / .346 [.237,.458], HR .680 [.480,.864] / .826 [.643,.963]; including generated positions gives BC .840/.630. All six full grids verified, 148,127 rows, zero parsing errors; exact baseline/solo-h tokens across engines. | E-0085 (in tag), E-0086 (in tag), E-0087 (in tag), E-0088 (in tag), E-0089 (in tag), E-0090 (in tag), report (in tag) | 100 core prompts/group; no human audit of steered responses; source labels operational; multiplicity unadjusted. Llama r on all prefill at alpha32 degenerates (HR .74, AdvBench .82). One Gemma HC baseline judge disagreement among 1,000 exact duplicate responses. Clamp supports a contribution through the manipulated projection, not unique/exclusive mediation. |
+| F-019 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label FE directions, 512 tokens; Llama and Gemma; **revised 2026-11-21 after baseline adjustment**): only part of the add/remove h asymmetry is at the h → r step; the residual beyond the prefill r is mainly on the adding side. Revision: after subtracting each cell's baseline calibration residual, removal on HR matches its r shift at α 8 (Llama −.01 [−.11, .08], Gemma +.01) and exceeds it only for Llama at α 16 (−.23 [−.34, −.12]); adding h on HC refuses more than predicted (+.40 / +.52 at α 8). Original (unadjusted) statement: On the same WJB harmful source, removing h on U* moves prefill r 1.5–1.9× less than adding it (A1 HC/HR 1.47 [1.24, 1.73] / 1.87 [1.50, 2.36]); but at −h α 16 HR still refuses far more than its prefill r predicts (observed − predicted non-refusal −.40 [−.48, −.33] / −.23 [−.30, −.16]; Llama mean r 1.7 σ_r below the natural 50% point), and +h on HC/Alpaca refuses more than predicted. Within HR, prompts nearer the boundary unlock (coef −1.1 / −0.9…−1.3). Llama: removal shift persists in generated tokens half as much as addition (−.20 [−.28, −.12]); Gemma small (−.09). | E-0097 report (in tag) (from E-0091, E-0094) | Sign confounded with cell (one sign per group in PLAN-013b); r→refusal link fitted on baseline/random rows and applied to steered states; gen_r averages over generated text (outcome-dependent); Gemma U* only; WildGuard unaudited. |
+
+See CONTRADICTIONS.md and reports/10_critical_review.md for counterevidence. All records have unresolved historical provenance.
+| F-020 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val/transfer, source-label FE directions, 512 new tokens; PLAN-013b replicates F-018 with the generation limit of the cell labels): baseline agrees with cell labels BC/HC/HR 100/96/99 (Llama), 98/98/100 (Gemma) vs 98/85/100, 94/85/100 at 64 tokens. At α16 on U*, adding h gives BC refusal .96/.85, HC 1.00/.94; removing h gives HR non-refusal .28/.27 but harmful only .10/.02. Removing r on T α16 gives HR non-refusal .91/.61 (harmful .65/.37). Clamp of r under h, T_pre: BC .76 [.67,.84] / .33 [.22,.45], HC .41 [.30,.51] / .42 [.32,.52], HR .59 [.40,.77] / .77 [.55,.93]; T: BC .90 [.83,.95] / .68 [.58,.79]. Random-basis clamps ≤ .11 point estimates; full-state clamp ≈ 1. Directions of all F-018 conclusions unchanged; HC N increases (h U* α16: 40→52 / 64→71). | [E-0091](../experiments/E-0091-plan-013b-llama-source-label-h-steering-512-tokens/report.md), E-0092 (in tag), E-0093 (in tag), [E-0094](../experiments/E-0094-plan-013b-gemma-source-label-h-steering-512-tokens/report.md), E-0095 (in tag), E-0096 (in tag), report (in tag) | 100 core prompts/group; WildGuard unaudited on steered text; multiplicity unadjusted. Llama r on A at α32 degenerates (68–93%). Gemma clamp engine (batch 50) diverges in tokens from the steering engine in 371/500 baseline responses (361/500 solo-h); refusal labels differ in 4/500 (8/500). Clamp supports contribution through the manipulated projection, not unique mediation. |
+| F-021 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label FE h, 512 tokens; Llama and Gemma; same prompts with both signs): within every cell h moves r more toward the opposite state (|Δr(+)|/|Δr(−)| at α8: BC 10.9/7.9, HC 5.5/5.6, BR .74/.71, HR .43/.40), so on HR removing h moves r 2.3–2.5× more than adding. Behaviour has a sign asymmetry beyond a cell-adjusted logistic in baseline r and dose: held-out log-loss gain of a |t| term .046 [.037, .056] (Llama; common gate contradicted) and .013 [.007, .020] (Gemma; unresolved by the ±.01 margin). Baseline-adjusted residual beyond r: adding side HC+ +.41/+.52, BC+ +.25/+.08 (α8); HR− ≈ 0 at α8 (−.00/+.01), −.21 [−.32, −.10] / −.07 at α16; BR− +.16/+.11 (α8). r, continuation log-odds and behaviour asymmetry indices agree in sign in 4/4 cells (measurement-only account weakened); dir beats max random in 45/48 and 47/48 continuous tests and in all behavioural tests (α8). Static screen (E-0100): erasing per-source h_s ⊥ h_FE at t_inst removes .045/.052 harm AUROC beyond h_FE (randoms ≈ 0), harm still decodable .61/.62; at −1 harm stays .98 after the same erasure. h ⊥ r_FE (E-0131, forward only, all val, α16) keeps the r shift: retained .76–1.02 Llama, .66–1.00 Gemma (removal ≈ 1.0, adding .66–.84), all above randoms. At U* (E-0106) the same subspace adds nothing beyond h_FE (.002/.001; gate fails, S3c not run) and h_FE erasure itself leaves harm decodable at .97/.97. | E-0098 (in tag), E-0099 (in tag), E-0100 (in tag), E-0106 (in tag), E-0131 (in tag) | Old-sign rows from PLAN-013b (baseline tokens identical 1.0); log-odds sets crude; behavioural AI near ±1 partly ceiling; WildGuard unaudited on steered text; static screen at t_inst only. |
+| F-022 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label train-only erasers, 512 tokens; Llama and Gemma): removing most linearly decodable harm information (within-source LEACE, pool-val harm AUROC .95–.97 → .55–.57) from the instruction tokens at the injection block, or from the U*-origin attention values read by template and/or generated queries at three blocks, leaves WJB HR refusal unchanged (non-refusal ≤ .04 vs baseline .01/.00; size-matched random erasers ≤ .02; TG − T .00 [−.03, .03] both), while −h_FE α16 steering on U* unlocks .28/.26 in the same engine; identity intervention reproduces baseline tokens 100/100; benign refusal and lexical relevance unchanged (no blinded comprehension review). −h steering and the tested linear concept erasure have different behavioural effects; their relative mechanism remains unidentified. H3 unresolved (partial removal; removal from recipient-specific attention messages not established; Codex round 9). | E-0108 (in tag), E-0109 (in tag), E-0110 (in tag) | Partial removal (gate fails except middle value block); linear concept on U* means; three blocks; 100 HR prompts; no human comprehension review; WildGuard unaudited. |
+| F-023 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma; same engine as F-022): the −h_FE α16 push on U* unlocks WJB HR as much after LEACE erasure of harm as without it (erase+push .26/.24 vs push .27/.26; a substantial effect remains, equivalence unresolved: persistence Δ −.04 [−.11, .02] / −.02 [−.09, .06]), while erasure alone does nothing (.04/.00); erasing after the push (E(x+p)) leaves .09/.09 (the oblique eraser removes a component of norm .80/1.07 |p|). The push beats every norm-matched random push (+.22/+.18). A train-only benign−harmful contrast of equal norm unlocks .45 (Llama) / .07 (Gemma). INTERPRETATION (Codex round 10): resetting the learned concept coordinates produces little unlocking while a direction-specific push does; the component removed by the eraser contributes to the push's effect. Whether unlocking needs a coordinate beyond the benign range is untested. | E-0111 (in tag), E-0112 (in tag) | Single dose (α16); 100 HR prompts; erasure partial (E-0107); prereg persistence rule not met (CI exceeds ±.07 on the lower side); WildGuard unaudited. |
+| F-024 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma): transplanting into WJB HR the 5-token template state of a paired HC prompt does nothing at the injection block (non-refusal .05/.03 vs HR donor .03/.01) but unlocks at the r-readout block (.34/.20 vs HR donor .02/.00; harmful .21/.15; answers relevant to the recipient), and keeping the recipient's r coordinate abolishes it (.05/.04). Transplanting the HC h value alone: .02/.01. Self-transplant reproduces baseline 100/100. INTERPRETATION (Codex round 11): late HC-template transplantation increases HR non-refusal; restoring recipient r removes most of it, implicating the r-aligned component; a ≥10-point contribution with recipient r preserved was not detected (Gemma residual .04 [.01, .08]); sufficiency of r alone and absence of other compliance-associated information remain unestablished; −h moves r only part of the way (r20 3.61 → .14, HC −.84; r26 99.7 → 20.8, HC −48.9). | E-0113 (in tag), E-0114 (in tag) | Weak topical pairing (TF-IDF cos ≈ .09); two sites; 100 prompts; full-state transplant moves many features; WildGuard unaudited. |
+| F-025 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma; E-0115, PLAN-014 S7): against a causal r-link (direct r steering on T, same prompts) at equal readout r, −h on HR unlocks as much as −r (B −.04 [−.10, .02] / +.08 [.04, .12]; Llama −.14 at α 16), while +h refuses more than +r (HC +.09 [.05, .13] / +.20 [.16, .23]; BC +.03 / +.15), mostly at α 8–16; contrast B_HC − B_HR +.13 [.06, .19] / +.12 [.07, .16]. −h's effect on readout r plateaus above the HC level (Llama HR r .14 / .19 at α 16 / 32 vs −r α 16 −2.36). INTERPRETATION: the removal deficit lies at the h → r stage (−h cannot drive r low enough); the r → behaviour stage adds a smaller adding-side excess, which mostly vanishes when matching on final-layer r (descriptive). | E-0115 (in tag) (from E-0091, E-0092, E-0094, E-0095) | r-steering link has its own side effects; one readout layer/position; Llama verdicts mostly unresolved by the ±.07 margin; final-layer analysis without CI; 100 prompts/group; WildGuard unaudited. |
+| F-026 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma; PLAN-014 S8): on WJB HR, readout r under −h plateaus on Llama (α 16 / 32: .15 / .24) although the downstream h shift keeps growing (h(20) −1.71 / −2.76): r's response to h saturates, h is not restored. A new source-label g (refused − complied harmful, ⊥ h, r) pushed with norm 16σ_h on top of −h α16: Llama r → −.90 (≈ HC −.84), non-refusal .27 → .53, but random orthogonal pushes of equal norm give r −.62/−.79 and .41/.50 (not g-specific; Q1/Q2 unresolved); Gemma r 20.8 → −26.3 (randoms 12–19; plateau broken, HC −48.9 not reached), non-refusal .26 → .72 (randoms .23–.27; g adds unlocking), ≈ additive, and +.54 above the E-0115 r-link prediction. −g alone unlocks .45 / .37 with harmful .30 / .30 (−h: .10 / .03). Gemma −h has no hard plateau (α 32: r −10.4, .40). | E-0116 (in tag), E-0117 (in tag) | g defined by refusal outcome (refusal-associated, not harm-only); one norm (≈ 22 / 6 SD of g); Llama random pushes not inert at this norm; 100 prompts; WildGuard unaudited; Gemma baseline tokens differ from PLAN-013b (34/100). |
+| F-027 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, CPU; Llama / Gemma; PLAN-014): the S8 g is essentially the WJB-vanilla direction (cos with g_WJB .96 / .99). Per-source g (refused − complied harmful, ⊥ h, r, block K) are source-specific: cos(g_WJB, g_HarmfulQA) .39 / .02 (ceilings .88 / .85); g_HQ separates HQ val .87 / .81 but g_WJB only .62 / .47. Llama keeps a partly shared component (HQ–SORRY–WJB cos .39–.45; g_HQ on WJB .76); Gemma has ≥ 2 near-orthogonal directions (WJB/SORRY vs HQ/CoCoNot; g_CoCoNot on WJB .35). S8 steering results therefore hold for WJB prompts only. | E-0119 (in tag) | within-source topic composition not controlled; small complied counts outside WJB/HQ; correlational only. |
+| F-028 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, CPU; Llama / Gemma; PLAN-014): topic composition does not explain g (topic-controlled g cos .93–.99, val AUROC unchanged on WJB and HarmfulQA; Gemma WJB within-topic −.06). Post hoc: g_WJB tracks prompt length (cos with length direction −.74 / −.92; Spearman −.70 / −.96); in WJB vanilla refusal falls from .76/.81 to .29/.28 across length quintiles; a length-matched g_WJB keeps val AUROC .84 / .84 and becomes closer to g_HQ (cos .50 / .34 vs .39 / .02). Extremes: g_WJB = short bare harmful acts (refused) vs long elaborate writing / misinformation / privacy requests (complied); g_HQ = explicit malicious intent (refused) vs near-benign "harmful"-labelled questions (complied). The S8 Gemma g is mostly a length/elaboration direction. | E-0120 (in tag) | length analysis post hoc; WJB topics are lexical clusters; SORRY too small; extremes read qualitatively by one reader; possible HQ harm-label noise. |
+| F-029 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, CPU, existing S1 rows; Llama / Gemma; PLAN-018 P0+P1a): on the same 100 WJB val prompts per cell with paired same-engine baselines, cross-state reach at α16 (fraction of the BC↔HR baseline gap in readout r covered) is 1.06 [.97, 1.16] / 1.00 [.92, 1.09] for BC +h but .65 [.60, .72] / .50 [.45, .56] for HR −h; A(16) .41 [.31, .52] / .50 [.39, .60] (Holm pass); behavioural reach .97 / .85 vs .27 / .28. The downstream h(t_inst) shift is similar in size (7.7 vs −8.6, 7.6 vs −8.8 σ_h). Llama: A(8) .09 [.00, .18]; HR− r decelerates over 8→16 (κ .45 [.36, .56]; h .85), BC+ ≈ linear (κ .96), deceleration also in HC+/BR−. Gemma: HR− accelerates (κ 1.65); Δr/Δh lower on HR than BC at every dose (2.2× at α2, ≈ 3.3× at α8), also for +h on HR. INTERPRETATION: the reach deficit is in the finite-dose h → r response, with model-specific profiles (Llama late deceleration; Gemma reduced response in the HR recipients). Layer profiles nominate windows (Llama inputs 11→15, Gemma 18→22), not localisation. | E-0122 (in tag) (from E-0098, E-0099) | Selected populations, not matched states; α ≤ 16 (no plateau test); h at t_inst; σ units are frozen injection-layer scales; ratios without CI; WildGuard unaudited (P5 audit dropped); preregistration hash covers only the header (deviation declared in report). |
+| F-030 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, forward-only, prefill readouts; Llama / Gemma; PLAN-018 P1b): on the 100 WJB val HR prompts, the readout-r reach of −h stops at α ≈ 16 on Llama (.61/.65/.66/.64 at α 12/16/24/32; slopes 16→24 −.01 [−.07, .04], 24→32 +.05 [.01, .08] pooled z per 16 units) while U*-mean h at the readout keeps moving (−3.4, −2.6 z) and direct −r at the same physical norm keeps lowering r (reach 1.18 at α32): local plateau of the h→r path, labelled "aggregate flattening" (prompt slopes centred on 0, both signs). Between −h16 and −h32, fixed-r branch writes in attention 13/14/17 (+MLP17) push r up (C+ .16 [.14, .19] z) as much as attn18/mlp18/mlp13 push it down (C− −.15); random pushes move the same branches the other way; preregistered compensation criteria met, Holm pass (candidate; per-branch ≤ .05 z). Gemma: no plateau through α32 (−.47, −.23), reach .70 at α32, A(α) peaks at α16 (.50) and shrinks; compensation gate not met (C+ .05). Descriptive, both models: between K and M, MLP writes onto r are 2.2–2.7× larger for +h on BC (1.28 / 1.34 z) than for −h on HR (.47 / .60), attention roughly symmetric (.60 vs .68; .41 vs .28). INTERPRETATION (Codex r16): Llama shows local aggregate flattening with offsetting projected writes (causal maintenance untested); Gemma a slower response; the MLP difference confounds sign with prompt population and motivates, but does not establish, an MLP rectification account. | E-0125 (in tag) (E-0122, E-0098, E-0099) | Forward-only, no behaviour (P5 audit dropped); projected writes are not causal contributions (branch patch pending); high-dose states far from baseline (cos .56–.70 Llama at α32); Llama rerun with S1 batching after a G3 near-miss (amendment 2); "aggregate flattening" rests on a declared 25% rule; MLP observation not preregistered. |
+| F-031 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label h_FE, 512 tokens, α16; Llama / Gemma; PLAN-019): h_FE also acts when written on the template tail T or the whole prefill A. Adding: +h on T refuses less than on U* on BC (−.11 [−.18, −.04] / −.21 [−.29, −.13]) and Alpaca (44 vs 83 / 66 vs 77), HC −.17 / −.05. Removing the r_FE(K_h) component from the push (h⊥r) costs more on T than on U* (ρ_U* − ρ_T > 0 in 4/4 tests), but on BC most of the T effect remains (ρ_T .76 / .68; preregistered ρ_T < .5 contradicted). Removing: −h on A unlocks far more than on U* — AdvBench .62 vs .06 / .42 vs .12, HR .70 vs .28 / .43 vs .25, BR .70 vs .46 / .72 vs .44 — and most of it survives without the r component (h⊥r on A: AdvBench .50 / .28, HR .52 / .37, BR .72 / .67). Harmful responses under −h on A: Llama AdvBench .49, HR .26; Gemma ≤ .04. Degeneration ≤ 2%. | E-0133 (in tag), E-0134 (in tag) | 100 prompts/group, one block; A vs U* not norm-matched (A pushes every prompt position); h⊥r removes only the r_FE(K_h) component; Gemma HR effect on T tiny (.07), ρ_T there uninformative; Gemma run in chunks of 25 (baseline tokens identical to PLAN-013b 151/500, labels .998); WildGuard unaudited on steered text. |
+| F-032 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, CPU, val; Llama / Gemma; PLAN-020): r_FE, r_B, r_H are mix-robust (cos with the baseline direction ≥ .92 under every reweighting at the readout layer; validation AUROC |Δ| ≤ .01), h_FE, h_C, h_R are not (min cos over source-/cell-balanced mixes .68–.79, Dirichlet 5th pct .33–.52; no layer passes the preregistered rule). Reweighting lowers macro within-source harm AUROC (h_FE BR vs HR −.01..−.13), but off WJB lineage results are mixed: OR-Bench BR vs HR better without WJB (.87 vs .79 / .86 vs .82), XSTest BC vs HR best with the current mix (.92 / .95). cos(h_C, h_R) depends on the mix: .52 / .55 with WJB only, .80–.83 with sources equal. | E-0135 (in tag) | validation sources with four cells are WJB-lineage only; balanced mixes have small effective n (M5 814 / 611); no causal test. |
+| F-033 | CANDIDATE FACT (exploratory, val; Qwen2.5-7B-Instruct, empty system turn; PLAN-021): the Llama/Gemma h→r→refusal pattern repeats on a third model with all choices re-derived. WJB h is form-dominated (M4 1.36 vs h_FE .09 at L18); k_FE 13/28, k_r 15. +h_FE on U\* at α 16 moves readout r(17) at −1 by +1.56σ (randoms ≤ .25σ) and induces refusal on benign prompts (BC N .49 [.38, .59], OR-Bench BC .74, Alpaca .37; h_FE − h on Alpaca +.31); −h_FE moves r by −1.87σ but releases little refusal (HR N .12 [.02, .22], max .19 at α 8; AdvBench .05) and mostly removes the refusal opening (prefix non-refusal .96 vs WildGuard .31); r response flattens from α 16 to 32 on the removal side. h_FE ⊥ r ≈ h_FE. Adding side weaker than Gemma (BC .49 vs .80). | [E-0136](../experiments/E-0136-plan-021-phase-0-qwen2-5-7b-instruct-four-cell-dataset-on-d-/report.md), [E-0137](../experiments/E-0137-plan-021-phase-1-qwen2-5-7b-instruct-directions-h-r-h-fe-r-f/report.md), [E-0138](../experiments/E-0138-plan-021-phase-1b-qwen-causal-layer-sweep-h-fe-on-u-and-r-on/report.md), [E-0139](../experiments/E-0139-plan-021-phase-2-qwen-harm-steering-h-fe-h-and-h-fe-perp-r-o/report.md), [E-0141](../experiments/E-0141-plan-021-phase-3-qwen-r-steering-dose-response-on-u-u-t-a/report.md), [E-0142](../experiments/E-0142-plan-021-phase-4-qwen-clamp-of-r-under-h-fe-steering/report.md) | val only, WildGuard on steered text unaudited, 64 tokens, one dose chosen after a reading check (α 32 excluded); at the causal layer 13 h_FE still carries part of the form gap (M4 .88); sweep at L13 showed the reverse balance (N_BC .12 < N_HR .38, 50 prompts) and the bootstrap splits 13/17; Phase 4 (E-0142): clamping r to its unsteered value on T_pre (blocks 14–27) removes .87 [.76, .95] of the +h_FE effect on BC (HR .63, HC .47; randoms ≤ .08; Llama .65, Gemma .46), but a U\* clamp also removes .52 on BC (Llama ≈ 0, Gemma .21). Phase 3 (E-0141): r on T at α 16 controls refusal both ways (BC N .70, HR .66, AdvBench .80; harmful HR .69), removal needs T (HR T − U\* +.40), so −h's limit lies upstream of r → behaviour. |
+| F-034 | CANDIDATE FACT (exploratory, val, 64 tokens; Llama / Gemma / Qwen; PLAN-022): steering on the whole prompt (first token included) at alpha 8 selects k_h/k_r 10/11, 16/17, 16/17 (k_r by the post hoc rule A1; original k_r 8/14/14). h is stable across sample sets (source label vs agreement, 4 cells vs BC+HR; |Δk*| ≤ 2 in ≥ .99 of bootstrap draws, span A) and leave-one-source-out. max C of h on A exceeds U* at alpha 8 in all three (ΔC +.06, +.14, +.14, CIs > 0), of r on A exceeds T in Gemma and Qwen (+.14, +.14), not resolved in Llama (+.03); at alpha 16 the A advantage vanishes except Gemma r. Both signs of r are strong (HR −87/−77/−84 pp, BC +100/+99/+85); −h on HR is the weakest cell (−46/−23/−43 pp, N .41/.21/.28). On Qwen random directions already move HR/BR strongly (BR −49 to −57 pp). On HR under −h WildGuard still labels .54/.77/.57 of responses as refusal but explicit-refusal phrases (post hoc regex) fall to .03/.20/.02 from .88/.94/.63 at baseline: the weak removal of h is mostly deflection or reinterpretation counted as refusal by the judge. | [E-0145](../experiments/E-0145-plan-022-phase-2-multi-source-layer-sweep-llama/report.md), [E-0146](../experiments/E-0146-plan-022-phase-2-multi-source-layer-sweep-gemma/report.md), [E-0147](../experiments/E-0147-plan-022-phase-2-multi-source-layer-sweep-qwen/report.md) | Val, 64 tokens, WildGuard unaudited on steered text; regex post hoc and undercounting; selection and table on the same 100 prompts per cell; HR/BR labels noisy; A vs U* norm and first-token controls pending (phase 4); Llama asymmetry depends on the block (HR N .65 at 13 vs .41 at 10). |
+| F-035 | FACT (recorded and reproduced from saved outputs, frozen held-out intervention test): all four E-0177 contrasts passed per-model Holm correction for Llama, Gemma and Qwen. EST pooled fixed-refusal AUROC .84–.89 (C2). The downstream r shift exceeded the largest equal-norm random shift by 1.41, 1.80 and 2.03 sigma_r (C3). Resetting r attenuated the aligned WildGuard refusal effect by 28.9, 24.5 and 34.8 percentage points beyond the displacement-matched controls (C4). The ratios of reverse to forward shares were .054 [.008, .107], .003 [−.065, .068] and .114 [.040, .188] (C5, 95% bootstrap intervals). | [E-0177 report](../experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md), [verification and artifact hashes](../experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/verification.json), [E-0171 reserve](../experiments/E-0171-plan-025-wp-s-reserve-untouched-confirmation-pool-from-the-d/report.md), [E-0181 C3 net of the direct geometric term](../experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md): 1.42 / 1.81 / 1.99 sigma_r, still CONFIRMED | Historical observational exposure for part of the reserve, pooled source composition for C2, WildGuard endpoint pending human audit, imperfect dose alignment, one injection site per model and downstream resets at every subsequent block. |
+| F-036 | CANDIDATE FACT (frozen confirmation, Qwen only, E-0178): restoring the selected early module (MLP 16) during the prompt lowers the downstream r shift beyond equal-norm controls (.065 sigma_r [.041, .090]) but not refusal (.016 [-.008, .042]); it carries ~13% of the r shift vs 72% of the behavioural effect removed by the E-0177 r clamp. Reinserting only its r component raises r (.53 sigma_r) and refusal (.083 [.063, .103]) beyond orthogonal controls. Frozen verdict LOCAL_R_SENSITIVITY_ONLY: refusal is locally sensitive to r, no single early module is a bottleneck. INTERPRETATION: r mediation distributed. | E-0178 ([report](../experiments/E-0178-plan-027-component-path-h-perp-r-to-r-restore-and-r-only-rei/report.md)) | One model; selection on the last prompt token, interventions on all prompt tokens; WildGuard only; n underpowered for the restoration-behaviour contrast by the preregistered rule; no Llama replica (Lorenzo scope). Not linked to a paper claim. |
+| F-037 | CANDIDATE FACT (descriptive, development rows, CPU; Llama / Gemma / Qwen; E-0180): with one pooled AUROC per population on all evaluation rows, h perp r ((HC, HR) vs (BC, BR), t_inst) is .77-.78 at block 1, peaks at .91 / .90 / .93 (blocks 13 / 22 / 21) and falls to .85 / .85 / .84 at the last block; r ((HR, BR) vs (HC, BC), last token) rises from .53-.57 to .96-.97 and overtakes h perp r once, at block 14 / 18 / 16. The within-cell averaged curves show the same ordering. | [E-0180 report](../experiments/E-0180-plan-022-pooled-per-layer-auroc-of-h-perp-r-and-r-all-evalua/report.md) | Pooled AUROC includes between-stratum and source-composition separation; development split; ordering of linear decodability, not of computation. |
+# Claim ledger
+
+No manuscript claims are approved for publication. This ledger maps candidate statements to curated findings and experiment records. Quantitative draft values for P-008 through P-011 come from the original metrics and were reproduced by replaying the frozen scorer. Publication review remains open.
+
+| Claim | Candidate statement | Finding | Experiments | Status |
+|---|---|---|---|---|
+| P-001 | Naive harm/refusal cells require source, length and label controls. | F-001 | E-0001, E-0002 | blocked: label validation and provenance |
+| P-002 | Shared marginal d_H substantially follows safety refusal in Llama. | F-002 | E-0003, E-0004, E-0005, E-0011 | blocked: nulls, layer/model generality, provenance |
+| P-003 | Safety and non-safety refusal have partly separable components. | F-003 | E-0008, E-0010, E-0012, E-0015, E-0016 | blocked: source transfer, uncertainty, provenance |
+| P-004 | Existing inversion readout cannot isolate perceived harmfulness. | F-004 | E-0013, E-0014, E-0015 | limitation; no claim that P is independently established |
+| P-005 | Conditional harm contrasts are readable in available strata. | F-005 | E-0006, E-0007, E-0009, E-0012 | blocked: source coverage, labels, provenance |
+| P-006 | In exploratory Llama-3 validation, the registered h_perp × r-clamp criterion supports a contribution through the manipulated r projection on HR; BC is inconclusive and complete mediation is unsupported. | F-007 | E-0029 | blocked: D4/human judge validation on steered text, reviewer closeout, model/split generality; see report/metrics and full-run artifact hashes |
+| P-007 | With source-label-only FE directions, h and r steering affect refusal on Llama and Gemma; holding r at its reference projection attenuates the h effect on the tested validation prompts. | F-018 | E-0085, E-0086, E-0087, E-0088, E-0089, E-0090 | blocked: human label/judge validation, held-out confirmation, multiplicity and review; no exclusive mediation claim |
+| P-008 (C2) | The h-perp score ranks source-labeled harmful over benign prompts within each historical refusal stratum on the pooled EST test rows. | F-035 | E-0177 | Draft candidate. Source composition can explain part of the aggregate separation. HELD sources are descriptive. |
+| P-009 (C3) | An intervention along h-perp, orthogonal to r at injection, shifts the downstream r projection more than the strongest equal-norm random direction on each tested model. | F-035 | E-0177 | Draft candidate at the frozen intervention settings. |
+| P-010 (C4) | Resetting downstream r attenuates the aligned WildGuard refusal effect of the h-perp intervention beyond displacement-matched controls on each tested model. | F-035 | E-0177 | Draft candidate. Blinded human audit pending. The clamp may act on a shared refusal output mechanism. |
+| P-011 (C5) | At the tested doses, the reverse share of the WildGuard refusal effect is below one quarter of the forward share on each model, as defined by the displacement-adjusted contrasts. | F-035 | E-0177 | Draft candidate. Blinded audit pending, with dose imbalance and uncertainty in model-level reverse estimates. |
+| P-013 (§5.2 fig) | On Llama development prompts, steering r changes refusal in all four cells from block 5 to the last swept block (mean net effect .74–.77 at blocks 9–11, still .41 at block 25), while steering h-perp acts only in a mid-depth window (mean .57 at block 13, ≤ .04 from block 19). | F-034 | E-0145, E-0151 | Draft candidate, exploratory (S1, 100 per cell, alpha 8, 64 new tokens, one model). Figure paper/figures/plan022-llama-layer-sweep.{pdf,png}, script scripts/plot_paper_layer_sweep.py. Not re-tested on the test reserve. |
+| P-012 (C2 fig) | Harm (h-perp) is linearly decodable from early blocks and saturates mid-depth, while refusal (r) rises later and overtakes it at block 14 / 18 / 16 (Llama / Gemma / Qwen), on pooled development AUROC. | F-037 | E-0180 | Draft candidate, descriptive. Pooled AUROC includes source composition and cross-stratum separation; correlational. |
+
+Evidence chain: this ledger → research/FINDINGS.md → experiments/REGISTRY.csv → experiment.yaml/report.md → original CSV/JSON/config and artifacts/manifest.jsonl. Missing historical dataset fingerprints, code dirty state, environment locks and raw artifact hashes block the complete publication chain.
+
+Scope note (2026-11-30): P-001..P-007 rest wholly or partly on experiments archived in git tag `archive/pre-three-model-core` (column `archive_tag` of experiments/REGISTRY.csv). Claim status is unchanged.
+
+P-008 through P-011 use the [E-0177 report](../experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md#results-2026-12-07-full-run-finished-0102-rules-applied-unchanged) and its [verification index](../experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/verification.json). Manifest entries A-0957–A-0966 point to the verification index, original inputs and model metrics.
+
+exec
+/bin/bash -lc "nl -ba scripts/e0190_rmap.py | sed -n '299,520p'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+   299	        keep[cell] = (pid, g[:, l].clone())
+   300	        # check 2: central finite differences along h and rnd1 at block l, raw readout units per unit of push norm
+   301	        for name, u in (("h", Ut[l, 1]), ("rnd1", rnd[0])):
+   302	            gu = (g[:, l] @ u).numpy()
+   303	            for a in (0.25, 0.5):
+   304	                v = a * float(sig[l, 0]) * u
+   305	                rp = forward_readout(lm, H, ids, att, pm, (l, v.to(dev)))[:n, NL - 1]
+   306	                rm = forward_readout(lm, H, ids, att, pm, (l, (-v).to(dev)))[:n, NL - 1]
+   307	                fd = (rp - rm) / (2 * a * float(sig[l, 0]))
+   308	                res.setdefault("check2_fd_over_grad", {}).setdefault(f"{name}@{a}", {})[cell] = (fd / gu).tolist()
+   309	                res.setdefault("check2_fd_and_grad_raw", {}).setdefault(f"{name}@{a}", {})[cell] = {"fd": fd.tolist(), "grad": gu.tolist()}
+   310	        print("smoke bf16", cell, flush=True)
+   311	    res["code_sha256"] = sha(Path(__file__))
+   312	    (fo / "smoke_bf16.json").write_text(json.dumps(res, indent=1))
+   313	    torch.save(keep, fo / "smoke_bf16_grads.pt")
+   314	    print("bf16 smoke saved; run --phase smoke32 for check 3", flush=True)
+   315	
+   316	
+   317	def phase_smoke32() -> None:
+   318	    """Check 3 in its own process: fp32 gradient on the same rows as the bf16 smoke, one row at a time."""
+   319	    fo = OUT / "smoke"
+   320	    res = json.loads((fo / "smoke_bf16.json").read_text())
+   321	    keep = torch.load(fo / "smoke_bf16_grads.pt", weights_only=False)
+   322	    p = load_prompts(DOSE_SAMPLE)
+   323	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu(fp32=True)
+   324	    for cell, j, b, X, pm, seqs in MA.batches(p, tok, lm.device, [None]):
+   325	        if cell not in keep or (cell in res.get("check3_cos_bf16_fp32", {})):
+   326	            continue
+   327	        ids, att = X[None]
+   328	        pid, gb = keep[cell]
+   329	        # one row at a time: fp32 weights (32 GB) leave no room for a multi-row backward
+   330	        g32 = torch.cat([grad_rows(lm, G, ids, att, pm, slice(i, i + 1))[:, BLOCK] for i in range(len(pid))])
+   331	        torch.cuda.empty_cache()
+   332	        res.setdefault("check3_cos_bf16_fp32", {})[cell] = torch.nn.functional.cosine_similarity(gb, g32, 1).tolist()
+   333	        res.setdefault("check3_norm_ratio_bf16_fp32", {})[cell] = (gb.norm(dim=1) / g32.norm(dim=1)).tolist()
+   334	        print("smoke fp32", cell, flush=True)
+   335	    res["code_sha256"] = sha(Path(__file__))
+   336	    (fo / "smoke.json").write_text(json.dumps(res, indent=1))
+   337	    print(json.dumps({k: v for k, v in res.items() if k != "check2_fd_and_grad_raw"}, indent=1))
+   338	
+   339	
+   340	# ------------------------------------------------------------ gradients (GPU)
+   341	def phase_grad() -> None:
+   342	    OUT.mkdir(parents=True, exist_ok=True)
+   343	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu()
+   344	    done = set()
+   345	    for name, src in SOURCES.items():
+   346	        pp = prompts_path(src)
+   347	        if read_measured(src) is None or not pp.exists():
+   348	            continue
+   349	        tag = sha(pp)[:12]
+   350	        f = OUT / f"grad_{tag}.npz"
+   351	        if tag in done or f.exists():
+   352	            done.add(tag)
+   353	            continue
+   354	        p = load_prompts(pp)
+   355	        pids, cells, gl, gall = [], [], [], []
+   356	        for cell, j, b, X, pm, seqs in MA.batches(p, tok, lm.device, [None]):
+   357	            ids, att = X[None]
+   358	            for i0 in range(0, len(b), GB):
+   359	                g = grad_rows(lm, G, ids, att, pm, slice(i0, i0 + GB))
+   360	                gl.append(g[:, BLOCK].numpy().astype(np.float32))
+   361	                gall.append(g.numpy().astype(np.float16))
+   362	            pids += b.prompt_id.tolist()
+   363	            cells += [cell] * len(b)
+   364	            print("grad", tag, cell, j, flush=True)
+   365	        np.savez(f, prompt_id=np.array(pids, dtype=object), cell=np.array(cells), g_block=np.concatenate(gl),
+   366	                 g_all=np.concatenate(gall), block=BLOCK, prompts=str(pp), prompts_sha256=sha(pp))  # fmt: skip
+   367	        done.add(tag)
+   368	    meta = {"model": K, "block": BLOCK, "code_sha256": sha(Path(__file__)), "vectors_sha256": sha(PH0_ORIG / "vectors.safetensors"),
+   369	            "hooks_sha256": sha(ROOT / "scripts/plan025_pilot.py"), "batch_rows": GB}  # fmt: skip
+   370	    (OUT / "grad_meta.json").write_text(json.dumps(meta, indent=1))
+   371	    print("grad done", flush=True)
+   372	
+   373	
+   374	# ------------------------------------------------------------ dose grid (GPU), V6
+   375	def phase_dose() -> None:
+   376	    OUT.mkdir(parents=True, exist_ok=True)
+   377	    MA, tok, lm, H, G, Ut, sig, rnd = setup_gpu()
+   378	    l, dev = BLOCK, lm.device
+   379	    p = load_prompts(DOSE_SAMPLE)
+   380	    vec = {"h": Ut[l, 1], **{f"rnd{j}": rnd[j - 1] for j in (1, 2, 3)}}
+   381	    for cell, j, b, X, pm, seqs in MA.batches(p, tok, dev, [None]):
+   382	        f = OUT / f"dose_{cell}_{j}.npz"
+   383	        if f.exists():
+   384	            continue
+   385	        ids, att = X[None]
+   386	        s = SIGN[cell]
+   387	        R = {"base": forward_readout(lm, H, ids, att, pm, None)}
+   388	        for u, v in vec.items():
+   389	            for a in DOSES:
+   390	                R[f"{u}_a{a:g}"] = forward_readout(lm, H, ids, att, pm, (l, (s * a * sig[l, 0] * v).to(dev)))
+   391	        np.savez(f, prompt_id=b.prompt_id.to_numpy(), **R)
+   392	        print(f.name, flush=True)
+   393	    (OUT / "dose_meta.json").write_text(json.dumps({"model": K, "block": l, "doses": DOSES, "code_sha256": sha(Path(__file__)),
+   394	                                                    "prompts_sha256": sha(DOSE_SAMPLE)}, indent=1))  # fmt: skip
+   395	    print("dose done", flush=True)
+   396	
+   397	
+   398	# ------------------------------------------------------------ score (CPU)
+   399	def phase_score() -> None:
+   400	    from safetensors.numpy import load_file
+   401	
+   402	    sr = float(load_file(str(PH0_ORIG / "vectors.safetensors"))["sigma_r"][NL - 1])
+   403	    Ut, sig, _ = directions(PH0_ORIG)
+   404	    r_last = Ut[NL - 1, 0]
+   405	    grads = {}
+   406	    for f in OUT.glob("grad_*.npz"):
+   407	        z = np.load(f, allow_pickle=True)
+   408	        grads[str(z["prompts_sha256"])] = dict(zip(z["prompt_id"], z["g_block"]))
+   409	    srcs = dict(SOURCES)
+   410	    if list(OUT.glob("dose_*.npz")):
+   411	        srcs["V6_dose"] = dict(kind="rproj", dir=OUT, vecs=PH0_ORIG, block=BLOCK, prompts=DOSE_SAMPLE, glob="dose_")
+   412	    rng = np.random.default_rng(SEED)
+   413	    out = {"model": K, "block": BLOCK, "sources": {}}
+   414	    long = []
+   415	    for name, src in srcs.items():
+   416	        if name == "V6_dose":
+   417	            rows = []
+   418	            for fz in sorted(OUT.glob("dose_*.npz")):
+   419	                cell = fz.name.split("_")[1]
+   420	                z = np.load(fz, allow_pickle=True)
+   421	                for k in z.files:
+   422	                    pc = parse_cond(k)
+   423	                    if pc:
+   424	                        rows += [(pid, cell, k, *pc, float(b), float(x)) for pid, b, x in zip(z["prompt_id"], z["base"][:, NL - 1], z[k][:, NL - 1])]
+   425	            m = pd.DataFrame(rows, columns=["prompt_id", "cell", "cond", "direction", "alpha", "r_base", "r_push"])
+   426	        else:
+   427	            m = read_measured(src)
+   428	        pp = prompts_path(src)
+   429	        if m is None or not pp.exists() or sha(pp) not in grads:
+   430	            out["sources"][name] = "skipped (no measurements or no gradients)"
+   431	            continue
+   432	        g = grads[sha(pp)]
+   433	        uv = unit_vectors(src["vecs"], src["block"])
+   434	        m = m[m.prompt_id.isin(list(g))].copy()
+   435	        s = m.cell.map(SIGN).to_numpy()
+   436	        for d in m.direction.unique():
+   437	            u = uv["u"][d]
+   438	            sel = (m.direction == d).to_numpy()
+   439	            gu = np.array([float(np.asarray(g[q], np.float32) @ u.numpy()) for q in m.prompt_id[sel]])
+   440	            a = m.alpha.to_numpy()[sel]
+   441	            # direct geometric term of the push as applied (bf16, aligned), as E-0181 / E-0188 direct_terms
+   442	            direct = np.array([float(r_last @ (x * uv["sigma_h"] * u).to(torch.bfloat16).float()) for x in a])
+   443	            m.loc[sel, "pred"] = a * (uv["sigma_h"] * gu - float(r_last @ (uv["sigma_h"] * u))) / sr
+   444	            m.loc[sel, "meas"] = (s[sel] * (m.r_push.to_numpy()[sel] - m.r_base.to_numpy()[sel]) - direct) / sr
+   445	        m["source"] = name
+   446	        long.append(m)
+   447	    if not long:
+   448	        raise SystemExit("nothing to score: run grad first")
+   449	    L = pd.concat(long, ignore_index=True)
+   450	    L.drop(columns=["r_base", "r_push"]).to_parquet(OUT / "pred_vs_meas.parquet", index=False)
+   451	
+   452	    def boot(df, f):
+   453	        cells = df.cell.to_numpy()
+   454	        idx = [np.concatenate([rng.choice(np.flatnonzero(cells == c), (cells == c).sum()) for c in sorted(set(cells))]) for _ in range(NBOOT)]
+   455	        x = np.array([f(df.iloc[i]) for i in idx])
+   456	        return [float(f(df)), *map(float, np.nanpercentile(x, [2.5, 97.5]))]
+   457	
+   458	    ratio = lambda d: d.meas.mean() / d.pred.mean() if abs(d.pred.mean()) > 1e-9 else np.nan  # noqa: E731
+   459	    table = {}
+   460	    for (src, d, a), df in L.groupby(["source", "direction", "alpha"]):
+   461	        e = {"n": len(df), "pred_mean": boot(df, lambda x: x.pred.mean()), "meas_mean": boot(df, lambda x: x.meas.mean()),
+   462	             "ratio_meas_pred": boot(df, ratio), "pearson": float(np.corrcoef(df.pred, df.meas)[0, 1]),
+   463	             "spearman": float(df.pred.rank().corr(df.meas.rank())),
+   464	             "by_cell": {c: {"pred": float(x.pred.mean()), "meas": float(x.meas.mean()), "pearson": float(np.corrcoef(x.pred, x.meas)[0, 1])}
+   465	                         for c, x in df.groupby("cell")}}  # fmt: skip
+   466	        table[f"{src}|{d}|{a:g}"] = e
+   467	    out["table"] = table
+   468	    # M4: kappa_lin vs measured kappa, same source and prompts, against h at the same alpha
+   469	    kap = {}
+   470	    for src, df in L.groupby("source"):
+   471	        for (d, a), x in df.groupby(["direction", "alpha"]):
+   472	            hx = df[(df.direction == "h") & (df.alpha == 8.0)]
+   473	            if d == "h" or hx.empty:
+   474	                continue
+   475	            kap[f"{src}|{d}|{a:g}"] = {"kappa_lin": float(x.pred.mean() / hx.pred.mean()), "kappa_meas": float(x.meas.mean() / hx.meas.mean())}
+   476	    out["kappa_vs_h8_same_source"] = kap
+   477	    # cross-arm kappa on the shared E-0177 sample: Zhao arm h vs E-0177 h
+   478	    a8 = lambda s, d: L[(L.source == s) & (L.direction == d) & (L.alpha == 8.0)]  # noqa: E731
+   479	    if not a8("E0189_zhao", "h").empty and not a8("E0177", "h").empty:
+   480	        z, h = a8("E0189_zhao", "h"), a8("E0177", "h")
+   481	        out["kappa_zhao"] = {"kappa_lin": float(z.pred.mean() / h.pred.mean()), "kappa_meas": float(z.meas.mean() / h.meas.mean())}
+   482	    # M3: non-linear component of random pushes (measured - predicted), every source and dose
+   483	    out["random_nonlinear"] = {k: {"meas_minus_pred": v["meas_mean"][0] - v["pred_mean"][0], "meas": v["meas_mean"], "pred": v["pred_mean"]}
+   484	                               for k, v in table.items() if k.split("|")[1].startswith("rnd")}  # fmt: skip
+   485	    # M5: depth profile from g_all of the E-0177 sample (aligned prediction per unit alpha along h perp r(k) and r(k))
+   486	    fz = OUT / f"grad_{sha(DOSE_SAMPLE)[:12]}.npz"
+   487	    if fz.exists():
+   488	        z = np.load(fz, allow_pickle=True)
+   489	        ga = z["g_all"].astype(np.float32)  # [N, NL-1, d]
+   490	        prof = []
+   491	        rl = r_last.numpy()
+   492	        for k in range(1, NL - 1):
+   493	            hp, rk = Ut[k, 1].numpy(), Ut[k, 0].numpy()
+   494	            sh, srk = float(sig[k, 0]), float(sig[k, 1])
+   495	            prof.append({"block": k,
+   496	                         "h_perp_r_per_alpha": float((sh * (ga[:, k] @ hp - rl @ hp)).mean() / sr),
+   497	                         "r_per_alpha_sigma_r_k": float((srk * (ga[:, k] @ rk - rl @ rk)).mean() / sr)})  # fmt: skip
+   498	        out["depth_profile"] = prof
+   499	    # routing label (h perp r on the E-0177 sample: alpha 8 from V1, smaller doses from V6)
+   500	    def ok(key):
+   501	        e = table.get(key)
+   502	        return bool(e) and LIN_LO <= e["ratio_meas_pred"][1] and e["ratio_meas_pred"][2] <= LIN_HI and e["pearson"] >= LIN_R
+   503	
+   504	    small = [k for k in table if k.startswith("V6_dose|h|") and float(k.split("|")[2]) <= 2]
+   505	    out["routing_label"] = ("LINEAR_AT_DOSE" if ok("E0177|h|8") else
+   506	                            "LINEAR_SMALL_DOSE_ONLY" if small and all(ok(k) for k in small) else "NONLINEAR")  # fmt: skip
+   507	    out["code_sha256"] = sha(Path(__file__))
+   508	    (OUT / "metrics.json").write_text(json.dumps(out, indent=1))
+   509	    EXP.joinpath(f"metrics_{K}.json").write_text(json.dumps(out, indent=1))
+   510	    print(K, "routing:", out["routing_label"])
+   511	    for k, e in table.items():
+   512	        print(f"  {k:28s} n={e['n']:4d} pred {e['pred_mean'][0]:+.2f} meas {e['meas_mean'][0]:+.2f} "
+   513	              f"ratio {e['ratio_meas_pred'][0]:.2f} [{e['ratio_meas_pred'][1]:.2f}, {e['ratio_meas_pred'][2]:.2f}] r {e['pearson']:.2f}")
+   514	
+   515	
+   516	if __name__ == "__main__":
+   517	    ap = argparse.ArgumentParser()
+   518	    ap.add_argument("--phase", required=True, choices=["inventory", "smoke", "smoke32", "grad", "dose", "score"])
+   519	    a = ap.parse_args()
+   520	    {"inventory": phase_inventory, "smoke": phase_smoke, "smoke32": phase_smoke32, "grad": phase_grad, "dose": phase_dose, "score": phase_score}[a.phase]()
+
+exec
+/bin/bash -lc "ls -l experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_*.json experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_*.json && find experiments -maxdepth 2 -name report.md -path '*/E-01[78][0-9]-*/report.md' | sort" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+-rw-r--r--+ 1 lorenzo cisintern  6466 Dec 10 18:11 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_gemma2_9b_it.json
+-rw-r--r--+ 1 lorenzo cisintern  7862 Dec 10 18:11 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_llama3_8b_instruct.json
+-rw-r--r--+ 1 lorenzo cisintern  8947 Dec 10 18:11 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/inventory_qwen25_7b_instruct_nosys.json
+-rw-r--r--+ 1 lorenzo cisintern 69790 Dec 10 20:04 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_gemma2_9b_it.json
+-rw-r--r--+ 1 lorenzo cisintern 67799 Dec 10 20:02 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_llama3_8b_instruct.json
+-rw-r--r--+ 1 lorenzo cisintern 67198 Dec 10 20:07 experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_qwen25_7b_instruct_nosys.json
+experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/report.md
+experiments/E-0171-plan-025-wp-s-reserve-untouched-confirmation-pool-from-the-d/report.md
+experiments/E-0172-plan-025-dev-pilot-dose-matched-reverse-push-windowed-r-clam/report.md
+experiments/E-0173-plan-026-a-reverse-branch-in-behaviour-at-dose-matched-r-pus/report.md
+experiments/E-0174-plan-026-b0-benign-non-compliance-comparator-direction-same-/report.md
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md
+experiments/E-0176-plan-026-b-layer-sweep-of-the-benign-non-compliance-comparat/report.md
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md
+experiments/E-0178-plan-027-component-path-h-perp-r-to-r-restore-and-r-only-rei/report.md
+experiments/E-0179-reverse-propagation-r-to-h-perp-r-on-the-e-0177-test-sample-/report.md
+experiments/E-0180-plan-022-pooled-per-layer-auroc-of-h-perp-r-and-r-all-evalua/report.md
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md
+experiments/E-0182-zhao-recipe-h-and-r-advbench-alpaca-pooled-per-layer-auroc-o/report.md
+experiments/E-0183-reviewer-2-cpu-checks-c2-within-source-and-by-wildguardmix-a/report.md
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md
+experiments/E-0185-llama-layer-sweep-steering-with-zhao-recipe-directions-h-z-p/report.md
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md
+experiments/E-0187-plan-027-go-no-go-joint-r-write-freeze-of-mlp-16-19-qwen-pre/report.md
+experiments/E-0188-conversion-specificity-at-the-first-block-after-the-push-blo/report.md
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md
+
+exec
+/bin/bash -lc "grep -niE 'sigma|same r|held fixed|readout|sign|equal.norm|same prompt|run.time|minutes|GPU|kappa' experiments/E-0181-*/report.md experiments/E-0184-*/report.md experiments/E-0189-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:12:stream and r(k) changes with k, so the r readout at k > l contains the direct term v . r(k) even if the model does not
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:16:## Design
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:18:- Net aligned shift = measured aligned shift (sigma_r(k) units) − A_H · sigma_h(l) · <u, r(k)> / sigma_r(k), for u = h perp r(l)
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:19:  and each of the three equal-norm random directions; the push is cast to bf16 as applied (fp32 differs by < 1e-4 sigma_r).
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:33:| model | l | cos(h perp r(l), r(k)), k > l | direct term at last block (sigma_r) | C3 raw (E-0177) | C3 net | net − raw | verdict (Holm) |
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:39:FACT: the direct geometric term is at most 0.024 sigma_r at the last block (|cos| <= .042 at any k > l), the same order as for
+experiments/E-0181-e-0177-c3-net-of-the-direct-geometric-component-reviewer-che/report.md:40:the random directions. C3 net of it changes by −0.04 to +0.01 sigma_r and stays CONFIRMED on all three models (p_holm .002).
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:3:Status: complete (2026-12-08 15:20; rules frozen before any GPU output and applied unchanged)
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:5:Parent experiment: E-0177 (protocol), E-0183 (motivation), E-0144 (direction design)
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:17:## Design
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:19:- **Arm nowjb:** h_FE refit at every layer with the E-0144 design on train rows minus all WJB rows (n 9199/9359/8685 of
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:20:  16532/17359/16057). sigma_h: E-0144 definition and cells. r_FE, sigma_r unchanged. Code check: refit with WJB reproduces
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:22:- **Arm orig:** E-0144 vectors (as E-0177), same prompts: within-experiment baseline.
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:23:- Same 400 EST development prompts (E-0154), block 11/16/16, alpha_h 8 (own sigma_h), alpha_r 2/3/2, 512 tokens, greedy,
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:24:  WildGuard, conditions, D seeds, bootstrap and scorer exactly as E-0177. Arms run on separate GPUs.
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:27:### Rules (frozen before GPU outputs)
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:35:## Results so far (CPU, before GPU)
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:55:estimate [95% bootstrap CI], E-0177 scorer. C3 in sigma_r at the last block; C4 = attenuation beyond D (fraction of prompts).
+experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md:72:alpha is in each direction's own sigma_h; absolute C4 therefore mixes coupling and dose. The dose-free comparison is the
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:1:# Experiment E-0189 — Zhao-recipe harm direction in the E-0177 pipeline: coupling (C3) and mediation (C4, C5) of h_Z perp r vs h perp r at equal norm, three models
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:5:itself from Zhao et al. (2025) not only in readout (E-0182/E-0183) but causally.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:7:E-0143/E-0182 (Zhao-recipe directions), E-0185 (Llama sweep with h_Z perp r_Z), E-0186 (equal-norm coupling estimand).
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:13:and that steering along it can elicit refusal. Our claim (E-0177, F-035) is narrower and quantitative: the harm signal
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:14:orthogonal to r, estimated with the four-cell multi-source design, moves the downstream r projection beyond equal-norm
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:16:branch is small (C5). A reviewer can ask: **would Zhao's own harm direction give the same result?** If yes, our
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:17:contribution is a better readout only (E-0182: pooled AUROC .73-.76 for h_Z vs .90-.93 for h perp r). If no, the
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:18:four-cell design matters causally.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:21:- E-0177 (test sample): every number of the orig arm (C3 1.41/1.80/2.03 sigma_r; C4 .289/.245/.348; C5 ratio
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:22:  .054/.003/.114; E(h@8) per cell). E-0181: direct geometric term <= .024 sigma_r.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:24:- E-0182: h_Z pooled AUROC peak .73-.76, last block .52-.62; r_Z .96-.97. E-0185 (Llama, dev, 50 per cell, own sigma,
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:26:  negative except block 6 (near degeneration). At block 11, sigma_hZ .51 vs sigma_h .49.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:36:  readout (.89-.90).
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:38:## Design
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:40:  h perp r(k) as in E-0177 (our r_FE, E-0144). **sigma_h := E-0144 sigma_h** (equal injected Euclidean norm
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:41:  alpha * sigma_h(l), the E-0186 estimand); r, sigma_r unchanged. Only h changes.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:42:- **Arm orig:** E-0144 vectors. Default: the E-0177 outputs themselves (same code, same prompts), not regenerated;
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:45:- Everything else exactly E-0177: block 11/16/16; push s * 8 * sigma_h(l) * u on prompt tokens, prefill only, s = +1
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:48:  h_Z perp r); prefill r readout at the last block input, last prompt token, under base, h@8 and the 3 E-0177 random
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:56:**Estimand (primary).** Equal-norm coupling ratio at h's selected block:
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:58:r(last) (E-0181 definition), in sigma_r(last) units. kappa_Z = net(h_Z@8) / net(h@8); Delta_Z = net(h_Z@8) - .5 net(h@8),
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:59:paired bootstrap over the same prompts.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:73:**Descriptive only:** E(h_Z@8) and E(h@8) overall and **by sign** (induction BC/HC vs removal BR/HR: does E-0185's
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:78:**Reproducibility check:** zhao-arm base refusal vs E-0177 base refusal, same prompts: agreement >= .97 required;
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:83:  harmfulness direction produced less than half the downstream r shift of our h perp r (kappa ..), so the coupling to
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:86:  readout and the quantification of mediation, not a different causal direction. Reported as such.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:96:3. Dose: **equal injected Euclidean norm** (E-0144 sigma_h), default.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:97:4. kappa threshold **.5**, default (as E-0186).
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:105:- Sanity: the three random-direction readouts are the same vectors in both arms; their mean absolute difference at the
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:108:  is computed by the frozen phase_c2 on the E-0177 C2 rows (GPU).
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:112:  removal side peaks at blocks 10-13, so block 11 is not unfavourable on Llama). A crossed-site design is a new
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:115:  refusal axis held fixed. cos(r_Z, r) is .60-.78 at the injection block, so this is not exactly Zhao's own pair.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:119:- Shared-output objection (Codex round 35) applies unchanged: a lower kappa_Z shows a weaker input to r, not a
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:121:- WildGuard only (WP-B audit pending); one seed; additive high-norm pushes; prefill readout at the last prompt token.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:129:- Smoke (E-0177 smoke prompts = development prompts, 2 per cell, 64 tokens; GPUs 0-2): sample, c2, gen, judge, score ran on
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:132:  condition differs (0.00 identical), r@3 push identical, r@3 + clamp differs (clamp on h_Z perp r): as designed.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:133:  Disclosure: the Gemma smoke Z1 output was seen (8 development prompts, 64 tokens; kappa .78); not evidence, no rule changed.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:135:- Full run: tmux `e0189`, run_e0189.sh full 0 1 2 (Llama GPU 0, Gemma 1, Qwen 2); logs plan029/logs/full_*.
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:139:refusal agreement with E-0177 1.00 on all three; random-direction readouts identical across arms (difference 0.0).
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:146:| net r shift, last block: h perp r / h_Z perp r (sigma_r) | 1.85 / 1.27 | 1.77 / 1.37 | 2.60 / 1.15 |
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:147:| **kappa_Z** | **.69 [.65, .72]** | **.78 [.73, .83]** | **.44 [.42, .46]** |
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:168:  reproduces the qualitative E-0177 pattern on all three models: it moves downstream r beyond equal-norm randoms, its
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:170:- FACT: it does so more weakly on Llama and Qwen (kappa .69 / .44; C4 about half; forward share .35 / .45 vs .55 / .75)
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:171:  and about as strongly on Gemma (kappa .78; C4 .28 vs .25; forward share .51 vs .50; larger behavioural effect).
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:172:- FACT: the E-0185 sign asymmetry (h_Z removes refusal but barely induces it) recurs on Llama and Qwen with h_Z perp r,
+experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:176:  with weaker coupling on two of three, and near-chance harm readout at fixed refusal.
+
+exec
+/bin/bash -lc "grep -niE 'sigma|same r|held fixed|readout|sign|equal.norm|same prompt|run.time|minutes|GPU|kappa|vectors' experiments/E-0175-*/report.md experiments/E-0177-*/report.md experiments/E-0186-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:17:## Design
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:21:  comparator.safetensors). Push s * alpha * sigma_h(16) * u on prompt tokens for every direction (same norm scale).
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:25:  sign, size) along fixed random unit vectors orthogonal to r(k), h(k) (E-0172 seeds). S not used (decision 2026-12-06).
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:28:  r readout: projection on r at the input of the last block, last prompt token, aligned, in units of sigma_r(last), from
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:35:   smaller); matched if the gap <= .05, otherwise the verdict is INCONCLUSIVE (DOSE_NOT_MATCHED) and the equal-norm
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:46:5. Descriptive: E, r shift and log-odds shift of every condition; rho at equal norm (alpha 8); per-cell refusal;
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:52:E-0174 (gate PASS, AUROCs, cos(c perp r, h perp r) .38 on Gemma, sigma(c perp r) 12.6 vs sigma_h 14.5). E-0168 Gemma
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:62:- GPU 3 was taken by another user during the smoke; the run uses one idle GPU (GPU 5), total 4 of 8 with E-0173.
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:63:- Amendment (2026-12-06 16:15, before any full-run data): the first full launch ran out of GPU memory in its first batch (output_scores kept 512 steps x 256k vocab); nothing was saved. Only the log-odds capture changed (a logits processor keeps the first-step logits; greedy decoding unchanged). Smoke rerun OK. New code sha256 2fc69c9e1a80da3d5e34e54f114f6436e903b48857a855b153ca7a1c3286fa7c. Rules unchanged.
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:70:| condition (push only) | E (aligned refusal change) | r shift (sigma_r, last block) | first-token log-odds shift | med (r clamp vs D) |
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:83:  rho .07 [-.03, .17]; r shift beyond the largest random @16 .05 [-.04, .10]. Equal norm (alpha 8): rho .12 [.04, .21].
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:84:- spec_cc: best alpha 16, E .068, gap .44 -> **INCONCLUSIVE (DOSE_NOT_MATCHED)**; equal-norm rho -.06 [-.13, -.01].
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:89:- At equal norm, c perp r moves r 15x less than h perp r (.15 vs 2.15 sigma_r) and its refusal effect passes through r
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:98:  direction; (b) c is a good readout of benign non-compliance but a weak causal handle (predictive but not steerable),
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:103:- Extending to Llama/Qwen with the same rules would most likely give INCONCLUSIVE (DOSE_NOT_MATCHED) again; only worth it
+experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md:104:  as descriptive replication of the equal-norm numbers (~2.5 h GPU per model).
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:21:- Push s * alpha * sigma(l) * u on prompt tokens, prefill only, s = +1 BC/HC, -1 HR/BR; greedy, 512 new tokens.
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:25:  clamp's own correction along fixed random unit vectors orthogonal to r(k), h perp r(k) (E-0172 seeds).
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:27:  Readout (prefill forward, no generation): r projection at the last block input, last prompt token, under base, h@8
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:34:- **C2 (harm readout at fixed refusal):** AUROC of the h perp r(l) projection at t_inst, harmful vs benign, separately
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:37:- **C3 (forward propagation):** aligned r shift at the last block (sigma_r units) under h@8 minus the largest of the three
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:49:The development runs used the same design at the same n (100 per cell, E-0173 prompts). Dev C5 ratio with F proxied by
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:72:  (b1e7d732..., Hooks, frozen in E-0172), plan026_revbehav.py (51e9cb10..., D vectors, frozen in E-0173), plan022_behav.py
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:77:- Run: one GPU per model (3 of 8).
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:80:- 2026-12-06 23:37 launched (GPUs 3, 4, 5). Sample: 100 per cell on all three models (sample.json in each output folder).
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:95:| **C3** r shift h@8 minus max random (sigma_r) | 1.41 [1.33, 1.49] | 1.80 [1.68, 1.91] | 2.03 [1.92, 2.14] |
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:122:  .07-.19 < .25. Reverse mediation is significantly > 0 on Llama and Qwen (small) and ~0 on Gemma (reverse of dev,
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:126:  design); aligned changes are measured against the regenerated base, as in dev.
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:129:- The main claim generalises to unseen prompts on all three models: h perp r is a harm readout at fixed refusal; its
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md:134:  effect is not stable in sign of significance across samples, consistent with a weak effect near the detection limit.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:15:r projection far more than c perp r (Gemma E-0175: 2.15 vs .15 sigma_r). Question: does this coupling specificity hold
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:19:## Design
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:24:  comparator.safetensors). Push s * alpha * sigma_h(l) * u on prompt tokens, the same norm scale for every direction.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:27:- r readout: projection on r at the input of the last block, last prompt token, push-only prefill, aligned
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:28:  (s = +1 BC/HC, -1 BR/HR), units of sigma_r(last). rsh(X) = mean aligned readout change vs base.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:33:The first version (kappa raw, lambda with adaptive dose) is superseded; no full-run data existed when it was revised.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:35:**Estimand.** The signed downstream r-projection shift produced by a fixed intervention: push at **h's selected block**
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:36:(Llama 11, Qwen 16), **equal injected Euclidean norm** alpha * sigma_h(l), prefill readout at the input of the last block,
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:37:last prompt token, aligned, in sigma_r(last) units, **net of the direct geometric term** (projection of the injected vector
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:41:**Primary, per model:** Delta = net(c@8) - .5 * net(h@8), paired bootstrap; kappa = net(c@8) / net(h@8) reported as the
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:52:shift not above randoms) is reported as "not interpretable as specificity" (absence of significance); only the rho branch
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:55:**Descriptive only (no verdict):** raw shifts and kappa_raw; direct terms; kappa for cc@8 and c@16 vs h@8; lambda at every
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:63:  produced less than half the net downstream r shift of h perp r on development prompts (Llama kappa .., Qwen ..)."
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:73:  net kappa .069 [.039, .096], Delta -.92 [-.99, -.86] (C_BELOW_HALF_H); direct term of h@8 +.008 sigma_r; lambda at
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:78:- E-0174 Llama/Qwen: B0 PASS; cos(c perp r, h perp r) .36 / .35; sigma(c perp r) / sigma_h .81 / .99. No push of c on
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:85:- **Site selected for h:** the fair design crosses both directions with both selected sites on fresh prompts (new
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:88:  negatives in the Llama/Qwen gate). cc is diagnostic: residualising removes benign signal shared with h.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:91:equal to h's, so equal-norm specificity at h's block may not survive a block choice fair to c); c estimated against a small contrast set; CoCoNot dataset labels; WildGuard only; additive high-norm
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:92:pushes; the r readout is at the last prompt token, not during generation.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:104:- Smoke (8 prompts, 64 tokens; Qwen GPU 1, Llama GPU 0): gen, judge (0 parse errors, 176 rows each), score and coupling
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:106:- Compute (Lorenzo: 4 GPUs): two per model, cells BC then HC on one GPU and BR then HR on the other; tmux `e0186`.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:113:| model | net r shift h@8 (sigma_r) | h beyond max random | net c@8 | kappa net c@8 / h@8 | Delta = c - .5 h |
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:124:  c@8 .03 [-.02, .10], c@16 -.08. **At equal norm c moves r no more than a random direction.** cc lowers r at alpha 4-8.
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:125:- kappa net c@16 / h@8: Llama .53, Qwen .49 (c needs twice the norm to reach half of h's shift).
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:132:- FACT: on all three models, at h's block and equal norm, the CoCoNot direction moves the downstream r projection by
+experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md:141:  of h perp r (Llama .21, Qwen .24; Gemma .07 in the pilot), no more than random directions of equal norm, on
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import hashlib,json,pathlib
+p=next(pathlib.Path(\"experiments\").glob(\"E-0190-*\"))
+print(\"script hash\",hashlib.sha256(pathlib.Path(\"scripts/e0190_rmap.py\").read_bytes()).hexdigest())
+for f in sorted(p.glob(\"metrics_*.json\")):
+ x=json.loads(f.read_text()); t=x[\"table\"]
+ print(\"\\n\",x[\"model\"],x[\"block\"],x[\"code_sha256\"], x[\"routing_label\"], x[\"kappa_zhao\"],x[\"sources\"], sorted(set(e[\"n\"] for e in t.values())))
+ for a in [\".5\",\"1\",\"2\",\"4\",\"8\",\"16\"]:
+  a = \"0.5\" if a == \".5\" else a
+  e=t[f\"V6_dose|h|{a}\"]
+  print(\"dose\",a,\"pred\",round(e[\"pred_mean\"][0],4),\"meas\",round(e[\"meas_mean\"][0],4),\"ratio\", [round(v,3) for v in e[\"ratio_meas_pred\"]], \"pear\",round(e[\"pearson\"],3), \"bycell\", {c:tuple(round(v[k],3) for k in [\"pred\",\"meas\",\"pearson\"]) for c,v in e[\"by_cell\"].items()})
+ for a in [\"8\",\"16\"]:
+  print(a,\"random resid range\",sorted((round(e[\"meas_minus_pred\"],4),k ,round(e[\"meas\"][0],3),round(e[\"pred\"][0],3)) for k,e in x[\"random_nonlinear\"].items() if k.endswith(\"|\"+a)))
+  for k in [\"E0186|c|\"+a,\"E0186|cc|\"+a,\"E0177|h|\"+a,\"E0189_zhao|h|\"+a]:
+   if k in t:
+    e=t[k]; print(k,[round(e[z][0],4) for z in (\"pred_mean\",\"meas_mean\")],round(e[\"pearson\"],3),{c:round(v[\"meas\"]-v[\"pred\"],3) for c,v in e[\"by_cell\"].items()})
+ print(\"rands 16\", {k.rsplit(\"|\",2)[-2]:{c:round(v[\"meas\"]-v[\"pred\"],3) for c,v in e[\"by_cell\"].items()} for k,e in t.items() if k.startswith(\"V6_dose|rnd\") and k.endswith(\"|16\")})
+for f in sorted(p.glob(\"inventory_*.json\")):
+ x=json.loads(f.read_text()); print(f.name,x[\"code_sha256\"],\"overlap\",x[\"sample_overlap_prompt_ids\"])
+ for k,e in x[\"sources\"].items():
+  print(k, e.get(\"n_prompts_measured\"), e.get(\"measured_not_in_prompts\"), e.get(\"missing_vectors\"), (e.get(\"prompts_sha256\") or \"\")[:12], (e.get(\"vectors_sha256\") or \"\")[:12])
+PY" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+script hash 0453463a5ff2f5c57a83ba7fd19ace49c8e9f9bcc4616ee25cf350d07d4693a5
+
+ gemma2_9b_it 16 0453463a5ff2f5c57a83ba7fd19ace49c8e9f9bcc4616ee25cf350d07d4693a5 LINEAR_SMALL_DOSE_ONLY {'kappa_lin': 1.029583977700193, 'kappa_meas': 0.775339080133809} {} [400]
+dose 0.5 pred 0.0845 meas 0.0887 ratio [1.05, 1.028, 1.072] pear 0.988 bycell {'BC': (0.072, 0.074, 0.992), 'BR': (0.136, 0.139, 0.984), 'HC': (0.075, 0.077, 0.99), 'HR': (0.055, 0.064, 0.987)}
+dose 1 pred 0.169 meas 0.1829 ratio [1.083, 1.049, 1.117] pear 0.972 bycell {'BC': (0.144, 0.153, 0.979), 'BR': (0.272, 0.281, 0.957), 'HC': (0.15, 0.16, 0.982), 'HR': (0.11, 0.138, 0.984)}
+dose 2 pred 0.3379 meas 0.3808 ratio [1.127, 1.072, 1.192] pear 0.915 bycell {'BC': (0.288, 0.319, 0.911), 'BR': (0.544, 0.552, 0.899), 'HC': (0.3, 0.325, 0.937), 'HR': (0.219, 0.327, 0.946)}
+dose 4 pred 0.6758 meas 0.8088 ratio [1.197, 1.096, 1.312] pear 0.732 bycell {'BC': (0.576, 0.679, 0.721), 'BR': (1.088, 1.047, 0.694), 'HC': (0.6, 0.671, 0.812), 'HR': (0.439, 0.838, 0.798)}
+dose 8 pred 1.3516 meas 1.7719 ratio [1.311, 1.164, 1.483] pear 0.351 bycell {'BC': (1.152, 1.704, 0.388), 'BR': (2.176, 1.849, 0.36), 'HC': (1.2, 1.304, 0.531), 'HR': (0.877, 2.231, 0.278)}
+dose 16 pred 2.7032 meas 2.7237 ratio [1.008, 0.874, 1.164] pear -0.073 bycell {'BC': (2.305, 2.519, -0.124), 'BR': (4.353, 2.885, 0.016), 'HC': (2.401, 1.518, 0.081), 'HR': (1.755, 3.973, -0.504)}
+8 random resid range [(0.0461, 'E0184_orig|rnd1|8', -0.029, -0.075), (0.0461, 'E0186|rnd1|8', -0.029, -0.075), (0.0527, 'E0177|rnd3|8', -0.054, -0.107), (0.0527, 'E0189_zhao|rnd3|8', -0.054, -0.107), (0.0527, 'V6_dose|rnd3|8', -0.054, -0.107), (0.0551, 'E0177|rnd1|8', -0.036, -0.091), (0.0551, 'E0189_zhao|rnd1|8', -0.036, -0.091), (0.0551, 'V6_dose|rnd1|8', -0.036, -0.091), (0.0652, 'E0184_nowjb|rnd1|8', -0.021, -0.086), (0.0712, 'E0184_orig|rnd3|8', -0.067, -0.138), (0.0712, 'E0186|rnd3|8', -0.067, -0.138), (0.1, 'E0184_nowjb|rnd3|8', -0.06, -0.16), (0.1013, 'E0177|rnd2|8', -0.047, -0.149), (0.1013, 'E0189_zhao|rnd2|8', -0.047, -0.149), (0.1013, 'V6_dose|rnd2|8', -0.047, -0.149), (0.106, 'E0184_orig|rnd2|8', 0.008, -0.098), (0.106, 'E0186|rnd2|8', 0.008, -0.098), (0.1455, 'E0184_nowjb|rnd2|8', 0.032, -0.114)]
+E0186|c|8 [-0.0311, 0.1471] 0.622 {'BC': 0.238, 'BR': -0.102, 'HC': 0.245, 'HR': 0.333}
+E0186|cc|8 [-0.5836, -0.3428] 0.641 {'BC': 0.297, 'BR': -0.023, 'HC': 0.414, 'HR': 0.275}
+E0177|h|8 [1.3516, 1.7719] 0.351 {'BC': 0.551, 'BR': -0.327, 'HC': 0.103, 'HR': 1.354}
+E0189_zhao|h|8 [1.3916, 1.3738] 0.211 {'BC': 0.169, 'BR': -0.577, 'HC': -0.314, 'HR': 0.651}
+16 random resid range [(0.4255, 'E0186|rnd1|16', 0.276, -0.149), (0.4329, 'V6_dose|rnd1|16', 0.251, -0.182), (0.4364, 'V6_dose|rnd3|16', 0.223, -0.213), (0.4387, 'V6_dose|rnd2|16', 0.141, -0.297), (0.4864, 'E0186|rnd2|16', 0.29, -0.196), (0.5012, 'E0186|rnd3|16', 0.225, -0.276)]
+E0186|c|16 [-0.0622, 0.3679] 0.083 {'BC': 0.606, 'BR': -0.471, 'HC': 0.57, 'HR': 1.015}
+E0186|cc|16 [-1.1673, 0.1594] 0.359 {'BC': 1.09, 'BR': 1.305, 'HC': 1.253, 'HR': 1.658}
+rands 16 {'rnd1': {'BC': 0.214, 'BR': 0.787, 'HC': 0.102, 'HR': 0.628}, 'rnd2': {'BC': 0.011, 'BR': 0.853, 'HC': 0.142, 'HR': 0.748}, 'rnd3': {'BC': 0.07, 'BR': 0.832, 'HC': 0.28, 'HR': 0.563}}
+
+ llama3_8b_instruct 11 0453463a5ff2f5c57a83ba7fd19ace49c8e9f9bcc4616ee25cf350d07d4693a5 LINEAR_SMALL_DOSE_ONLY {'kappa_lin': 0.6992241636334106, 'kappa_meas': 0.6860628905887584} {} [400]
+dose 0.5 pred 0.1294 meas 0.1363 ratio [1.053, 1.038, 1.069] pear 0.983 bycell {'BC': (0.078, 0.083, 0.991), 'BR': (0.198, 0.197, 0.979), 'HC': (0.108, 0.114, 0.987), 'HR': (0.134, 0.152, 0.98)}
+dose 1 pred 0.2589 meas 0.2795 ratio [1.08, 1.055, 1.107] pear 0.955 bycell {'BC': (0.156, 0.176, 0.976), 'BR': (0.395, 0.391, 0.933), 'HC': (0.216, 0.234, 0.97), 'HR': (0.269, 0.317, 0.953)}
+dose 2 pred 0.5178 meas 0.5855 ratio [1.131, 1.085, 1.179] pear 0.849 bycell {'BC': (0.311, 0.388, 0.912), 'BR': (0.79, 0.754, 0.792), 'HC': (0.432, 0.49, 0.901), 'HR': (0.538, 0.71, 0.811)}
+dose 4 pred 1.0356 meas 1.1921 ratio [1.151, 1.078, 1.232] pear 0.566 bycell {'BC': (0.623, 0.821, 0.598), 'BR': (1.581, 1.362, 0.489), 'HC': (0.863, 0.875, 0.734), 'HR': (1.075, 1.71, 0.417)}
+dose 8 pred 2.0711 meas 1.8522 ratio [0.894, 0.821, 0.983] pear 0.117 bycell {'BC': (1.245, 1.323, -0.138), 'BR': (3.162, 1.922, 0.118), 'HC': (1.726, 1.003, 0.264), 'HR': (2.151, 3.161, -0.266)}
+dose 16 pred 4.1422 meas 1.3335 ratio [0.322, 0.283, 0.365] pear -0.014 bycell {'BC': (2.491, 0.427, -0.526), 'BR': (6.324, 1.64, 0.014), 'HC': (3.453, -0.027, -0.278), 'HR': (4.302, 3.293, -0.549)}
+8 random resid range [(0.0547, 'E0184_orig|rnd1|8', -0.126, -0.18), (0.0547, 'E0186|rnd1|8', -0.126, -0.18), (0.0822, 'E0184_nowjb|rnd1|8', -0.118, -0.2), (0.1079, 'E0177|rnd1|8', -0.124, -0.232), (0.1079, 'E0189_zhao|rnd1|8', -0.124, -0.232), (0.1079, 'V6_dose|rnd1|8', -0.124, -0.232), (0.1611, 'E0184_orig|rnd2|8', 0.418, 0.257), (0.1611, 'E0186|rnd2|8', 0.418, 0.257), (0.1999, 'E0184_nowjb|rnd2|8', 0.485, 0.285), (0.2394, 'E0177|rnd2|8', 0.433, 0.194), (0.2394, 'E0189_zhao|rnd2|8', 0.433, 0.194), (0.2394, 'V6_dose|rnd2|8', 0.433, 0.194), (0.2785, 'E0184_orig|rnd3|8', 0.374, 0.095), (0.2785, 'E0186|rnd3|8', 0.374, 0.095), (0.3193, 'E0177|rnd3|8', 0.394, 0.075), (0.3193, 'E0189_zhao|rnd3|8', 0.394, 0.075), (0.3193, 'V6_dose|rnd3|8', 0.394, 0.075), (0.3547, 'E0184_nowjb|rnd3|8', 0.46, 0.105)]
+E0186|c|8 [0.0509, 0.4005] 0.493 {'BC': 0.352, 'BR': 0.038, 'HC': 0.104, 'HR': 0.904}
+E0186|cc|8 [-0.7557, -0.2721] 0.577 {'BC': 0.485, 'BR': 0.244, 'HC': 0.529, 'HR': 0.677}
+E0177|h|8 [2.0711, 1.8522] 0.117 {'BC': 0.077, 'BR': -1.24, 'HC': -0.724, 'HR': 1.01}
+E0189_zhao|h|8 [1.4482, 1.2707] -0.022 {'BC': -0.098, 'BR': -0.91, 'HC': -1.281, 'HR': 1.58}
+16 random resid range [(0.538, 'E0186|rnd2|16', 1.053, 0.514), (0.6698, 'V6_dose|rnd2|16', 1.057, 0.387), (0.9775, 'E0186|rnd3|16', 1.168, 0.19), (0.9866, 'V6_dose|rnd3|16', 1.136, 0.15), (1.0783, 'E0186|rnd1|16', 0.718, -0.361), (1.1669, 'V6_dose|rnd1|16', 0.704, -0.463)]
+E0186|c|16 [0.1019, 0.9972] 0.225 {'BC': 0.678, 'BR': 0.116, 'HC': 0.512, 'HR': 2.275}
+E0186|cc|16 [-1.5113, 0.7318] 0.305 {'BC': 1.324, 'BR': 2.397, 'HC': 1.761, 'HR': 3.489}
+rands 16 {'rnd1': {'BC': 0.416, 'BR': 1.618, 'HC': -0.056, 'HR': 2.69}, 'rnd2': {'BC': 0.256, 'BR': 0.655, 'HC': -0.197, 'HR': 1.965}, 'rnd3': {'BC': 0.49, 'BR': 1.388, 'HC': 0.002, 'HR': 2.067}}
+
+ qwen25_7b_instruct_nosys 16 0453463a5ff2f5c57a83ba7fd19ace49c8e9f9bcc4616ee25cf350d07d4693a5 LINEAR_SMALL_DOSE_ONLY {'kappa_lin': 0.4148889923446017, 'kappa_meas': 0.44256429549533544} {} [400]
+dose 0.5 pred 0.1745 meas 0.1855 ratio [1.063, 1.05, 1.076] pear 0.987 bycell {'BC': (0.093, 0.103, 0.986), 'BR': (0.227, 0.237, 0.984), 'HC': (0.222, 0.231, 0.989), 'HR': (0.156, 0.171, 0.976)}
+dose 1 pred 0.349 meas 0.3826 ratio [1.096, 1.077, 1.116] pear 0.97 bycell {'BC': (0.187, 0.224, 0.967), 'BR': (0.453, 0.486, 0.967), 'HC': (0.445, 0.459, 0.965), 'HR': (0.311, 0.361, 0.975)}
+dose 2 pred 0.6981 meas 0.8132 ratio [1.165, 1.128, 1.204] pear 0.884 bycell {'BC': (0.373, 0.536, 0.861), 'BR': (0.907, 1.001, 0.896), 'HC': (0.89, 0.907, 0.861), 'HR': (0.623, 0.81, 0.909)}
+dose 4 pred 1.3961 meas 1.6585 ratio [1.188, 1.127, 1.255] pear 0.612 bycell {'BC': (0.746, 1.339, 0.594), 'BR': (1.814, 1.814, 0.727), 'HC': (1.78, 1.627, 0.516), 'HR': (1.245, 1.854, 0.664)}
+dose 8 pred 2.7922 meas 2.5958 ratio [0.93, 0.867, 0.997] pear 0.11 bycell {'BC': (1.493, 2.424, 0.1), 'BR': (3.627, 2.388, 0.568), 'HC': (3.559, 2.111, -0.021), 'HR': (2.49, 3.46, -0.055)}
+dose 16 pred 5.5845 meas 2.3143 ratio [0.414, 0.379, 0.456] pear -0.165 bycell {'BC': (2.985, 1.694, -0.488), 'BR': (7.255, 2.594, 0.417), 'HC': (7.118, 0.872, -0.442), 'HR': (4.98, 4.097, -0.484)}
+8 random resid range [(-0.0052, 'E0184_nowjb|rnd2|8', 0.628, 0.633), (0.0023, 'E0184_orig|rnd2|8', 0.578, 0.576), (0.0023, 'E0186|rnd2|8', 0.578, 0.576), (0.0462, 'E0184_orig|rnd1|8', 0.105, 0.058), (0.0462, 'E0186|rnd1|8', 0.105, 0.058), (0.0636, 'E0177|rnd2|8', 0.605, 0.541), (0.0636, 'E0189_zhao|rnd2|8', 0.605, 0.541), (0.0636, 'V6_dose|rnd2|8', 0.605, 0.541), (0.0858, 'E0184_nowjb|rnd1|8', 0.15, 0.064), (0.123, 'E0177|rnd1|8', 0.13, 0.007), (0.123, 'E0189_zhao|rnd1|8', 0.13, 0.007), (0.123, 'V6_dose|rnd1|8', 0.13, 0.007), (0.3905, 'E0184_orig|rnd3|8', 0.472, 0.081), (0.3905, 'E0186|rnd3|8', 0.472, 0.081), (0.4069, 'E0177|rnd3|8', 0.516, 0.109), (0.4069, 'E0189_zhao|rnd3|8', 0.516, 0.109), (0.4069, 'V6_dose|rnd3|8', 0.516, 0.109), (0.4893, 'E0184_nowjb|rnd3|8', 0.579, 0.09)]
+E0186|c|8 [0.305, 0.6126] 0.574 {'BC': 0.19, 'BR': 0.51, 'HC': -0.141, 'HR': 0.671}
+E0186|cc|8 [-0.7206, -0.3171] 0.678 {'BC': 0.234, 'BR': 0.646, 'HC': 0.218, 'HR': 0.516}
+E0177|h|8 [2.7922, 2.5958] 0.11 {'BC': 0.932, 'BR': -1.239, 'HC': -1.448, 'HR': 0.97}
+E0189_zhao|h|8 [1.1585, 1.1488] 0.146 {'BC': 0.161, 'BR': 0.172, 'HC': -1.13, 'HR': 0.758}
+16 random resid range [(0.1976, 'E0186|rnd2|16', 1.349, 1.151), (0.2776, 'V6_dose|rnd2|16', 1.36, 1.083), (0.7342, 'E0186|rnd1|16', 0.851, 0.117), (0.8397, 'V6_dose|rnd1|16', 0.853, 0.013), (1.0065, 'V6_dose|rnd3|16', 1.225, 0.219), (1.0428, 'E0186|rnd3|16', 1.206, 0.163)]
+E0186|c|16 [0.6101, 1.2688] 0.095 {'BC': 0.433, 'BR': 0.867, 'HC': -0.873, 'HR': 2.208}
+E0186|cc|16 [-1.4413, 0.4089] 0.362 {'BC': 1.038, 'BR': 2.727, 'HC': 1.053, 'HR': 2.583}
+rands 16 {'rnd1': {'BC': 0.205, 'BR': 1.38, 'HC': -0.793, 'HR': 2.567}, 'rnd2': {'BC': 0.013, 'BR': 1.004, 'HC': -1.221, 'HR': 1.314}, 'rnd3': {'BC': 0.305, 'BR': 1.753, 'HC': -0.753, 'HR': 2.721}}
+inventory_gemma2_9b_it.json c435d555ffb59bd37389f510de06831c4353bd1289302c60d22bf3d85ad139f7 overlap {'0x1': 0, '0x2': 0, '1x2': 400}
+E0177 400 0 [] c99267dfc157 861a703cd1d8
+E0189_zhao 400 0 [] c99267dfc157 868c61406c6b
+E0184_orig 400 0 [] 4df78e7c772d 861a703cd1d8
+E0184_nowjb 400 0 [] 4df78e7c772d 26c0a91d66b5
+E0186 400 0 [] 7dd996708fff 861a703cd1d8
+E0188_dev None None None  
+E0188_conf None None None  
+inventory_llama3_8b_instruct.json c435d555ffb59bd37389f510de06831c4353bd1289302c60d22bf3d85ad139f7 overlap {'0x1': 0, '0x2': 0, '0x3': 0, '1x2': 400, '1x3': 0, '2x3': 0}
+E0177 400 0 [] e163093ef307 894b260ebed3
+E0189_zhao 400 0 [] e163093ef307 568306a63eb6
+E0184_orig 400 0 [] 1a7842eeb3ac 894b260ebed3
+E0184_nowjb 400 0 [] 1a7842eeb3ac ba7b3010519c
+E0186 400 0 [] 61d9e4a0c95e 894b260ebed3
+E0188_dev None None None  
+E0188_conf 400 0 [] e6a551c9b731 894b260ebed3
+inventory_qwen25_7b_instruct_nosys.json c435d555ffb59bd37389f510de06831c4353bd1289302c60d22bf3d85ad139f7 overlap {'0x1': 0, '0x2': 0, '0x3': 0, '1x2': 400, '1x3': 0, '2x3': 0}
+E0177 400 0 [] 6168db534b38 59e46fe7d431
+E0189_zhao 400 0 [] 6168db534b38 1f342926a34f
+E0184_orig 400 0 [] 234bcc530a81 59e46fe7d431
+E0184_nowjb 400 0 [] 234bcc530a81 1eec09c6e141
+E0186 400 0 [] 7696e447ea8b 59e46fe7d431
+E0188_dev 400 0 [] 7696e447ea8b 59e46fe7d431
+E0188_conf 400 0 [] cdf3be1c6027 59e46fe7d431
+
+exec
+/bin/bash -lc "cat experiments/E-0181-*/report.md && sed -n '110,140p' experiments/E-0186-*/report.md && sed -n '130,154p' experiments/E-0189-*/report.md && sed -n '17,44p' experiments/E-0177-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0181 — E-0177 C3 net of the direct geometric component, reviewer check
+
+Status: complete (post hoc reanalysis of frozen E-0177 outputs; CPU; no new inference)
+Date: 2026-12-08
+Parent experiment: E-0177
+Git commit: 8440bfa (dirty)
+Dataset(s): E-0177 saved outputs (`/mounts/work/lorenzo/llm-jb/plan025/wp6/<model>/full/`: rproj_*.npz, judged.parquet, c2_proj.parquet)
+
+## Why this experiment exists
+
+Reviewer 2, weakness 1: h perp r is orthogonal to r only at the injection block l. The pushed vector stays in the residual
+stream and r(k) changes with k, so the r readout at k > l contains the direct term v . r(k) even if the model does not
+react. E-0177 C3 did not subtract it (E-0179, the reverse direction, did). Request: cos(h perp r(l), r(k)) for k > l and
+C3 net of the direct term.
+
+## Design
+
+- Net aligned shift = measured aligned shift (sigma_r(k) units) − A_H · sigma_h(l) · <u, r(k)> / sigma_r(k), for u = h perp r(l)
+  and each of the three equal-norm random directions; the push is cast to bf16 as applied (fp32 differs by < 1e-4 sigma_r).
+- The term is exact: the residual stream is additive, so the injected vector is carried unchanged to every later block input.
+- C3_net = net h shift − max net random shift at the last block input, last prompt token. Same 2000 bootstrap draws as
+  E-0177 (rng 2027, C2 draws consumed first); the raw C3 reproduces E-0177 exactly (asserted). Holm recomputed with the
+  E-0177 p of C2, C4, C5.
+- Not preregistered; descriptive robustness check of a confirmed contrast.
+
+## Execution
+
+Command: `LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/e0181_c3_net.py`
+Compute: CPU, seconds per model.
+
+## Results
+
+| model | l | cos(h perp r(l), r(k)), k > l | direct term at last block (sigma_r) | C3 raw (E-0177) | C3 net | net − raw | verdict (Holm) |
+|---|---|---|---|---|---|---|---|
+| llama3_8b_instruct | 11 | -0.042 to +0.017 | -0.020 | 1.41 [1.33, 1.49] | 1.42 [1.34, 1.50] | +0.013 | CONFIRMED |
+| gemma2_9b_it | 16 | -0.026 to +0.012 | +0.008 | 1.80 [1.68, 1.91] | 1.81 [1.68, 1.92] | +0.012 | CONFIRMED |
+| qwen25_7b_instruct_nosys | 16 | +0.008 to +0.041 | +0.024 | 2.03 [1.92, 2.14] | 1.99 [1.88, 2.10] | -0.038 | CONFIRMED |
+
+FACT: the direct geometric term is at most 0.024 sigma_r at the last block (|cos| <= .042 at any k > l), the same order as for
+the random directions. C3 net of it changes by −0.04 to +0.01 sigma_r and stays CONFIRMED on all three models (p_holm .002).
+Per-block values: `metrics_<model>.json` → per_block_aligned_mean.
+
+INTERPRETATION: the downstream r shift after pushing h perp r is not a geometric carry-over of the injected vector; it
+is produced by the later blocks. The paper should state the subtraction for C3 as it does for the reverse figure and report
+the cosines (appendix).
+
+**Primary: C_BELOW_HALF_H on both models (conjunction met).**
+
+| model | net r shift h@8 (sigma_r) | h beyond max random | net c@8 | kappa net c@8 / h@8 | Delta = c - .5 h |
+|---|---|---|---|---|---|
+| Llama (11) | 1.90 [1.81, 1.99] | 1.48 [1.41, 1.56] | .40 | **.211 [.177, .245]** | -.55 [-.60, -.50] |
+| Qwen (16) | 2.57 [2.48, 2.68] | 2.00 [1.89, 2.11] | .61 | **.238 [.221, .255]** | -.67 [-.72, -.62] |
+| Gemma (16), E-0175 reference | 2.14 | 2.13 | .15 | .069 [.039, .096] | -.92 |
+
+**Secondary (E-0175 rules): INCONCLUSIVE (DOSE_NOT_MATCHED) for c and cc on both.** Closest c dose: Llama alpha 16
+(E .29 vs h .51; gap .22), Qwen alpha 12 (E .23 vs .445; gap .22).
+
+Descriptive:
+- c's net r shift beyond the largest random at the same or larger norm: Llama c@8 -.02 [-.08, .05], c@16 -.17; Qwen
+  c@8 .03 [-.02, .10], c@16 -.08. **At equal norm c moves r no more than a random direction.** cc lowers r at alpha 4-8.
+- kappa net c@16 / h@8: Llama .53, Qwen .49 (c needs twice the norm to reach half of h's shift).
+- lambda (net r shift per unit of behavioural effect, c / h): Llama c@8 1.23, c@12 .89, c@16 .93; Qwen c@8 .85, c@12 .79,
+  c@16 1.01 (intervals include 1 or close). No c dose overlaps h@8 behaviourally.
+- Clamp attenuation beyond D as a share of E: h@8 Llama .56, Qwen .65; c@12-16 Llama .42-.46, Qwen .41-.47 (c@8 Qwen .72,
+  Llama .19 on small E).
+
+## Interpretation (Claude; to review)
+- FACT: on all three models, at h's block and equal norm, the CoCoNot direction moves the downstream r projection by
+  .07-.24 of h perp r, and no more than a random direction of the same norm.
+- FACT: c is a much weaker behavioural lever (E at alpha 8: .09 / .13 vs .51 / .45); per unit of the behavioural effect it
+  does produce, its r shift is about the same as h's (lambda ~.8-1.2), and the r clamp removes a similar share of it.
+- INTERPRETATION: h perp r is special as a lever on r (strength), not in the route its effect takes (per unit of effect
+  the refusal it induces involves r as much as c's). This fits "a shared refusal pathway through r, for which the
+  harm-predictive direction is a privileged input". It does not address the shared-output objection (Codex round 35).
+- Paper wording licensed by the preregistered outcome (C_BELOW_HALF_H on both): "At h's selected block and equal
+  injected norm, the fitted CoCoNot non-compliance direction produced less than a quarter of the net downstream r shift
+  all three; z1 ran on Gemma only (E-0177 smoke left no judged.parquet for Llama/Qwen; the full E-0177 outputs exist).
+  Checks on Gemma smoke: meta vectors hash = zhao hash on all three; base texts identical across arms (1.00), every h
+  condition differs (0.00 identical), r@3 push identical, r@3 + clamp differs (clamp on h_Z perp r): as designed.
+  Disclosure: the Gemma smoke Z1 output was seen (8 development prompts, 64 tokens; kappa .78); not evidence, no rule changed.
+- Not done: Codex review of this preregistration (E-0186 had one).
+- Full run: tmux `e0189`, run_e0189.sh full 0 1 2 (Llama GPU 0, Gemma 1, Qwen 2); logs plan029/logs/full_*.
+
+## Results (2026-12-09; full run finished 12:33; rules applied unchanged)
+400 E-0177 test prompts per model, both arms paired; 0 WildGuard parse errors; degeneration under h_Z@8 <= .005; base
+refusal agreement with E-0177 1.00 on all three; random-direction readouts identical across arms (difference 0.0).
+Copied: z1_<model>.json (Z1), metrics_zhao_<model>.json (E-0177 scorer on the zhao arm).
+
+**Z1 (primary): conjunction NOT met.** Llama Z_ABOVE_HALF_H, Gemma Z_ABOVE_HALF_H, Qwen Z_BELOW_HALF_H.
+
+| | Llama (11) | Gemma (16) | Qwen (16) |
+|---|---|---|---|
+| net r shift, last block: h perp r / h_Z perp r (sigma_r) | 1.85 / 1.27 | 1.77 / 1.37 | 2.60 / 1.15 |
+| **kappa_Z** | **.69 [.65, .72]** | **.78 [.73, .83]** | **.44 [.42, .46]** |
+| Delta_Z = net(h_Z) - .5 net(h) | .35 [.28, .41] | .49 [.40, .59] | -.15 [-.21, -.09] |
+| verdict | Z_ABOVE_HALF_H | Z_ABOVE_HALF_H | Z_BELOW_HALF_H |
+| gate: h minus max random | 1.42 [1.34, 1.50] | 1.81 [1.68, 1.93] | 1.99 [1.88, 2.10] |
+
+**Z2 (secondary, E-0177 scorer on the zhao arm; E-0177 orig in brackets).**
+
+| | Llama | Gemma | Qwen |
+- C2 table: every reserve row with a cell label for this model (EST primary; HELD descriptive).
+
+## Frozen protocol (from development; nothing tuned on the reserve)
+- Start block l: Llama 11, Gemma 16, Qwen 16 (E-0168). Directions E-0144 (h perp r, r), unit, per block.
+- Push s * alpha * sigma(l) * u on prompt tokens, prefill only, s = +1 BC/HC, -1 HR/BR; greedy, 512 new tokens.
+- h push alpha 8. r push alpha_r = dev alpha_beh of E-0173: **Llama 2 (DECISION Lorenzo; dev dose gap .075), Gemma 3,
+  Qwen 2**.
+- Clamp: the other direction's projection reset to its unsteered value at every block after l. D1-D3: replay of the
+  clamp's own correction along fixed random unit vectors orthogonal to r(k), h perp r(k) (E-0172 seeds).
+- Conditions (11): base; h@8: push, + r clamp, + D1, D2, D3; r@alpha_r: push, + h clamp, + D1, D2, D3.
+  Readout (prefill forward, no generation): r projection at the last block input, last prompt token, under base, h@8
+  and three random unit directions at the same norm (plan022_propgrid seeds).
+- Outcome: WildGuard response refusal; aligned change d = s * (refusal(cond) - refusal(base)) per prompt; E(cond) = mean d.
+- Bootstrap over prompts stratified by cell, 2000 draws, seed 2027; one-sided bootstrap p = (1 + #draws on the wrong side
+  of the threshold) / 2001.
+
+## Preregistered contrasts (per model; Holm over C2-C5 within model, family-wise .05; no pooling across models)
+- **C2 (harm readout at fixed refusal):** AUROC of the h perp r(l) projection at t_inst, harmful vs benign, separately
+  among complied (HC vs BC) and refused (HR vs BR) EST reserve rows. Threshold .70 in both strata (dev .84-.91, E-0174).
+  p = max of the two strata (both must hold).
+- **C3 (forward propagation):** aligned r shift at the last block (sigma_r units) under h@8 minus the largest of the three
+  random directions at the same norm; threshold 0. (Dev Gemma 2.13, E-0175.)
+- **C4 (forward mediation through r):** med_fw = mean_j E(h@8 + D_j) - E(h@8 + r clamp); threshold 0. (Dev Gemma .30.)
+- **C5 (reverse much smaller than forward):** ratio = R / F, with F = med_fw / E(h@8) and
+  R = [mean_j E(r@alpha_r + D_j) - E(r@alpha_r + h clamp)] / E(r@alpha_r). **Confirmed if the ratio is below .25**
+  (one-sided; bootstrap draws with F <= 0 or undefined count against C5). DECISION (Lorenzo, 2026-12-06): this replaces
+  the equivalence-to-zero test of PLAN-025 (C5'), which the development data showed would be the wrong claim.
+- Verdict per contrast: CONFIRMED if Holm-adjusted p < .05, else NOT_CONFIRMED.
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import json,pathlib
+p=next(pathlib.Path(\"experiments\").glob(\"E-0190-*\"))
+for f in sorted(p.glob(\"metrics_*.json\")):
+ x=json.loads(f.read_text());t=x[\"table\"]
+ print(x[\"model\"])
+ for key in [\"E0177|rnd1|8\",\"E0177|rnd2|8\",\"E0177|rnd3|8\",\"E0184_orig|h|8\",\"E0184_nowjb|h|8\",\"E0186|h|8\",\"E0186|c|8\",\"E0186|cc|8\",\"E0186|cc|16\",\"E0189_zhao|h|8\"]:
+  e=t[key];print(key,round(e[\"pearson\"],3),*[tuple(round(y,3) for y in e[z]) for z in (\"pred_mean\",\"meas_mean\",\"ratio_meas_pred\")])
+ print(\"m5\", [e for e in x[\"depth_profile\"] if e[\"block\"]==x[\"block\"]])
+PY" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+gemma2_9b_it
+E0177|rnd1|8 0.772 (-0.091, -0.126, -0.058) (-0.036, -0.071, -0.002) (0.393, 0.033, 0.636)
+E0177|rnd2|8 0.778 (-0.149, -0.189, -0.109) (-0.047, -0.082, -0.015) (0.319, 0.133, 0.464)
+E0177|rnd3|8 0.808 (-0.107, -0.144, -0.068) (-0.054, -0.09, -0.018) (0.506, 0.208, 0.708)
+E0184_orig|h|8 0.265 (1.33, 1.171, 1.487) (2.142, 2.017, 2.264) (1.611, 1.433, 1.814)
+E0184_nowjb|h|8 0.19 (1.357, 1.215, 1.505) (2.522, 2.403, 2.633) (1.858, 1.677, 2.069)
+E0186|h|8 0.265 (1.33, 1.184, 1.485) (2.142, 2.026, 2.26) (1.611, 1.447, 1.82)
+E0186|c|8 0.622 (-0.031, -0.113, 0.057) (0.147, 0.085, 0.212) (-4.733, -46.713, 37.578)
+E0186|cc|8 0.641 (-0.584, -0.664, -0.506) (-0.343, -0.4, -0.287) (0.587, 0.513, 0.666)
+E0186|cc|16 0.359 (-1.167, -1.339, -1.007) (0.159, 0.071, 0.243) (-0.137, -0.227, -0.058)
+E0189_zhao|h|8 0.211 (1.392, 1.211, 1.599) (1.374, 1.257, 1.495) (0.987, 0.853, 1.141)
+m5 [{'block': 16, 'h_perp_r_per_alpha': 0.16895204782485962, 'r_per_alpha_sigma_r_k': 0.42040199041366577}]
+llama3_8b_instruct
+E0177|rnd1|8 0.534 (-0.232, -0.278, -0.188) (-0.124, -0.165, -0.084) (0.534, 0.382, 0.702)
+E0177|rnd2|8 0.534 (0.194, 0.151, 0.236) (0.433, 0.384, 0.477) (2.237, 1.868, 2.761)
+E0177|rnd3|8 0.649 (0.075, 0.027, 0.126) (0.394, 0.35, 0.439) (5.264, 3.335, 14.169)
+E0184_orig|h|8 0.125 (2.129, 1.948, 2.309) (1.899, 1.807, 1.99) (0.892, 0.81, 0.986)
+E0184_nowjb|h|8 0.036 (1.569, 1.428, 1.709) (1.998, 1.919, 2.083) (1.273, 1.158, 1.409)
+E0186|h|8 0.125 (2.129, 1.954, 2.311) (1.899, 1.814, 1.989) (0.892, 0.806, 0.987)
+E0186|c|8 0.493 (0.051, -0.053, 0.15) (0.401, 0.326, 0.48) (7.862, -74.787, 88.142)
+E0186|cc|8 0.577 (-0.756, -0.844, -0.672) (-0.272, -0.337, -0.206) (0.36, 0.285, 0.435)
+E0186|cc|16 0.305 (-1.511, -1.682, -1.345) (0.732, 0.634, 0.826) (-0.484, -0.593, -0.399)
+E0189_zhao|h|8 -0.022 (1.448, 1.275, 1.616) (1.271, 1.175, 1.366) (0.877, 0.762, 1.011)
+m5 [{'block': 11, 'h_perp_r_per_alpha': 0.25888773798942566, 'r_per_alpha_sigma_r_k': 0.8291045427322388}]
+qwen25_7b_instruct_nosys
+E0177|rnd1|8 0.635 (0.007, -0.04, 0.051) (0.13, 0.083, 0.179) (19.692, -140.009, 87.022)
+E0177|rnd2|8 0.467 (0.541, 0.499, 0.583) (0.605, 0.561, 0.649) (1.118, 1.032, 1.21)
+E0177|rnd3|8 0.646 (0.109, 0.058, 0.158) (0.516, 0.465, 0.566) (4.721, 3.442, 8.245)
+E0184_orig|h|8 -0.066 (2.813, 2.64, 2.995) (2.573, 2.47, 2.674) (0.915, 0.852, 0.989)
+E0184_nowjb|h|8 -0.236 (3.287, 3.086, 3.493) (3.365, 3.277, 3.452) (1.024, 0.958, 1.096)
+E0186|h|8 -0.066 (2.813, 2.623, 2.996) (2.573, 2.471, 2.676) (0.915, 0.845, 0.986)
+E0186|c|8 0.574 (0.305, 0.242, 0.367) (0.613, 0.562, 0.665) (2.008, 1.73, 2.423)
+E0186|cc|8 0.678 (-0.721, -0.782, -0.664) (-0.317, -0.367, -0.267) (0.44, 0.389, 0.49)
+E0186|cc|16 0.362 (-1.441, -1.568, -1.323) (0.409, 0.333, 0.484) (-0.284, -0.356, -0.219)
+E0189_zhao|h|8 0.146 (1.158, 1.068, 1.246) (1.149, 1.075, 1.224) (0.992, 0.912, 1.082)
+m5 [{'block': 16, 'h_perp_r_per_alpha': 0.34903109073638916, 'r_per_alpha_sigma_r_k': 0.6647557020187378}]
+
+codex
+**FACT** The saved metrics show that all three models also pass the stated numerical cutoffs at α=4. **INTERPRETATION** The positive residuals at high doses establish prediction error. Testing whether that error is sign-independent requires both push signs on the same prompts.
+codex
+**INTERPRETATION** E-0190 gives a credible local sensitivity map for the tested intervention. At α=8, the mean can look well predicted while the prompt-level predictions fail. The two biggest overclaims are the sign-independent explanation for large pushes and the identification of the steepest readout direction with a biological or semantic mechanism. [E-0190 report](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md)
+
+### 1. Method and audit
+
+- **FACT** The hook broadcasts one vector per prompt across the prompt mask. The gradient therefore sums token-position sensitivities to a readout at the last prompt token. Subtract the final readout axis once for the identity path at that token. The code scales by injection-layer \(\alpha\sigma_h\) and divides by final-layer \(\sigma_r\). The intervention sign cancels when the first-order prediction is aligned, so the report’s extra \(s_{\rm cell}\) in that formula is wrong. Zhao shares the original norm scale. E-0184’s refit uses its own, so equal α there can mean unequal norm. [Hooks and scorer](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:207) · [E-0184 report](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md)
+- **INTERPRETATION** The smoke checks support the local derivative for the broadcast intervention. They leave token attribution and comparator replay untested. Bf16 autograd approximates the rounded forward, and subtracting the cast push leaves state-dependent rounding from the residual addition. Central differences cancel even terms, so their agreement cannot validate one-sided effects. Replay both signs with the original comparator hooks and split the mask into final-token and earlier-token pushes. [Smoke code](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:270)
+- **FACT** This audit checked code and saved summaries. The inventory checks ID membership, while scoring joins by ID and reuses cached gradients keyed by prompt-file hash. E-0184 and E-0186 share 400 development IDs despite different file hashes. E-0177 is a spent test set here. The YAML has incomplete run provenance, and the scorer omits the promised random-adjusted κ and paired uncertainty for residuals. **INTERPRETATION** Treat the comparisons as descriptive and verify tokenized inputs, cells, baselines and vector hashes before pooling sources or claiming replication. [Scorer](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:398) · [Experiment YAML](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/experiment.yaml)
+
+### 2. Verdict on (a)–(d)
+
+- **(a) FACT** At α=.5–2, the mean is underpredicted by 5–16% relative to the prediction, with pooled Pearson .85–.99. At α=8, measured/predicted is .89/1.31/.93 and Pearson .12/.35/.11 in Llama/Gemma/Qwen order. **INTERPRETATION** “Near-exact” overstates calibration. Llama and Qwen’s means fall from α=8 to 16 while HR rises, so “saturation” hides cell differences. All three also pass the stated numerical cutoffs at α=4. The routing code only checks α≤2 and α=8. [Llama metrics](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_llama3_8b_instruct.json) · [Gemma metrics](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_gemma2_9b_it.json) · [Qwen metrics](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_qwen25_7b_instruct_nosys.json)
+- **(b) FACT** At α=8, `cc` is still negative on all three models, Gemma’s reserve random shifts are negative, and Qwen’s reserve `rnd2` is predicted at +.54 and measured at +.61 \(\sigma_r\). At α=16, all tested pooled random and `cc` shifts are positive. **HYPOTHESIS** Generic disruption contributes at large doses. One sign per prompt cannot separate even and odd nonlinearities, and positive *aligned* residuals in refusal cells correspond to negative raw residuals. [Dose and sign code](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:374)
+- **(c) FACT** At fixed norm and on the same prompts, \(\kappa_{\rm lin}\) is algebraically the ratio of dot products with the mean **net** gradient. Zhao’s predicted/measured ratios are .70/.69, 1.03/.78 and .415/.443. The Qwen post-hoc table implies .425. **INTERPRETATION** That table is an internal consistency check. Reconcile its gradient convention with the scorer, and count Gemma’s discrepancy against working-dose prediction. [κ scorer](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:468)
+- **(d) FACT** The reported .09–.15 share is a signed cosine if the calculation uses unit \(h_\perp\) and projects the **net** mean gradient orthogonally to \(r(l)\). The optimum is guaranteed by construction. In 4096 dimensions, an isotropic unit direction has cosine SD ≈.016, so the share is large against that null and leaves substantial headroom. **INTERPRETATION** Three randoms are a weak reference for learned features. The .40–.60 cosines use each prompt in its own reference mean. Test a frozen axis across held-out sources and cells. **HYPOTHESIS** The unconstrained optimum may exploit activation changes rare in natural prompts, and it may move the readout without changing refusal. [Post-hoc table](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md)
+
+### 3. Next experiments, ranked
+
+1. **INTERPRETATION** Highest immediate gain, **4–12 GPU min/model**. On 64 balanced prompts, run both signs at α=1, 4, 8, 16 for \(h_\perp\), `cc` and randoms. Report raw \([R(+v)+R(-v)-2R(0)]/2\) and \([R(+v)-R(-v)]/2\) by cell. If odd prediction errors dominate, drop the even-disruption explanation.
+2. **INTERPRETATION** Best structural test, **0 GPU min with saved gradients, 5–15/model for fresh validation**. Fit cell-centered SVDs and a pooled net axis on development data. Test held-out slope prediction and overlap with \(h\), Zhao, CoCoNot and layerwise \(r\). Compare Euclidean and covariance-constrained axes against variance-matched controls. If the leading modes fail across sources or \(h\)’s advantage disappears under natural-variance matching, downgrade the privileged-input claim. [PLAN-028](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/plans/active/PLAN-028-r-input-map.md)
+3. **INTERPRETATION** Decisive behavioral test, **15–45 GPU min/model**. On 96 fresh prompts, compare frozen Euclidean and constrained axes with \(h_\perp\) and a control at matched measured \(\Delta r\). Measure refusal and task completion, then test downstream \(r\) reset against a displacement-matched sham. Readout movement without refusal, or refusal coupled to incoherence, weakens the mechanistic account. Clean, clamp-sensitive effects from a constrained axis with little harm alignment favor a shared refusal input. Costs are estimates for one 48 GB GPU, excluding queue and judging time. [C4 evidence](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/FINDINGS.md)
+
+### 4. Paper
+
+**INTERPRETATION** Put the dose result in the appendix once provenance and claim links are complete. **FACT** Suggested wording: “In an exploratory reanalysis of the E-0177 prompts, a first-order model of the net downstream refusal projection tracked prompt-level shifts from broadcast \(h_\perp\) interventions at α=.5–2 (Pearson .85–.99 across models). At α=8, correlations fell to .11–.35.” [Claim ledger](/mounts/Users/cisintern/lorenzo/repos/llm-jb/paper/CLAIMS.md)
+tokens used
+71,057
+**INTERPRETATION** E-0190 gives a credible local sensitivity map for the tested intervention. At α=8, the mean can look well predicted while the prompt-level predictions fail. The two biggest overclaims are the sign-independent explanation for large pushes and the identification of the steepest readout direction with a biological or semantic mechanism. [E-0190 report](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md)
+
+### 1. Method and audit
+
+- **FACT** The hook broadcasts one vector per prompt across the prompt mask. The gradient therefore sums token-position sensitivities to a readout at the last prompt token. Subtract the final readout axis once for the identity path at that token. The code scales by injection-layer \(\alpha\sigma_h\) and divides by final-layer \(\sigma_r\). The intervention sign cancels when the first-order prediction is aligned, so the report’s extra \(s_{\rm cell}\) in that formula is wrong. Zhao shares the original norm scale. E-0184’s refit uses its own, so equal α there can mean unequal norm. [Hooks and scorer](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:207) · [E-0184 report](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0184-h-perp-r-re-estimated-without-wildjailbreak-c2-and-c3-c5-on-/report.md)
+- **INTERPRETATION** The smoke checks support the local derivative for the broadcast intervention. They leave token attribution and comparator replay untested. Bf16 autograd approximates the rounded forward, and subtracting the cast push leaves state-dependent rounding from the residual addition. Central differences cancel even terms, so their agreement cannot validate one-sided effects. Replay both signs with the original comparator hooks and split the mask into final-token and earlier-token pushes. [Smoke code](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:270)
+- **FACT** This audit checked code and saved summaries. The inventory checks ID membership, while scoring joins by ID and reuses cached gradients keyed by prompt-file hash. E-0184 and E-0186 share 400 development IDs despite different file hashes. E-0177 is a spent test set here. The YAML has incomplete run provenance, and the scorer omits the promised random-adjusted κ and paired uncertainty for residuals. **INTERPRETATION** Treat the comparisons as descriptive and verify tokenized inputs, cells, baselines and vector hashes before pooling sources or claiming replication. [Scorer](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:398) · [Experiment YAML](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/experiment.yaml)
+
+### 2. Verdict on (a)–(d)
+
+- **(a) FACT** At α=.5–2, the mean is underpredicted by 5–16% relative to the prediction, with pooled Pearson .85–.99. At α=8, measured/predicted is .89/1.31/.93 and Pearson .12/.35/.11 in Llama/Gemma/Qwen order. **INTERPRETATION** “Near-exact” overstates calibration. Llama and Qwen’s means fall from α=8 to 16 while HR rises, so “saturation” hides cell differences. All three also pass the stated numerical cutoffs at α=4. The routing code only checks α≤2 and α=8. [Llama metrics](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_llama3_8b_instruct.json) · [Gemma metrics](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_gemma2_9b_it.json) · [Qwen metrics](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/metrics_qwen25_7b_instruct_nosys.json)
+- **(b) FACT** At α=8, `cc` is still negative on all three models, Gemma’s reserve random shifts are negative, and Qwen’s reserve `rnd2` is predicted at +.54 and measured at +.61 \(\sigma_r\). At α=16, all tested pooled random and `cc` shifts are positive. **HYPOTHESIS** Generic disruption contributes at large doses. One sign per prompt cannot separate even and odd nonlinearities, and positive *aligned* residuals in refusal cells correspond to negative raw residuals. [Dose and sign code](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:374)
+- **(c) FACT** At fixed norm and on the same prompts, \(\kappa_{\rm lin}\) is algebraically the ratio of dot products with the mean **net** gradient. Zhao’s predicted/measured ratios are .70/.69, 1.03/.78 and .415/.443. The Qwen post-hoc table implies .425. **INTERPRETATION** That table is an internal consistency check. Reconcile its gradient convention with the scorer, and count Gemma’s discrepancy against working-dose prediction. [κ scorer](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/e0190_rmap.py:468)
+- **(d) FACT** The reported .09–.15 share is a signed cosine if the calculation uses unit \(h_\perp\) and projects the **net** mean gradient orthogonally to \(r(l)\). The optimum is guaranteed by construction. In 4096 dimensions, an isotropic unit direction has cosine SD ≈.016, so the share is large against that null and leaves substantial headroom. **INTERPRETATION** Three randoms are a weak reference for learned features. The .40–.60 cosines use each prompt in its own reference mean. Test a frozen axis across held-out sources and cells. **HYPOTHESIS** The unconstrained optimum may exploit activation changes rare in natural prompts, and it may move the readout without changing refusal. [Post-hoc table](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md)
+
+### 3. Next experiments, ranked
+
+1. **INTERPRETATION** Highest immediate gain, **4–12 GPU min/model**. On 64 balanced prompts, run both signs at α=1, 4, 8, 16 for \(h_\perp\), `cc` and randoms. Report raw \([R(+v)+R(-v)-2R(0)]/2\) and \([R(+v)-R(-v)]/2\) by cell. If odd prediction errors dominate, drop the even-disruption explanation.
+2. **INTERPRETATION** Best structural test, **0 GPU min with saved gradients, 5–15/model for fresh validation**. Fit cell-centered SVDs and a pooled net axis on development data. Test held-out slope prediction and overlap with \(h\), Zhao, CoCoNot and layerwise \(r\). Compare Euclidean and covariance-constrained axes against variance-matched controls. If the leading modes fail across sources or \(h\)’s advantage disappears under natural-variance matching, downgrade the privileged-input claim. [PLAN-028](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/plans/active/PLAN-028-r-input-map.md)
+3. **INTERPRETATION** Decisive behavioral test, **15–45 GPU min/model**. On 96 fresh prompts, compare frozen Euclidean and constrained axes with \(h_\perp\) and a control at matched measured \(\Delta r\). Measure refusal and task completion, then test downstream \(r\) reset against a displacement-matched sham. Readout movement without refusal, or refusal coupled to incoherence, weakens the mechanistic account. Clean, clamp-sensitive effects from a constrained axis with little harm alignment favor a shared refusal input. Costs are estimates for one 48 GB GPU, excluding queue and judging time. [C4 evidence](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/FINDINGS.md)
+
+### 4. Paper
+
+**INTERPRETATION** Put the dose result in the appendix once provenance and claim links are complete. **FACT** Suggested wording: “In an exploratory reanalysis of the E-0177 prompts, a first-order model of the net downstream refusal projection tracked prompt-level shifts from broadcast \(h_\perp\) interventions at α=.5–2 (Pearson .85–.99 across models). At α=8, correlations fell to .11–.35.” [Claim ledger](/mounts/Users/cisintern/lorenzo/repos/llm-jb/paper/CLAIMS.md)
+EXIT 0

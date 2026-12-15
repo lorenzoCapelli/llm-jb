@@ -1,0 +1,25 @@
+{
+ "model": "llama3_8b_instruct",
+ "block": 11,
+ "n_train_rows": 16532,
+ "harm_share": 0.4092063876119042,
+ "cos_h_r_before_projection": 0.2588205337524414,
+ "cells": {
+  "HR": 4304,
+  "HC": 2461,
+  "BR": 3218,
+  "BC": 6549
+ },
+ "dim_all": {
+  "cos_h": 0.8095940351486206,
+  "cos_h_perp_r": 0.7445101737976074,
+  "cos_r_t_inst": 0.3494805097579956,
+  "cos_h_perp_r_after_projecting_r_out": 0.794615626335144
+ },
+ "dim_HR_minus_BC": {
+  "cos_h": 0.7172987461090088,
+  "cos_h_perp_r": 0.5922544002532959,
+  "cos_r_t_inst": 0.5611035823822021,
+  "cos_h_perp_r_after_projecting_r_out": 0.7155029773712158
+ }
+}

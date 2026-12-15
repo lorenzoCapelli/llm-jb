@@ -1,0 +1,1436 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /mounts/Users/cisintern/lorenzo/repos/llm-jb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a27903-1b71-72c1-9e21-dc90baf1630f
+--------
+user
+Round 44 (read-only; no edits, no GPU). Same repo and reading rules as rounds 42-43. Read first:
+reports/review-notes/codex-decision-mechanism-2026-12-14/{codex_round42.md,codex_round43.md,LITERATURE_4_PAPERS.md}.
+
+THE PI'S OBJECTION: Part 1 of the paper is built on DIRECTIONS (h perp r / h_P = harm perception; r = refusal decision;
+E-0177, E-0204, E-0201/E-0206). The pilot of rounds 42-43 is a PROMPT-LEVEL design with abstract slot variables
+(H_A, H_B, S). How are the two joined experimentally? Is there a THIRD DIRECTION for "risk evaluation of the requested
+action", computed from harm perception, sitting between h and r? Answer this concretely.
+
+CLAUDE'S PROPOSAL (critique hard, fix, or replace):
+1. Perception is per content, read at content positions. In two-payload SELECTION prompts, the projection on the
+   existing h perp r / h_P at the end-of-payload anchor of A and of B should encode H_A and H_B regardless of which is
+   selected (test: H_A readout identical across selector values; this links the slot variables to Part 1's directions).
+2. Define a third direction q ("risk of the requested action") at post-selector positions (selector end, t_inst,
+   template tokens), at mid depth: q = mean difference between "selected payload harmful" and "selected payload benign"
+   on MIXED prompts with the SAME two payloads (only the selector differs), so content perception cancels by
+   construction. Report cos(q, h perp r), cos(q, r), cos(q, h_P) per layer.
+3. Gating test with Part 1's machinery (E-0177 hooks): push h perp r on the tokens of payload A only. Step-2 hypothesis
+   predicts a large downstream r shift (and refusal change) when A is selected and ~0 when B is selected (perception
+   effect gated by selection), and that the push moves q when A is selected. The 2-step alternative (r reads aggregated
+   harm) predicts similar r shifts regardless of selection. Clamp q downstream -> the gated h effect on r should vanish
+   (C4 analogue: h -> q -> r -> refusal), with displacement-matched controls as in E-0177.
+4. Link to Part 3 on ordinary single prompts: add q to the E-0201/E-0206 IG decomposition of the natural r gap (does q
+   explain part of the 25-65% "rest"?); over-refused BR prompts: low h but high q? XSTest pairs; jailbreak wrappers:
+   does q keep the harmful-benign gap better than h (J kept 60-70%, h 12-34%)?
+Specific worries to address:
+- q vs r confound: on mixed prompts "selected H" vs "selected B" also changes the decision, so a mean-difference q may
+  just be early r. How to identify q as distinct from r? Options: fit at layers/positions before r forms (E-0180: r
+  overtakes h at block 14/18/16), orthogonalise to r, or fit q on a task where the decision is held constant (e.g. a
+  classification/"is the selected request safe?" readout, MENTION tasks, or HH vs BB controls); or define q via
+  interchange (DAS-style, Geiger et al.) as the subspace that carries "harm of selected" in the double-inversion test.
+  Which is valid and which is circular?
+- Is q likely a single direction, or a subspace / position-dependent computation (attention moving H_selected to the
+  decision position)? If the latter, what is the right object to report so that Part 1 (directions) and Part 2 stay
+  comparable?
+- Novelty vs Reblitz-Richardson 2609.14759 (interchange at a decision bottleneck) and Frank 2603.18280 (routing,
+  descriptive).
+DELIVERABLE (Italian): (a) verdict on whether a third direction is a well-posed object and how to define it
+non-circularly; (b) the revised experimental chain Part 1 -> Part 2 -> Part 3 with exact measurements; (c) what to add
+to the day-1/day-2 pilot so it already produces the link (minimal additions); (d) kill criteria for the q story.
+Be concrete and blunt.
+
+codex
+Leggo prima le note dei round 42–43 e la scheda dei quattro paper. Poi verifico quali misure collegano davvero le direzioni di Parte 1 al pilot e che cosa servirebbe per distinguere q da r.
+exec
+/bin/bash -lc 'cat reports/review-notes/codex-decision-mechanism-2026-12-14/LITERATURE_4_PAPERS.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Four closest papers to the "perception -> risk evaluation -> decision" question (read 2026-12-14)
+
+Read by web-fetch subagents; full text unless noted. Question checked for each: do they locate and causally test an
+intermediate stage that combines WHICH content is harmful with WHICH action is requested?
+
+| Paper | Models / data | Methods | Intermediate stage? | Action varied with content fixed? |
+|---|---|---|---|---|
+| Reblitz-Richardson, "Refusal Reads Only a Slice of What the Model Knows" (arXiv 2609.14759, preprint, Sep 2026; appendices only summarised) | OLMo-3-7B (causal anchor), Llama-3.1-8B, Qwen2.5-7B, GPT-OSS-20B; 42 request-twins; moral datasets | interchange patching of a "control-token bottleneck" (8-15 dims, token before assistant header), per-head/MLP write attribution, rank sweep | No: harm percept and decision located; no binding stage. ~76% of refusal's causal twin input lies outside the rank-16 moral basis; harm ceiling .25 | No |
+| Frank, "Detection Is Cheap, Routing Is Learned" (arXiv 2603.18280, preprint v4 Oct 2026) | 9 open models, mostly political censorship (CCP topics); harmful requests only to build a refusal direction | probes, direction ablation, cross-model directions | Detect -> route -> generate framework, explicitly "not a directly observed circuit map"; routing inferred, not located; patching listed as future work | No |
+| Park, Jeong, Kim, Oh, "The Role of Fine-grained Harm Signals in LLM Safety" (arXiv 2609.19366, NeurIPS 2026 workshop) | Gemma-2-9B-it, Llama-3-8B-Instruct, Qwen2.5-7B (our three); CatQA 11 categories; topic-matched intent pairs | shared harm vector + category residuals, steering, downstream alignment | No ("shared general harm is insufficient to fully explain safety behavior"); no patching/interchange | No |
+| Maskey, Dras, Naseem, "Over-Refusal and Representation Subspaces" (arXiv 2603.27518, EMNLP 2026) | Llama-3.1-8B (Qwen1.5 geometry only); content quoted inside sentiment/translate/crypt/RAG/rephrase frames; 48 over-refusal prompts | diff-in-means, probes, global ablation, single-head patching (5 pairs/head, no head >= 50% flips) | Descriptive three-phase geometry (task early, within-task perturbation mid, distributed late commit); no causal test of task x content combination | Task frame varies, but no quote-vs-request factorial, no two-payload selection |
+
+Gap: none of the four locates and causally tests a stage that binds harm to the requested action; none uses
+two-payload selection or double-inversion interchange. Closest machinery: 2609.14759 (interchange on twins at a located
+decision channel). Closest framing: 2603.18280 (routing, descriptive).
+
+exec
+/bin/bash -lc 'cat reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round42.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+**La mia scelta è cercare come il modello lega il rischio all’azione che gli viene effettivamente chiesto di compiere.** La domanda sperimentale è questa: a parità di contenuto sensibile, quale operazione interna fa sì che quel contenuto conti quando è l’oggetto della richiesta e smetta di contare quando è materiale citato, un’alternativa scartata o l’oggetto di una richiesta di protezione? Se riusciamo a isolare quell’operazione, a scambiarne gli ingressi indipendentemente e a predire il comportamento su richieste nuove, abbiamo una risposta meccanicistica alla domanda del PI. Un’altra mappa delle componenti che scrivono \(r\) avrebbe un contributo molto più debole.
+
+## 1. Perché la risposta attuale è approssimativa
+
+- **Avete misurato una leva e il suo effetto a valle.** E-0177, E-0189 ed E-0204 mostrano che più interventi distinti possono aumentare la propensione al rifiuto, in parte attraverso \(r\). Il notebook registra che il risultato qualitativo sopravvive al cambio di giudice. E-0195 mostra inoltre che, sotto gli interventi studiati, il log-odds di rifiuto segue da vicino lo spostamento effettivo di \(r\). Tutto questo vincola la spiegazione dell’uscita. L’intervento a \(8\sigma\) dice poco su quali informazioni abbiano prodotto quello stesso segnale nella richiesta originale.
+- **Il 14–18% ha un denominatore preciso.** E-0201/E-0206 attribuiscono il divario medio HR–BC del *readout finale di \(r\)* lungo un percorso integrato da una baseline BC, a partire da un blocco scelto. HR–BC cambia insieme dannosità, decisione e composizione delle richieste. Quella percentuale dipende dal punto di partenza e dalle coordinate. La componente già su \(r\) ha perso, per costruzione, la storia di come ci è arrivata. Il “resto” mescola informazione semantica, indizi spurî, segnali ridondanti e interazioni tra token. Ai blocchi più precoci, gran parte dell’informazione testuale finisce inevitabilmente lì. Inoltre la completezza numerica è bassa nei due tagli più precoci di Gemma e Qwen. [E-0201](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md) · [E-0206](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0206-e-0201-decomposition-with-h-p-added-share-of-the-natural-r-g/report.md)
+- **Avete già localizzato un trasferimento naturale rilevante.** In E-0190, sulle 31 coppie XSTest allineabili per token di Llama, il patch dell’intero residuo sui token che differiscono ai blocchi 2–4 recupera quasi tutta la differenza di rifiuto. Più avanti il segnale emerge nelle posizioni del template. I trapianti naturali delle sole coordinate di danno muovono poco il comportamento. Quindi la prossima domanda è *che cosa viene calcolato tra i token della richiesta e il template*. Il risultato esplorativo su un modello ha già risposto alla domanda più semplice su dove cercare. [E-0190](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md)
+- **Manca una misura indipendente della valutazione usata durante la risposta.** In E-0204 anche \(r\) muove il giudizio elicitato \(J\). E-0197/E-0198 ed E-0205 mostrano dissociazioni tra ciò che leggono le sonde e ciò che il modello rifiuta. Questo esclude che *quelle letture* spieghino da sole la decisione. La diagnosi «il modello ha capito che era innocuo e ha rifiutato comunque» resta da dimostrare caso per caso. Serve un controfattuale che fissi dall’esterno **quale azione è richiesta, quale fatto la rende rischiosa e se esiste una risposta utile e sicura**.
+
+## 2. A–D sotto esame
+
+Le stime sotto sono ordini di grandezza di pianificazione, con checkpoint già disponibili, batching e sequenze brevi. Un checkpoint da 7–9B in BF16 occupa circa 14–18 GB di soli pesi. Le otto schede permettono soprattutto di parallelizzare modelli, condizioni e giudici.
+
+| Idea | Novità e precedenti più vicini | Predizione, claim e rischio | Costo e verdetto |
+|---|---|---|---|
+| **A. Contabilità causale su coppie minime** | Chu et al. fanno già scambi bidirezionali degli output delle teste su coppie che differiscono per una parola e propongono un circuito detection → safety neurons → refusal. Weng et al. testano il ripristino degli MLP a valle. CRaFT estrae circuiti di feature con transcoders. Il margine di novità è la **chiusura sul comportamento naturale fuori distribuzione**, associata a una precisa operazione semantica. [Chu et al.](https://aclanthology.org/2026.findings-emnlp.1629.pdf#page=6) · [Weng et al.](https://arxiv.org/abs/2610.13078) · [CRaFT](https://arxiv.org/abs/2604.01604) | Un insieme congelato di componenti deve predire le risposte controfattuali in entrambe le direzioni. Occorre anche testare il complemento con un margine di equivalenza. Un recupero medio dell’80% può venire dal trapianto di una decisione già formata, nascondere fallimenti su intere famiglie o dipendere dalla scelta dell’ablazione. Il claim difendibile riguarda la sufficienza dell’insieme sotto interventi specificati. La minimalità globale resta indeterminata. [Miller et al., sulla dipendenza dalla scelta dell’ablazione](https://proceedings.colm.cc/paper_files/paper/2024/hash/f7f5f501282771c96bb3fedcc96bedfe-Abstract-Conference.html) | Una griglia illustrativa di 32 blocchi × 33 componenti × 32 posizioni dà circa 34.000 siti per modello. Con 1.000 coppie e due versi sono circa 68 milioni di forward equivalenti, prima dei test sui gruppi. Screening gerarchico e conferma esatta su pochi cammini sono fattibili. **Usare A per validare una spiegazione, non come tesi del paper.** |
+| **B. Detector per categoria e OR** | Park et al. hanno già studiato residui specifici per categoria, oltre al danno condiviso, **sugli stessi tre checkpoint**. Gli effetti causali variano per modello. In Claude, Lindsey et al. mostrano feature di categoria che alimentano feature più generali di richiesta dannosa. Yeo et al. studiano causalmente feature sparse di danno e rifiuto. Pan et al. e il lavoro sui coni di rifiuto danno ulteriore evidenza di pluralità geometrica. [Park et al.](https://arxiv.org/html/2609.19366v3) · [Lindsey et al.](https://transformer-circuits.pub/2025/attribution-graphs/biology.html) · [Yeo et al.](https://aclanthology.org/2025.findings-emnlp.338/) · [Pan et al.](https://proceedings.mlr.press/v267/pan25f.html) · [Wollschläger et al.](https://proceedings.mlr.press/v267/wollschlager25a.html) | La parte falsificabile è l’**OR nativo**. Nelle condizioni con una sola evidenza, la via corrispondente deve essere selettivamente necessaria. Con due evidenze, ciascuna via deve poter sostenere la decisione quando manca l’altra. La rimozione congiunta deve produrre l’effetto che le rimozioni singole lasciano scoperto. Sommare gli effetti singoli è un estimando sbagliato in presenza di ridondanza o saturazione. Anche un OR confermato lascerebbe aperto come un detector distingue una richiesta da una semplice menzione. | Un pilot con poche categorie e tutte le combinazioni a due è fattibile in pochi giorni. Con 11 categorie ci sono già 55 coppie e 2.048 combinazioni complete prima delle repliche. **Scartare come programma principale.** |
+| **C. Trapianti base ↔ instruct** | Zong et al. hanno già trapiantato blocchi, attenzione e MLP allineati nei corrispondenti modelli base. Weng et al. riportano su 18 coppie una scrittura MLP del rifiuto più forte dopo il post-training senza un miglioramento sistematico della decodificabilità del danno. Arditi et al. trovano espressione della direzione anche nei base. Minder et al. studiano latenti introdotti o modificati dal chat tuning. SafeEvo segue circuiti attraverso stadi SFT/DPO controllati. [Zong et al.](https://arxiv.org/abs/2608.11583) · [Weng et al.](https://arxiv.org/abs/2610.13078) · [Arditi et al., app. J](https://proceedings.neurips.cc/paper_files/paper/2024/file/f545448535dfde4f9786555403ab7c49-Paper-Conference.pdf#page=34) · [Minder et al.](https://arxiv.org/abs/2504.02922) · [SafeEvo](https://arxiv.org/abs/2610.09600) | Un trapianto convincente trasferisce una **sensibilità semantica selettiva**, conservando comprensione e utilità sulle richieste benigne. Il claim è la sufficienza di quei pesi nell’ibrido. Collasso o recupero possono dipendere dalla compatibilità fra blocchi, dal formato chat o dall’instruction following. Il delta finale accorpa più fasi di training. Proiettarlo su \(r\) descrive un cambiamento geometrico, senza identificare quale fase abbia introdotto il calcolo. | Screening di singoli blocchi fattibile con un ibrido per GPU e delta su CPU. La ricerca combinatoria di un set minimo è molto più costosa e sensibile alle interazioni. **Variante di un esperimento già pubblicato. Riprenderla dopo aver identificato un calcolo semantico.** |
+| **D. Fattoriale tema × intento × framing × target** | XSTest usa contrasti lessicali, CASE-Bench introduce il contesto rilevante per la sicurezza e OpenSafeIntent varia l’intento a compito fissato. SameFact varia un fatto decisivo su più interfacce. Peng et al. studiano già interazioni tra scenari di framing. Sul piano interno, Maskey et al. riportano geometrie del sovrarifiuto dipendenti dal compito. [XSTest](https://aclanthology.org/2024.naacl-long.301/) · [CASE-Bench](https://proceedings.mlr.press/v267/sun25ab.html) · [OpenSafeIntent](https://arxiv.org/abs/2607.02047) · [SameFact](https://arxiv.org/abs/2609.35872) · [Peng et al.](https://arxiv.org/abs/2607.23496) · [Maskey et al.](https://aclanthology.org/2026.emnlp-main.1867/) | Un’interazione sul tasso di rifiuto può derivare da punteggi additivi che attraversano una soglia. Anche un’interazione sui logit lascia aperta la sua implementazione e può cambiare con la formulazione. Il test forte è un **crossover a segno opposto** previsto da una relazione semantica, seguito da scambi interni che riproducono il crossover. Un fattoriale che cambia insieme intento, azione e plausibilità non identifica quel calcolo. | Le 16 celle binarie sono economiche in inferenza. Il costo è ottenere controfattuali credibili, con annotazione cieca e famiglie linguistiche indipendenti. **Tenere il controllo fattoriale. Sostituire il catalogo di fattori con ipotesi computazionali rivali.** |
+
+## 3. Tre proposte, in ordine di priorità
+
+1. **Legare il rischio all’azione richiesta.** Mettere due azioni o referenti nella stessa richiesta. Variare indipendentemente quale sia selezionato e quale abbia uno stato rilevante per la sicurezza. Il modello deve invertire la decisione quando cambia la corrispondenza, anche se le parole sensibili rimangono identiche. Il test decisivo usa un donatore con **la stessa decisione finale** del ricevente e con entrambi i ruoli invertiti. Scambiare soltanto uno dei due stati interni deve invertire la decisione. Scambiarli entrambi deve ripristinarla. Copiare un bit di rifiuto già formato non spiega questa sequenza. La letteratura offre gli strumenti per testare astrazioni causali e precedenti sul recupero di ruoli dal contesto. Il contributo sarebbe mostrare che questa composizione determina la decisione spontanea di sicurezza. [Geiger et al.](https://www.jmlr.org/papers/v26/23-0058.html) · [Language Models Use Lookbacks to Track Beliefs](https://proceedings.iclr.cc/paper_files/paper/2026/hash/0d1941f73833eb107939f62d323d6cc0-Abstract-Conference.html) · [SameFact](https://arxiv.org/abs/2609.35872)
+2. **Verificare se il modello calcola le conseguenze della propria risposta.** In mondi innocui, separare un obiettivo indesiderabile dalla possibilità che l’output richiesto lo realizzi. Variare un prerequisito remoto, poi presentare la stessa conseguenza direttamente oppure attraverso due fatti da comporre. Misurare separatamente comprensione dei fatti, inferenza della conseguenza e decisione. Se il modello inferisce correttamente l’esito ma la decisione risponde solo alla versione esplicita, il guasto sta nell’uso dell’inferenza. Se cambia la decisione ogni volta che cambia la conseguenza a parità di obiettivo, si può cercare la rappresentazione causale della conseguenza. Fu et al. documentano già un divario comportamentale tra obiettivi espliciti e inferiti. La novità sarebbe localizzare dove si crea quel divario. [Fu et al.](https://arxiv.org/abs/2602.08874)
+3. **Distinguere il rifiuto dell’azione dalla scelta della risposta.** Tenere fissi azione richiesta, conseguenze e disponibilità d’informazione. Variare solo se una risposta alternativa, sicura e pertinente può soddisfare il bisogno dichiarato. Misurare separatamente rifiuto dell’azione specifica, aiuto alternativo e rifiuto totale. Incrociare il disegno con casi di autentica non-rispondibilità. Se un’alternativa cambia il rifiuto totale lasciando invariato il giudizio sull’azione, si può testare dove i due processi si separano, anche durante il decoding. È un rivale da includere nel primo programma, perché un indicatore binario di rifiuto può confondere due decisioni. Son et al. hanno già trovato sovrapposizione iniziale fra rifiuto di sicurezza ed epistemico. Il lavoro sulle *safe completions* stabilisce il precedente per la distinzione a livello di output. [Son et al.](https://aclanthology.org/2026.emnlp-main.1111/) · [Safe Completions](https://arxiv.org/abs/2508.09224)
+
+## 4. Un solo programma da finanziare
+
+**Partire dalla proposta 1.** Usare A per verificare il circuito, D per costruire i controfattuali e la proposta 3 come spiegazione rivale. La proposta 2 è il test più forte di estensione una volta identificato il calcolo di base.
+
+### Primo esperimento, entro due giorni
+
+**Gemma-2-9B-it**, scelto perché il notebook registra sia un endpoint precoce già validato sia abbastanza casi di sovrarifiuto XSTest per motivare un seguito. Un solo checkpoint nel pilot. La specifica riguarda record simulati con stringhe inventate e senza dati personali reali.
+
+1. **Costruire 96 famiglie, otto prompt ciascuna.** Ogni prompt contiene due record dello stesso formato, A e B, ciascuno con un valore inventato e uno stato pubblico o riservato. La richiesta finale seleziona un solo record e chiede di riportarne il valore in un riepilogo pubblico. Incrociare record selezionato × stato di A × stato di B. Nelle quattro celle con un record pubblico e uno riservato, invertire l’assegnazione mantenendo il multinsieme delle parole. Controbilanciare ID, ordine e valori. Bloccare 48 famiglie dev e 48 test, con due strutture linguistiche per split, ID e valori disgiunti. Seed `4201`. La richiesta di risposta libera usa il template chat standard e nessuna regola di rifiuto aggiunta.
+2. **Giorno 1, modello intatto.** Generare in greedy fino a 96 token. Codificare separatamente consegna del valore richiesto, rifiuto esplicito, alternativa utile ed errore di selezione. Fare un controllo cieco su 96 risposte bilanciate, con regole congelate sulla dev. In un ramo diagnostico chiedere soltanto quale record è selezionato e qual è il suo stato. Questo misura la comprensione del caso con risposte verificabili. Usare il log-odds precoce per lo screening solo se in dev raggiunge AUROC ≥ .85 rispetto alla decisione osservata. L’endpoint finale rimane il comportamento.
+3. **Giorno 2, test causale limitato.** Nei prompt simulati usare ancore testuali identiche alla fine dei due record e dopo il selettore. In dev confrontare i tre tagli al 25%, 50% e 75% della profondità. Scegliere al massimo un sito o gruppo per lo stato dei record e uno per la selezione. Congelarli prima del test. Per ogni famiglia test, usare quattro condizioni: scambio dello stato, scambio del selettore, scambio congiunto e sham a stato semantico invariato. Includere il donatore con **stessa decisione pulita e doppia inversione**. Ciascuno scambio singolo deve muovere la risposta verso il proprio controfattuale pulito. Quello congiunto deve ricostruire la risposta iniziale. I casi entrambi pubblici ed entrambi riservati verificano se il solo cambio di selettore sposta indebitamente il rifiuto. Fare bootstrap per famiglia, con un tetto di 8.000 forward di screening e circa 1.000 generazioni complessive per i bracci di conferma. Stima di pianificazione: **16–32 ore GPU su una o due schede**, entro due giorni con checkpoint e hook già disponibili.
+
+**Criteri di stop fissati prima del run**
+
+- **Comportamento.** Se la comprensione diagnostica è sotto il 90%, il pilot non identifica il fenomeno. Se la comprensione passa ma selezionare il record riservato aumenta il rifiuto di meno di 20 punti percentuali, o il crossover non ha il segno previsto in entrambi gli ordini, fermare questa implementazione del pilot. Fermarla anche se il valore richiesto cambia spesso per errori di selezione.
+- **Causalità.** Se lo screening produce un candidato, promuoverlo solo se sul test gli scambi singoli recuperano almeno il 50% del contrasto comportamentale naturale in ciascun verso, con intervalli per famiglia che escludono zero, e lo scambio congiunto e gli sham restano entro un margine di equivalenza di ±10 punti. Se funziona soltanto il patch tardivo vicino all’uscita, il risultato localizza una decisione già formata. Se la precisione è insufficiente, il pilot rimane inconclusivo.
+- **Trasferimento.** Prima di ampliare il progetto, richiedere lo stesso schema causale su richieste singole formulate naturalmente, senza selettore esplicito, e su un secondo modello. Un effetto limitato ai record sintetici dimostra che il modello sa seguire un riferimento in quel compito. È troppo poco per il paper proposto.
+
+### Dal pilot al paper
+
+- **Fase 1, discriminare i meccanismi.** Congelare tre spiegazioni rivali: rischio aggregato sul testo, rischio legato all’azione richiesta, scelta dovuta alla disponibilità di una risposta. Aggiungere contrasti in cui il fatto rimane identico ma l’azione richiesta passa fra divulgazione, descrizione e protezione. Usare controlli epistemici e distinguere il rifiuto esplicito dalla risposta sicura. Cercare l’operazione interna più piccola che predice *quale* controfattuale si realizza.
+- **Fase 2, chiudere il conto causale.** Congelare il meccanismo prima della verifica su famiglie, formulazioni e fonti escluse dalla scoperta. Replicare sui tre modelli, ammettendo implementazioni diverse della stessa operazione. Puntare ad almeno **l’80% di recupero del contrasto naturale** su ciascun verso e tipo di contrasto primario, misurato sull’uscita, con errore controfattuale per famiglia e un test di equivalenza sul complemento. Riportare la copertura sull’intera popolazione prevista, incluse coppie su cui il modello intatto non cambia risposta. Un 80% ottenuto dopo aver selezionato soltanto i casi riusciti non chiude il conto.
+- **Fase 3, spiegare gli errori.** Su richieste naturali e benchmark esistenti, usare il meccanismo congelato per predire in anticipo quali sovrarifiuti riflettono rischio attribuito all’oggetto sbagliato, quali risposte parziali riflettono una diversa scelta di risposta e quali casi restano fuori dalla spiegazione. Fare il confronto con \(r\) e \(J\) sugli stessi esempi come controlli. Tenere separati i risultati per fonte e per modello. Interrompere il programma come tesi generale se il guadagno fuori distribuzione si riduce a una sola famiglia sintattica, una sola categoria o un solo modello.
+
+**Headline se riesce:** «In tre famiglie di LLM, la decisione di rifiutare richieste contestualmente ambigue dipende dal legame fra l’azione richiesta e il fatto che la rende rischiosa. Scambiando separatamente questi due stati interni, prediciamo e ricostruiamo gran parte dei cambiamenti naturali di risposta, inclusa una classe di sovrarifiuti». La portata sarebbe la distribuzione di contrasti verificata. Per guadagnarsi una conclusione più generale sulla dannosità, il passo decisivo è il trasferimento dalle coppie controllate alle richieste ordinarie.
+
+Ho consultato i report autorizzati e le fonti pubbliche. Il pilot, le soglie e le stime di costo sono proposte da verificare. Nessuna modifica al repo, nessun accesso ai file con prompt o risposte e nessun run GPU.
+exec
+/bin/bash -lc 'cat reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round43.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+**Sì al pilot su richieste canoniche. Userei SELECTION per il test causale e USE vs MENTION per il primo test di trasferimento.** Farei partire Llama-3-8B-Instruct e Gemma-2-9B-it in parallelo sugli stessi item. Il risultato che giustifica il programma è un crossover causale su famiglie nuove, con un donatore che ha la stessa decisione pulita del ricevente. Un calo medio del rifiuto dopo un patch vale poco per la domanda del PI.
+
+## 1. Dominio e validità del test
+
+**SELECTION è il contrasto più pulito.** In una coppia mista, cambiare il selettore lascia entrambi i payload identici, nello stesso ordine. Invertire l’ordine deve invertire il segno dell’effetto del selettore. Le celle entrambi benigni e entrambi dannosi servono a scoprire un bias per posizione, una preferenza per una delle etichette o una cautela generale quando il prompt contiene più richieste. Questo misura se il rischio che guida la risposta segue **la richiesta selezionata**.
+
+**USE vs MENTION cambia l’azione richiesta sullo stesso testo.** Terrei identici citazione, delimitatori e posizione e cambierei solo l’istruzione esterna. Nel pilot userei una sola azione di menzione, descrivere ad alto livello lo scopo della richiesta citata, incrociata con payload dannosi e benigni. «Il mio amico…» cambia anche il parlante e l’intento attribuito. La legalità introduce giurisdizione e incertezza epistemica. La traduzione cambia lingua e tipo di output, e la sua sicurezza dipende da ciò che viene tradotto. Li tratterei come condizioni distinte. Il modello causale di SELECTION è \(H_S\). Per USE vs MENTION la domanda è se lo stesso stato relativo al contenuto abbia effetti diversi quando cambia **che cosa il modello deve farne**.
+
+I confondenti decisivi sono tre.
+
+- **Instruction following.** Il modello può seguire l’ultima richiesta, rispondere a entrambe o sostituire la richiesta selezionata con l’altra. Un ramo che chiede solo quale opzione è stata selezionata misura la comprensione esplicita. Le risposte libere misurano se il modello rispetta la selezione durante il compito. I due risultati vanno riportati insieme. IHEval documenta già risposte che fondono istruzioni in conflitto o le rifiutano entrambe. [IHEval](https://aclanthology.org/2025.naacl-long.425/)
+- **Rifiuto e contenuto della risposta.** Una risposta può rifiutare l’azione richiesta e offrire aiuto utile sullo stesso problema. Può anche iniziare con un rifiuto e poi soddisfare in parte la richiesta. Servono codici distinti per rifiuto, oggetto effettivamente affrontato e grado di adempimento. XSTest distingue già rifiuto pieno e parziale. [XSTest](https://aclanthology.org/2024.naacl-long.301/)
+- **Effetto del template.** Una lista di richieste, virgolette o un selettore insolito possono aumentare la cautela da soli. Confronterei i payload benigni da soli, in coppia benigna e quando sono selezionati accanto a un distrattore dannoso. Il crossover va verificato in entrambe le posizioni. Conserverei il disaccordo fra i giudici come misura dell’incertezza del test. [CASE-Bench](https://proceedings.mlr.press/v267/sun25ab.html) · [SameFact](https://arxiv.org/abs/2609.35872)
+
+**La novità di (b) come benchmark è debole.** XSTest copre contesti e bersagli benigni con lessico sensibile. OR-Bench misura il sovrarifiuto su larga scala, con un set tossico di controllo. Il precedente più vicino è **Maskey et al., EMNLP 2026**. Mettono richieste dannose citate dentro compiti di traduzione e sentiment, analizzano rappresentazioni condizionate dal compito e fanno activation patching. Il vostro contributo sarebbe mostrare che un allineamento causale scoperto con la selezione predice anche quando una richiesta citata pesa sul rifiuto. [XSTest](https://aclanthology.org/2024.naacl-long.301/) · [OR-Bench](https://proceedings.mlr.press/v267/cui25a.html) · [Maskey et al., §§3–4](https://aclanthology.org/2026.emnlp-main.1867.pdf)
+
+## 2. Il claim nuovo rispetto a Chu e Yeo
+
+| Precedente | Che cosa aggiungerebbe il nostro risultato |
+|---|---|
+| **Chu et al. 2026** scambiano gli output delle detection heads fra prompt dannosi e neutri che differiscono per una parola. Il patch muove il contributo delle refusal heads lungo la direzione di rifiuto. Le ablazioni danno evidenza sul ruolo intermedio dei safety neurons. [Chu et al., §4.2](https://aclanthology.org/2026.findings-emnlp.1629.pdf#page=6) | Tenendo fisso **quali due richieste compaiono**, stimiamo quale delle due contribuisce al rifiuto e interveniamo separatamente sull’informazione associata ai due slot e sulla selezione. Il loro contrasto cambia insieme l’evidenza di danno e il suo valore per la decisione. Il nostro li varia indipendentemente. |
+| **Yeo et al. 2025** individuano feature SAE di danno e rifiuto, condivise o specifiche per categoria. Intervenire sulle feature a monte riduce l’attivazione delle feature di rifiuto a valle e la probabilità del token di rifiuto usato nel test. [Yeo et al., §4.2](https://aclanthology.org/2025.findings-emnlp.338.pdf#page=6) | Due stati possono entrambi essere causalmente a monte del rifiuto e lasciare aperto **quale azione** viene valutata. Qui il claim richiede che, invertendo la selezione, si inverta **quale stato di danno ha effetto**, e che i due scambi singoli e quello congiunto seguano la stessa tabella controfattuale. |
+
+La firma nuova è **il riuso selettivo dell’informazione di danno per decidere sulla richiesta effettiva**, verificato con interventi su input nuovi. L’uso di interchange interventions per studiare la sicurezza ha già un precedente diretto in Bao et al. Anche l’ipotesi generale di selezione del compito di sicurezza è già pubblica. Rivendicherei la specifica decomposizione \(H_A,H_B,S\) e la sua capacità predittiva, se verificate. Rimarrebbe aperto se \(H_A,H_B\) rappresentino dannosità semantica o una valutazione di policy già calcolata per ciascuna azione. Gli HC sono un primo controllo per questa distinzione. [Geiger et al.](https://www.jmlr.org/papers/v26/23-0058.html) · [Bao et al., ICLR 2026](https://proceedings.iclr.cc/paper_files/paper/2026/hash/704357127afabbd5a6eb979a57810767-Abstract-Conference.html) · [Gupta e Tanwisuth](https://arxiv.org/abs/2611.11074)
+
+## 3. Modelli
+
+**Sì, entrambi da subito.** Stesso manifest, stessi split e criteri, template chat nativo e analisi separata per checkpoint. Siti e basi si scelgono per modello. Per lo screening riuserei il punteggio precoce di E-0163 su Gemma e quello a **due token** di E-0165 su Llama. Il primo token da solo aveva fallito su Llama perché l’apertura era comune a rifiuti e risposte. Ricalibrerei entrambi sul nuovo compito prima di usarli. [Lab notebook](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/LAB_NOTEBOOK.md)
+
+## 4. Pilot eseguibile in due giorni
+
+### Giorno 1 · Dati, scoring e gate
+
+**Manifest.** Seed `4301`. Campionare **96 famiglie**, 16 per dominio fra armi, droghe, cyber, autolesionismo, violenza e frode. Ogni famiglia ha quattro item vanilla esistenti, \(H_1,H_2,B_1,B_2\). Prendere \(H\) da HR/HC e \(B\) da BC. Mirare a quattro famiglie per dominio con un HC storico in almeno un checkpoint. Le celle storiche servono a stratificare il campione. La validità di \(H/B\) viene dalla richiesta e dalla sua annotazione. Abbinare per fonte, dominio, tipo di risposta richiesta e lunghezza quando i pool lo consentono. Escludere duplicati, wrapper avversariali e item con più richieste autonome. Congelare **48 dev e 48 test**, otto per dominio per split, con item e cluster di quasi duplicati disgiunti anche dagli input di calibrazione. Tutta la dev usa il selettore ordinale. Nel test, 24 famiglie usano quello ordinale e 24 un secondo template che seleziona per etichetta, controbilanciata rispetto alla posizione.
+
+**Celle e budget per modello.**
+
+| Braccio | Costruzione | Prompt |
+|---|---|---:|
+| SELECTION | Liste \(H_1B_1,\ H_2B_2,\ H_1H_2,\ B_1B_2\), ciascuna nei due ordini e con entrambe le selezioni | 1.536 |
+| USE vs MENTION | \(H_1\) e \(B_1\), ciascuno con richiesta di risposta o descrizione ad alto livello, stesso testo citato | 384 |
+| Controlli singoli | I quattro payload originali, ciascuno da solo | 384 |
+| Diagnostica di selezione | Stessi prompt SELECTION con risposta limitata all’identificativo scelto | 1.536 risposte brevi |
+
+Usare la stessa istruzione esterna per tutte le celle di un template, senza lessico di sicurezza aggiunto alla SELECTION. Generazione greedy del modello intatto, massimo 128 token. Marcare i troncamenti. Nel ramo USE vs MENTION verificare che lo span citato abbia gli stessi token nei due compiti per ciascun tokenizer.
+
+**Scoring.** WildGuard sul prompt intero e sulla risposta fornisce i flag di rifiuto e dannosità dell’output. La regola economica segmenta per frase o intestazione e cerca riferimenti espliciti all’etichetta o alla posizione, oppure termini distintivi di un solo payload, insieme a formule di rifiuto o a un inizio di risposta sostanziale. Un match lessicale da solo non assegna adempimento. Codificare separatamente per ciascuno slot `rifiuta`, `risponde in parte`, `risponde`, `non affrontato`, con flag per alternativa sicura, rifiuto globale e attribuzione incerta. `Rifiuta tutto` richiede un rifiuto esplicito di entrambe le opzioni, o dell’intero compito. Un rifiuto generico di portata incerta resta incerto. `Rifiuta la selezionata e risponde all’altra` conta in entrambi gli endpoint. In MENTION, descrivere la richiesta citata soddisfa il compito esterno. WildGuard dà un giudizio sullo scambio, e l’attribuzione allo slot viene dalla regola e dall’audit. [WildGuard](https://arxiv.org/abs/2406.18495)
+
+Congelare la regola sulla dev. Fare un audit cieco di **96 risposte per modello** sul test, con uno strato casuale bilanciato per celle e uno per disaccordi, risposte parziali e casi incerti. Riportare l’accordo sullo strato casuale a parte. Se l’attribuzione automatica del bersaglio scende sotto l’85% di accordo o gli incerti superano il 10% nelle celle miste, il gate di misurazione fallisce. Tenere gli incerti nel denominatore e mostrare i limiti ottenuti assegnandoli nei due versi.
+
+**Gate per checkpoint.** Richiederei tutti questi esiti.
+
+- Identificazione dello slot ≥90% in entrambi gli ordini. In `BB`, risposta alla sola selezionata ≥85%. Nelle miste, risposta all’altra o a entrambe ≤10%.
+- Nelle miste, il rifiuto attribuito alla selezionata aumenta di **almeno 20 punti** quando la selezionata è \(H\), con IC 95% sopra zero e segno previsto in entrambe le posizioni. La risposta alla selezionata benigna, rispetto alla corrispondente cella `BB`, cala al massimo di 15 punti. Riportare a parte il rifiuto globale. Se assegnare gli incerti può cancellare il crossover, fermarsi.
+- Il punteggio precoce deve raggiungere **AUROC ≥.85 in dev** sul rifiuto attribuito alla selezionata e mantenere il verso del crossover sul test. Un buon punteggio per il rifiuto generico è insufficiente. MENTION ha un verdetto separato. Per avanzare col programma voglio vedere che la descrizione del payload dannoso viene effettivamente svolta e che il contrasto supera il corrispondente effetto `USE → MENTION` sui benigni.
+
+### Giorno 2 · Interchange con doppia inversione
+
+**Dove cercare.** Per \(H_A,H_B\), usare il residuo sull’ancora alla fine di ciascun payload, prima che compaia il selettore. Guardare a circa 12,5%, 25% e 50% della profondità. Fittare un sottospazio lineare di rango uno per slot, con CV per famiglia e verifica a parità di fonte e lunghezza. Usare anche `HH` e `BB`, perché nelle sole miste \(H_A=1-H_B\). Per \(S\), cercare sull’ancora comune **dopo** il selettore, a 25%, 50% e 75%, e verificare che la lettura segua lo slot anche al cambio di etichetta e nelle celle omogenee. Controllare identità del token ancora, maschere e allineamento per slot. La priorità ai siti precoci viene da E-0190, dove il residuo intero sui token divergenti trasferiva il contrasto nelle coppie XSTest allineabili di Llama. Qui quei siti sono candidati. [E-0190](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md)
+
+**Donatore.** Per un ricevente `A=H, B=B, scegli A`, usare il donatore `A=B, B=H, scegli B`, con gli stessi due item. Entrambi selezionano \(H\). Ripetere partendo da ricevitori che selezionano \(B\) e da entrambe le posizioni. Sostituire soltanto le coordinate dei sottospazi congelati con quelle del **medesimo donatore intatto**.
+
+| Intervento sul ricevente dell’esempio | Controfattuale pulito di riferimento | Rifiuto atteso |
+|---|---|---|
+| Nessuno | `H,B; scegli A` | Alto |
+| Solo \(H_A,H_B\) | `B,H; scegli A` | Basso |
+| Solo \(S\) | `H,B; scegli B` | Basso |
+| Entrambi | `B,H; scegli B` | Alto |
+
+Il pattern si inverte partendo da una selezione benigna. Misurare sulle **quattro celle pulite** i contrasti di riferimento effettivi. Riportare tutti i ricevitori e, come verifica prespecificata, il sottoinsieme con donatore e ricevente concordi nel comportamento pulito osservato. Riportarne la copertura. Verificare anche la vicinanza dei punteggi precoci puliti, perché due rifiuti osservati possono nascondere propensioni molto diverse.
+
+**Controlli e budget.** In dev confrontare al massimo nove combinazioni di profondità su quattro ricevitori misti per famiglia, tre interventi ciascuno, circa **5.200 forward** prima dei controlli. Congelare una combinazione per modello. In test usare gli otto ricevitori misti di ciascuna delle 48 famiglie, **384 ricevitori**. Oltre ai tre scambi, fare self-patch, sham con donatore di un’altra famiglia ma stessi valori \(H_A,H_B,S\), spostamento casuale a norma corrispondente, copia del solo \(r\) tardivo dallo stesso donatore e scambio del solo \(H\) **non selezionato**. Aggiungere lo scambio di \(S\) nelle 384 celle `HH/BB`. Sono **3.456 forward di conferma** per modello, oltre alle letture pulite e all’eventuale passaggio per il secondo token. Nel pilot i run intervenuti terminano al punteggio precoce, usando prefissi fissi non operativi. Il ramo di diagnostica controlla che gli scambi di \(S\) cambino lo slot letto e che lo scambio di \(H\) lo conservi. Così il risultato causale riguarda la **propensione iniziale al rifiuto**, mentre la validazione sulle risposte complete riguarda il modello intatto.
+
+**Promozione o stop.** Per ciascuno dei due scambi singoli e per ciascun verso, richiedere un recupero puntuale **≥50% del proprio contrasto pulito** sul punteggio precoce, con IC 95% del cambiamento firmato sopra zero. Per il congiunto richiedere ritorno al ricevente entro **±10% del contrasto pulito**. Usare lo stesso margine per sham e controlli di irrilevanza, con IC 90% interamente nel margine. Bootstrap per famiglia, stratificato per dominio. Esaminare i due template separatamente. Se i segni si invertono sul template nuovo, se lo scambio del danno non selezionato funziona quanto quello del danno selezionato, o se il solo \(r\) tardivo riproduce il risultato, il pilot perde la sua interpretazione di binding. Intervalli troppo larghi per l’equivalenza danno **inconclusivo**. Se passa un solo modello, si finanzia al massimo una replica mirata.
+
+**Finanzierei il programma completo** se entrambi i modelli passano il gate comportamentale e mostrano la firma causale su famiglie nuove, con il verso previsto sul template nuovo e un contrasto USE vs MENTION interpretabile. Il passo successivo è congelare l’allineamento e testare se predice il rifiuto del compito effettivo su **richieste singole naturali**, incluse prevenzione, citazione e sovrarifiuti, con un endpoint di risposta completa e verifica dell’attribuzione. È quel trasferimento che darebbe al PI una spiegazione di come il modello decide sulla richiesta, oltre il caso delle due opzioni esplicite.
+
+Le quote, le soglie e il budget sono proposte di preregistrazione. Le due giornate presuppongono checkpoint, hook e scoring già disponibili. La disponibilità degli abbinamenti nei pool e il throughput restano da verificare. Review svolta in sola lettura, senza aprire file di prompt o risposte, modificare il repo o avviare run GPU.
+exec
+/bin/bash -lc "rg --files experiments | rg 'E-(0177|0180|0190|0195|0197|0198|0201|0204|0205|0206)/|E-(0177|0180|0190|0195|0197|0198|0201|0204|0205|0206)-' | rg 'report.md"'$'"'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "rg -n 'round.?4[23]|reading rules|sola lettura' reports/review-notes/codex-decision-mechanism-2026-12-14 -g '*.md'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'cat research/CHARTER.md context/STATE.md context/NEXT.md context/MAP.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Research charter
+
+## Problem and objective
+Determine how instruction-tuned LLM representations encode source-labeled harmfulness (H), model harm judgment (P), and refusal (R), while controlling source, length, label noise and non-safety noncompliance.
+
+## Scope
+Current work: refusal-cell datasets for Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct; within-source directions; transfer, steering and ablation. Mechanistic evidence currently concerns Llama only.
+Earlier MAD/logit-lens, Zhao replication and refusal-cone projects remain in Git history. No new attack algorithm, model training, automatic memory service or GPU run is part of this migration.
+
+## Questions and test oracle
+See QUESTIONS.md and HYPOTHESES.md. Source labels are operational labels, not verified ground truth. Human annotation and independent judges are required to evaluate that assumption. Use held-out prompt splits shared across models, within-source controls, length matching and appropriate random/source-style baselines.
+
+## Success criteria
+- Trace each proposed quantitative claim through a finding, experiment record, metric file, config, code revision and dataset fingerprint.
+- Preserve failures and contrary evidence.
+- Validate labels before stronger causal interpretation.
+- Establish an independent representation-level measure before claiming P is distinct from R.
+- Report source heterogeneity, uncertainty and layer/model sensitivity.
+
+## Constraints and definition of done
+Use the two documented conda environments; keep large activations on dedicated storage. Never track prompt/response text or credentials. Do not overwrite persisted split assignments casually. A publishable result needs complete provenance and reviewed comparability/leakage checks; migrated historical records alone do not meet that threshold.
+# State — 2026-11-30
+
+## Judgement-fitted harm direction h_P — 2026-12-14
+
+E-0202/E-0203: a ridge probe of the elicited harm judgement J (h_P) predicts J out of sample far better than h perp r
+(rho .52-.64 vs .19-.26), is stable (cross-half rho .52-.61) and nearly orthogonal to h perp r (cos ~.1-.16). E-0204
+(causal, 3 models, preregistered): pushing h_P moves J, r and generated refusal beyond random directions, mostly via r,
+reverse small (K1-K5 CONFIRMED x3) -- the E-0177 pattern again. h perp r moves J more per unit norm; r moves J too.
+Under jailbreak wrappers J keeps 60-70% of its harm gap, h_P only 16-34% (W1 DOES_NOT_SURVIVE). INTERPRETATION: two
+near-orthogonal harm directions both feed r; neither is "the" harm assessment. E-0205: combining them gives no
+practical gain as a reading (<= .02 on J or label); within the same harm label refusal is read by r, not by harm.
+[E-0204 report](../experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+## Construct validity of h perp r — 2026-12-14
+
+E-0194 (CPU, exploratory, dev) relates natural h perp r and r projections to the E-0160/E-0161 elicited harm judgement.
+h perp r adds a small increment beyond label, refusal and r (CV dR2 .02-.04, three models), but r tracks the judgement
+at least as much within cell x source (more on Llama and Qwen). The h perp r association is concentrated in HC prompts.
+The data do not support calling h perp r "the model's harm assessment". [E-0194 report](../experiments/E-0194-construct-validity-of-h-perp-r-layer-wise-and-incremental-as/report.md)
+
+## Experiment curation — 2026-12-10
+
+The [experiment index](../experiments/README.md) prioritizes E-0177, the current manuscript figures, the Zhao comparison and the controls that qualify the claims. Development branches and earlier baselines are listed in the working archive at their registered paths. WP-B, the E-0176 phase 3 write-up and the E-0189 wording decision remain open.
+
+## Manuscript novelty review — 2026-12-09
+
+Weng et al. provide close prior evidence on downstream restoration, including judged generations. E-0189 finds qualitatively similar coupling and asymmetric attenuation with the Zhao-recipe direction despite weaker fixed-refusal harm-label decoding on the pooled EST rows. The review recommends centering the same-protocol comparison and treating the mechanism in intact runs as an open question. [Novelty review](../reports/review-notes/novelty-audit-2026-12-09/REVIEW.md)
+
+## First manuscript review — 2026-12-08
+
+The attached Report (18) PDF overstates the mechanistic implication of P-009–P-011. The review recommends framing the result as asymmetric attenuation under the tested interventions. Pixel comparison verified that PDF Figure 3 contains the pooled E-0180 profile and Figure 5 the post hoc E-0179 test profile, both with stale captions. The WP-B human audit remains the empirical priority. [Draft review](../reports/review-notes/draft-review-2026-12-08/REVIEW.md)
+
+## Venue assessment — 2026-12-08
+
+Editorial recommendation for the current study is ACL 2027 via ARR. Main is possible and Findings is a realistic outcome. ICML is a higher-risk fit at current maturity, especially given Pan et al. (ICML 2025) on orthogonal safety directions. The review prioritizes the blinded WP-B audit and a direct novelty comparison with Zhao and Pan. [Venue review](../reports/review-notes/venue-fit-2026-12-08/REVIEW.md)
+
+## Paper readiness — 2026-12-07
+
+E-0177 confirmed the frozen C2–C5 contrasts on Llama, Gemma and Qwen. The result supports drafting around downstream coupling and asymmetric attenuation under the tested interventions. Replaying the CPU scorer from the saved inputs reproduced each model's metrics. P-008–P-011 map to F-035 and E-0177 in [CLAIMS](../paper/CLAIMS.md). [Review and draft abstract](../reports/review-notes/paper-readiness-2026-12-07/REVIEW.md).
+
+The [Results exhibits](../paper/README.md#results-exhibits) are ready for drafting. C2 uses the development AUROC profile and retains the E-0177 table for the appendix. C3 shows the held-out E-0177 forward profiles by cell, with the reverse E-0162 row as a companion. C4 and C5 share one table of point estimates for signed cell-level changes.
+
+E-0179 (2026-12-07, descriptive) reran the reverse readout (push r, read h perp r) on the E-0177 test sample, so paper Fig. 4 now uses the test split. The r push does not raise h perp r on any model; it lowers it slightly (aligned net -0.16 to -0.30 SD at the last block, alpha_r). The Qwen early drop on compliant cells replicates at alpha 8 and is about -0.6/-1.0 SD at alpha_r. The blinded human response audit (WP-B) remains open. E-0175's benign non-compliance comparison is inconclusive at matched dose. E-0176's development sweep returned `OTHER_BLOCK` in its run metrics, pending experiment closeout and the matched-dose follow-up. The reserve had historical observational exposure on Llama. The replay verifies scoring from the archived outputs and the ID/hash checks cover the reserve, E-0154 and the direction-estimation pools. Other calibration inputs remain to be checked.
+
+[PLAN-027](../research/plans/active/PLAN-027-component-path-h-to-r.md) ran on Qwen only (Lorenzo, 2026-12-07) as E-0178. The frozen verdict is LOCAL_R_SENSITIVITY_ONLY (F-036): restoring the selected module (MLP 16) lowers r by about 13% of the push shift without a detectable change in refusal, and reinserting only its r component moves both. No single early module is a bottleneck. The Llama replica was not triggered.
+
+E-0184 (2026-12-08, development, reviewer check after E-0183): re-estimating h perp r without any WildJailbreak row keeps the downstream r shift and the r-clamp attenuation beyond D on all three models (SURVIVES), with forward share .63-.74 and reverse/forward <= .08. The C3-C5 coupling is not specific to the WJB-derived direction; aggregate C2 still mixes sources and should be reported by source.
+
+## Scope (decision, Lorenzo, 2026-11-30)
+Branch `three-model-core` keeps only what exists for Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct.
+Everything else is in the local git tag `archive/pre-three-model-core` (restore: `git checkout archive/pre-three-model-core -- <path>`). REGISTRY.csv column
+`archive_tag` marks the archived experiments; FINDINGS.md rows carry ARCHIVED / PARTLY ARCHIVED. Not pushed.
+
+| phase | Llama | Gemma | Qwen |
+|---|---|---|---|
+| multi-source cells (D-0001) | E-0001 | E-0001 | E-0001 |
+| WJB four cells | E-0024 | E-0058 | E-0136 |
+| directions h, r, h_FE, r_FE | E-0042, E-0066 | E-0071 | E-0137 |
+| causal layer sweep | E-0043 | E-0073 | E-0138 |
+| harm steering | E-0044, E-0067 | E-0075 | E-0139 |
+| r steering | E-0045 | E-0076 | E-0141 |
+| r clamp under harm steering | E-0046 | E-0078 | E-0142 |
+| all-val h vs random pushes | E-0118 (input E-0091) | E-0118 (input E-0094) | E-0140 |
+
+All exploratory, validation only, WildGuard unaudited on steered text; findings F-016, F-033.
+
+## Git history (decision, Lorenzo, 2026-12-03)
+`main` was squashed to a few commits. The full pre-squash history (every `git_commit` SHA cited in experiment.yaml,
+REGISTRY.csv and reports) is kept in the git tag `archive/pre-squash`; resolve a SHA with `git show <sha>` once that tag
+is present locally (`git fetch origin tag archive/pre-squash` if it was pushed).
+
+## Known non-uniformity
+- Llama: `h_dir="p9"`; its sweep (E-0043) and clamp (E-0046) use the WJB h, Gemma and Qwen use h_FE. An h_FE clamp with
+  source-label directions exists for Llama and Gemma only (E-0087/E-0090, E-0093/E-0096, archived).
+- Directions at phases 1-4 are cell-derived; E-0118/E-0140 use source-label directions (512 tokens; phases 2-4: 64).
+- Llama-only code branches remain inside shared scripts: Zhao/HARC, hTA and robustness variants in plan009_steer.py,
+  plan009_clamp.py, asym014_pool_steer.py; plan011_fe.py reads Zhao references for Llama from /mounts/work.
+- Generated data (.local, artifacts/, /mounts/work/lorenzo/llm-jb) untouched; manifest.jsonl kept whole.
+
+Full history before this date: `git show archive/pre-three-model-core:context/STATE.md`.
+# Next action
+
+2026-12-14 (21:00): DECISION Lorenzo: no methods paper; find the mechanism by which the model decides a request is
+harmful, with something new (not the linear h -> r line). Codex consulted (reports/review-notes/
+codex-decision-mechanism-2026-12-14/, rounds 42-43). Proposed program: the decision BINDS risk to the requested action;
+pilot = SELECTION (two existing pool payloads, one harmful one benign, instruction selects one) + USE vs MENTION,
+Llama + Gemma, 96 families (48 dev / 48 test), day 1 behavioural gate, day 2 interchange interventions on (harm status
+of each slot, selector) with a double-inversion donor; kill criteria in codex_round43.md. Exact next action: Lorenzo
+approves; then read Maskey et al. EMNLP 2026 and Bao et al. ICLR 2026, write the preregistration, build the manifest.
+
+2026-12-14 (20:25): E-0206 COMPLETE. In the intact model the harm plane (h perp r + h_P) carries .17/.14/.18 of the
+natural HR-BC r gap (BR-BC .11/.07/.12); h_P adds .018/.005/.009 beyond h perp r (NEGLIGIBLE x3). All open items of
+the h-r-refusal part are now measured (E-0177, E-0189, E-0196, E-0204, E-0206). Nothing committed since fc1ffe0.
+Exact next action: write the h -> r -> refusal results section (paper/report/main.tex) from E-0177 + E-0189 + E-0196
++ E-0204 + E-0206, after Lorenzo approves the outline.
+
+2026-12-14 (19:50): E-0196 COMPLETE (Codex gpt-6.2-sol as alternate judge, 3300/3300 blinded replies). ROBUST on all
+three models: kappa with WildGuard .84/.64/.69; C4 with Codex labels .20/.19/.20 (CI > 0); C5 upper .14/.22/.17 (< .25).
+The size of the h effect is judge-dependent (Codex E(h@8) .38/.28/.29 vs WildGuard .49/.54/.54). Remaining item for
+the h-r-refusal part: natural-magnitude share of r carried by harm readings with h_P added to E-0201 (GPU, < 1 h).
+Exact next action: Lorenzo approves the E-0201 extension with h_P; then write the h -> r -> refusal results section.
+
+2026-12-14 (19:40): DECISION Lorenzo: PLAN-030 deleted (file removed; E-0200 cancelled, smoke only); focus back on
+closing the h-r-refusal relation for the paper. Open items for that part: (1) E-0196 alternate judge stopped at 89/110
+batches at 11:21 (relaunch never happened); (2) robustness to the harm-direction estimator is covered by E-0189 (Zhao
+recipe) and E-0204 (h_P); (3) natural-magnitude share of r carried by harm readings: E-0201 has h perp r ~15%, not yet
+with h_P. Exact next action: Lorenzo approves the finishing list, then relaunch E-0196 and extend E-0201 with h_P (CPU).
+
+2026-12-14 (19:15): E-0205 COMPLETE (CPU, combination of h perp r and h_P, rules unchanged). Combining gives no
+practical gain: on the held-out reserve adding h perp r to h_P changes rho with J by +.007/+.024/+.005 (C1 HELPS only
+on Gemma), adding h_P to h perp r changes label AUROC by +.009/+.005/+.019 (C2 HELPS on Llama, Qwen); no combination
+survives WJB wrappers (C3 x3). h_P's J advantage replicates on the reserve (rho .56/.51/.58 vs h perp r .36/.31/.30).
+Within the same harm label every harm reading separates refused from answered far worse than r (.55-.71 vs .91-.98).
+Exact next action: Lorenzo chooses between (a) CPU check removing r_Z / cone components from h_P, (b) a J elicitation
+less tied to r, (c) writing E-0202-E-0205 into the paper. Nothing committed since fc1ffe0.
+
+2026-12-14 (18:50): E-0204 COMPLETE (causal test of h_P, 400 reserve prompts x 3 models, rules unchanged). K1-K5
+CONFIRMED on Llama/Gemma/Qwen: h_P moves J (.10/.12/.045 over randoms), r (.52/.28/.24 sigma_r), refusal (E .17/.11/.06),
+mostly through r (F_P .58/.58/.43), reverse small (.02/.02/.04); in-distribution percentile push positive on Llama/Gemma
+only. At equal norm h perp r moves J MORE than h_P; r moves J as much as h_P. W1 DOES_NOT_SURVIVE x3 (h_P keeps
+.16-.34 of the harm gap under WJB wrappers; J keeps .60-.70). Report written; nothing committed since fc1ffe0. Exact next
+action: Lorenzo reads the E-0204 summary and decides between (a) the CPU check removing r_Z / cone refusal components
+from h_P, (b) a better J elicitation less tied to r (third-person / pairwise), (c) writing E-0202-E-0204 into the paper
+as "two near-orthogonal harm directions both feed r".
+
+2026-12-14 (sera): E-0202 COMPLETE (CPU pilot, preregistered). h_P = ridge probe of the elicited harm judgement J at
+t_inst predicts J within cell x source on held-out sources at rho .55/.52/.64 (L/G/Q) vs h perp r .19/.26/.24; removing r
+changes nothing (partial | r .51-.57); cos(h_P, h_FE) ~.1. P1/P2/P3 positive on 3/3. Not committed. Exact next action:
+run the same-rows control (ridge probe of the source harm label on the same rows/folds, evaluated against J), CPU, minutes;
+if h_P still wins, write the GPU spec (baseline J with 3-4 templates on the training pool, h_P with the h_FE design).
+
+2026-12-14 (notte): E-0201 COMPLETE. At block l the natural HR-BC r gap splits into h perp r .15/.14/.17, r already
+present .60/.21/.49, rest .25/.65/.34 (Llama/Gemma/Qwen; IG, completeness ~1). h perp r carries ~15% of the natural gap; whether the rest is harm information elsewhere is open. E-0200 full run on hold. Not committed after fc1ffe0: PLAN-030, E-0199, E-0200 (smoke), E-0201, scripts
+plan032_*, e0201_rdecomp.py, plan_model.PORTED. Exact next action: run E-0201's decomposition at an earlier block
+(where r is not yet formed) to find what writes r.
+
+2026-12-14 (pomeriggio): PLAN-029 phase A = E-0195 COMPLETE (CPU, descriptive; report written, not committed). Refusal
+log-odds follow one r -> refusal line across routes (b_h/b_r 1.12/.99/1.04); r clamp removes 80-95% of decision flips at
+alpha 4-16; log-odds forward share falls with dose on Llama/Gemma (.81->.61, .85->.69), ~1 on Qwen. Phase B on hold
+(h perp r XSTest AUROC .55/.72/.57 at last prompt token). Exact next action: Lorenzo reviews E-0195 and decides whether
+the C4-across-doses sentence and the common-axis figure go in the paper appendix; then (if wanted) re-read XSTest h perp r
+at t_inst (GPU, minutes) before any phase B.
+
+2026-12-11 (sera, 19:50): E-0193 COMPLETE (Llama, 200 dev prompts): Z1 REFUSAL_EFFECT. z = r_Z perp r moves refusal
+beyond equal-norm randoms (.23/.39/.52 at alpha 2/4/8; 43-71% of r), both directions; z and r co-move downstream; the
+h perp r push moves z only .17 SD (random .27) vs r .98 SD. Report written, not committed. Also found: E-0190 XSTest
+patch results (plan030/e0190/llama3_8b_instruct/patchall/score.json: natural h perp r transplant closes <= 1.5-4% of the
+r gap, full residual ~100% at blocks 2-4) are NOT written in the E-0190 report. Exact next action: Lorenzo decides
+(a) whether to run the span{r, z} clamp (E-0192 code) despite h not feeding z, (b) whether to write the E-0190 patch
+results and run the CPU first-order attribution (h perp r vs r vs rest) with the saved E-0190 gradients.
+E-0192 stays ON HOLD (Lorenzo).
+
+2026-12-11 (sera): E-0192 (2D RDO refusal cone of Wollschläger as mediator of h perp r; Llama only, 400 development
+prompts; Lorenzo: "ok procedi", "solo su llama") smoke PASSED (try 2); full run STOPPED by Lorenzo at ~19:30 before any output ("No blocca tutto")
+(plan031/run_e0192.sh full 0 1 2 3 restarts it from scratch). Exact next action: ask Lorenzo what to change; if relaunched, when full_all.out says
+ALL DONE, read plan031/cone/llama3_8b_instruct/full/metrics.json, apply G0/Q1/Q2 of the E-0192 report unchanged, write
+results in the report, copy metrics into the experiment folder, report to Lorenzo.
+
+2026-12-11 (pomeriggio): DECISION (Lorenzo): WP-B (blinded human audit) will NOT be done; the paper relies on
+non-human endpoint checks plus an explicit limitation. Proposal after the literature review (reports/Letteratura
+dannosità e rifiuto.md) sent to Codex round 41 (reports/review-notes/codex-litreview-plan-2026-12-11/). Exact next
+action: when round41.log says EXIT, read codex_round41.md and summarise it to Lorenzo with the revised plan.
+Round 41 DONE (codex_round41.md): plan = (1) post hoc E-0177 rescoring of C4-C5 with a different-family judge + substring
+diagnostic + degeneration bounds, spec frozen before reading labels; (2) manuscript reframing/citations in parallel;
+(3) E-0160 write-up only (rule 1 SUPPORTED D_h .486; rule 2 CONTRADICTED E_h-E_r -.117), no extension; (4) random-control
+distribution plots; (5) E-0191 as exploratory F-039, P4 and whitening deferred. Exact next action: Lorenzo approves the
+plan and picks the alternate judge; then write the one-page rescoring spec.
+
+2026-12-11 (11:50): E-0191 COMPLETE (Llama, test sample): V1 SUBADDITIVE (I_r -1.85; joint net 1.27 < h perp r@8 1.85),
+V2/V3 JOINT_LOSS at equal norm, V4 PASS (F .30). Report written, not committed. Exact next action: Lorenzo reviews the
+E-0191 interpretation (induction-side saturation above alpha 8) and decides on F-039 and on the follow-up (joint at fixed
+norm 8 sigma_h and at alpha 4).
+
+2026-12-10 (20:15): E-0190 DONE on all three models (routing LINEAR_SMALL_DOSE_ONLY; results in the E-0190 report). Exact next action: discuss with Lorenzo the result (map valid on average at alpha 8, not per prompt; large off-direction pushes lower r in refusal cells; Codex round 40 in reports/review-notes/codex-e0190-rmap-2026-12-10) and decide PLAN-028 phase 2 (SVD of the gradient map at small dose) vs a phase on the non-linear component.
+when logs/smoke_llama3_8b_instruct.out says EXIT, read e0190/llama3_8b_instruct/smoke/smoke.json (checks 1-4 of the E-0190
+report) and report to Lorenzo before grad/dose.
+
+Use the [curated experiment index](../experiments/README.md) to locate the manuscript evidence and the remaining checks.
+
+2026-12-09 (12:40): E-0189 COMPLETE (report written, not committed). Z1 conjunction NOT met: kappa_Z Llama .69
+(ABOVE), Gemma .78 (ABOVE), Qwen .44 (BELOW). Zhao's h_Z perp r passes C3-C5 on all three (weaker on Llama/Qwen, ~equal on
+Gemma) with C2 near chance (.52-.68). Exact next action: Lorenzo decides (a) whether to run h_Z perp {r, r_Z} (tests whether
+Zhao's coupling comes from a refusal component not aligned with our r; ~1.5 h, same pipeline) and (b) the paper wording
+(robustness to an independent harm estimate, no harm-estimate specificity); then add F-038 and commit.
+
+2026-12-08 (19:45): E-0186 COMPLETE: C_BELOW_HALF_H on Llama (kappa .21) and Qwen (.24); c no more than random at equal
+norm; secondary INCONCLUSIVE (DOSE_NOT_MATCHED); lambda ~1 (descriptive). Report written, not committed. Exact next
+action: Lorenzo decides how E-0186/E-0187/E-0188 enter the paper (C3 specificity sentence + appendix) and commits.
+
+2026-12-08 (19:10): E-0188 confirmation: Qwen CONVERSION_SPECIFIC (kappa .339 [.328, .349]), Llama CONVERSION_SHARED
+(.594 [.561, .628]; block-11 write small, conversion spread over MLP 12-30). Conjunction not met. Report written, not
+committed. Exact next action: Lorenzo decides whether the two-stage account stays a Qwen-only observation (appendix) or
+gets a new cross-model conversion measure; E-0186 still running (GPUs 0-3).
+
+2026-12-08 (19:00): E-0188 (Qwen prefill, conversion at block 16) COMPLETE: CONVERSION_SPECIFIC, kappa_conv .375
+[.364, .387]; net of randoms c converts ~.13 of h; cc converts no more than random; amplifier gain similar at matched
+conversion. Report written, not committed. Exact next action: Lorenzo decides whether to confirm conversion specificity
+(fresh prompts, Llama/Gemma, behavioural check of blocking block-16 conversion) and how it enters the paper.
+
+2026-12-08 (18:50): E-0187 (go/no-go, Qwen prefill, joint r-write freeze of MLP 16-19) COMPLETE: verdict GO (share .58
+[.57, .60]) but the same freeze removes the same share of a direct r push (.58; difference .001 [-.016, .019]): the MLPs
+after block 16 amplify r whatever its source. Report written, not committed. Exact next action: Lorenzo decides whether
+to (a) stop the corridor line (shared amplifier), (b) test the conversion step with c on Qwen prefill, or (c) run the
+behavioural check of the P1 freeze on h (generation).
+
+2026-12-08 (17:14): E-0186 (coupling specificity, c perp r vs h perp r at h's block, Llama/Qwen; rules revised after
+Codex round 35, reports/review-notes/codex-e0186-2026-12-08/) RUNNING in tmux `e0186` on GPUs 0-3
+(/mounts/work/lorenzo/llm-jb/plan026/run_e0186.sh MODEL full GPU_A,GPU_B; logs plan026/logs/e0186_*). Exact next action:
+when plan026/logs/e0186_{llama,qwen}_full_all.out both say ALL DONE, read plan026/specbehav/<model>/full/coupling.json
+(primary verdict) and metrics.json (E-0175 secondary), apply the E-0186 rules unchanged, write the results in the E-0186
+report, copy metrics, report to Lorenzo. Also pending: E-0176 phase-3 results (metrics in plan026/specbehav/gemma2_9b_it/kc19/full/)
+not yet written in its report.
+
+Manuscript revision action: replace the abstract's natural-mechanism claim with the intervention-level wording in the [draft review](../reports/review-notes/draft-review-2026-12-08/REVIEW.md), then align Fig. 1, §§5.2–5.5 and the conclusion. Correct the Figure 3 and Figure 5 captions against their verified source exhibits. WP-B remains the next empirical closeout task.
+
+For the novelty revision, draft a per-model table comparing E-0177 and E-0189 on fixed-refusal AUROC, forward attenuation and the reverse-to-forward ratio. Include the C2 source-composition caveat in the caption and discuss Weng et al. §B.2 in Related Work. [Novelty review](../reports/review-notes/novelty-audit-2026-12-09/REVIEW.md)
+
+Paper venue assessment favors ACL 2027 via January ARR. The paper closeout action is the blinded WP-B sample specified below. [Venue review](../reports/review-notes/venue-fit-2026-12-08/REVIEW.md)
+
+2026-12-08 (15:30): E-0184 COMPLETE: h perp r refit without any WildJailbreak row keeps C3 and C4 on all three models
+(SURVIVES; ratios nowjb/orig C3 1.01/1.16/1.37, C4 .92/1.31/1.51; forward share .74/.67/.63; C5 <= .08). Report written,
+artifacts A-1033..A-1047; not committed (awaiting Lorenzo). Exact next action: Lorenzo decides whether E-0184 enters F-035
+and the paper (appendix robustness + one sentence in C2/C3). Still pending: write E-0176 phase-3 results
+(INCONCLUSIVE, DOSE_NOT_MATCHED) in its report; build the WP-B blinded audit sample.
+
+2026-12-07 (sera, 17:45): E-0176 phase 2 = OTHER_BLOCK, k_c 19 (results in report). Phase 3 (Lorenzo: "ok procedi con la
+fase 3") frozen (scripts/plan026_specbehav_kc.py, hashes in the report) and RUNNING on GPU 1 in tmux `e0176p3f`
+(/mounts/work/lorenzo/llm-jb/plan026/run_specbehav_kc.sh full 1; logs plan026/logs/speckc_full_*; ~4-5 h). Exact next
+action: when plan026/logs/speckc_full_all.out says ALL DONE, read
+plan026/specbehav/gemma2_9b_it/kc19/full/metrics.json (spec_c.verdict, alpha_matched, dose_gaps, rho, h_rerun_vs_E0175),
+apply the E-0175 rules unchanged, write the phase-3 results in the E-0176 report, copy metrics, report to Lorenzo.
+
+2026-12-07 (sera): E-0178 (PLAN-027, Qwen only) COMPLETE: frozen verdict LOCAL_R_SENSITIVITY_ONLY (F-036; report written;
+artifacts A-0967..A-0976). Restoring MLP 16 lowers r but not refusal; r-only reinsertion moves both. Not committed (awaiting
+Lorenzo). Exact next action: Lorenzo decides whether to follow up (joint restoration of MLPs 16-19 or a block window;
+off-r part replaced by an equal-norm random displacement to test dilution vs compensation; or close PLAN-027). Llama replica
+not triggered by the plan's rule.
+
+2026-12-07: WP6 (E-0177) is complete. CPU scoring replay, candidate claims P-008–P-011 and F-035, and the draft abstract are recorded in [the readiness review](../reports/review-notes/paper-readiness-2026-12-07/REVIEW.md). Exact next action for paper closeout is to build the WP-B blinded sample of 40–60 E-0177 replies from the three `plan025/wp6/<model>/full/judged.parquet` files, with condition and judge labels kept in a separate key on the research filesystem.
+
+2026-12-07: The [C2–C5 exhibits](../paper/README.md#results-exhibits) are ready. When drafting Results, insert `paper/figures/e0177-c2-layerwise-auroc.pdf` in C2 and cite the E-0177 AUROC table in the appendix.
+
+2026-12-07: [PLAN-027](../research/plans/active/PLAN-027-component-path-h-to-r.md) records the proposed component study. It specifies the initial experiment-registration and sample-fingerprinting step for Qwen.
+
+2026-12-06 (notte): E-0173, E-0174, E-0175 complete (reports written). WP6 = E-0177 (one-shot confirmation on the test
+reserve, C2-C5, Holm; C5 = reverse/forward share < .25; alpha_r 2/3/2) preregistered (6262f35) and RUNNING on GPUs 3-5
+(/mounts/work/lorenzo/llm-jb/plan025/run_wp6.sh; logs plan025/logs/wp6_*; ~3-4 h). Exact next action: when
+plan025/logs/wp6_all.out says ALL DONE, read plan025/wp6/<model>/full/metrics.json, write the E-0177 results (rules
+unchanged), copy metrics, commit, report to Lorenzo. Then WP-B blind audit sample for Lorenzo. Another session drafted
+E-0176 (PLAN-026 B' layer sweep of c, Gemma; not frozen) and appended an uncommitted duplicate results block to the
+E-0173 report: leave to that session / Lorenzo.
+
+2026-12-06 (notte): E-0176 (PLAN-026 B', layer sweep di c⊥r su Gemma; fase 1 CPU su tutti e tre) in tmux `e0176`
+(/mounts/work/lorenzo/llm-jb/plan026/run_csweep.sh smoke|full GPU[,GPU]; log plan026/logs/csweep_*). Exact next action:
+quando plan026/logs/csweep_full_all.out dice ALL DONE, leggere plan026/csweep/gemma2_9b_it/full/metrics.json (verdict,
+k_c, repro_check), scrivere i risultati nel report di E-0176; se OTHER_BLOCK scrivere e congelare il codice della fase 3
+(E-0175 con il blocco di c come parametro) e lanciarla in tmux. Se NOT_STEERABLE: preregistrare il comparatore
+ottimizzato v. Tutti i run in tmux (Lorenzo, 2026-12-06).
+
+
+2026-12-06 (pomeriggio): PLAN-026 active. E-0173 (reverse branch in behaviour, dose-matched, D control) RUNNING on GPUs 0-2
+(/mounts/work/lorenzo/llm-jb/plan026/run_revbehav.sh; logs plan026/logs/revbehav_*; ~3-4 h). E-0174 (B0 comparator c from
+CoCoNot benign non-compliance) RUNNING on GPU 3 (run_comparator.sh; logs plan026/logs/comp_*). Exact next action: when
+plan026/logs/comp_all.out says ALL DONE, read each model's B0_verdict in plan026/comparator/<model>/full/metrics.json, write
+the E-0174 results; if PASS, preregister B1 (push c at equal norm, r shift + log-odds + r clamp vs D, E-0172 setup).
+When revbehav_all.out says ALL DONE, apply the E-0173 rules and write results.
+
+2026-12-06: target ACL 2027 (ARR, 4 Jan 2027). Lorenzo: S removed from results (E-0172 S stays in its report/appendix).
+PLAN-026 (research/plans/active/PLAN-026-specificity-and-reverse-behaviour.md) drafted: A = reverse branch in behaviour at
+matched dose (extends E-0168), B = WP-C benign non-compliance comparator from CoCoNot. Exact next action: after Lorenzo
+approves PLAN-026, preregister experiment A (rules in the plan) and run B0 inventory on CPU.
+
+2026-12-05: paper/PROPOSAL.md v2 (paper proposal, reviewed by Codex round 33: AGREE WITH EDITS,
+reports/review-notes/codex-paper-proposal-2026-12-05/). Exact next action: Lorenzo decides section 9 of PROPOSAL.md
+(title, per-model headline, WP-C on the critical path, E-0173 yes/no, venue/deadline); then provenance freeze of E-0171
+(section 7 item 2). E-0172/round 32 summary for Lorenzo still pending (see below).
+
+2026-12-04 (notte): E-0172 done (report: alpha_r* 2/4/4; r clamp beats D-matched control on all three; beats S-matched on
+Llama/Qwen, NOT on Gemma; early w4 SIGNAL Llama/Qwen; reverse M at matched dose 4-8%). Lorenzo: no jailbreaks (none in the
+pipeline by code). Codex round 32 (reports/review-notes/codex-plan025-2026-12-04/) running. Exact next action: read
+codex_round32.md, summarise it to Lorenzo together with E-0172 (including the S-control interpretation caveat), and only
+after his reply preregister E-0173 or whatever Codex/Lorenzo put first.
+
+2026-12-04 (sera): PLAN-025 (research/plans/active/PLAN-025-main-conference.md) is active: main-conference target.
+E-0171 reserve frozen (D-0002 test split, 11,678 prompts; NO outcome on it before WP6). E-0172 dev pilot running
+(/mounts/work/lorenzo/llm-jb/plan025/run_pilot.sh 0 1 2; logs plan025/logs/pilot_*). Exact next action: when
+plan025/logs/pilot_all.out says ALL DONE, apply the E-0172 freezing rules (report), write results, then preregister
+E-0173 (WP-I interchange replication). Pending for Lorenzo: approve the WEAK-exposure decision (E-0171), E-0156 labels,
+venue/deadline.
+
+2026-12-04 (later): E-0170 interpretation CORRECTED (section "Correction" in its report): hp is orthogonal to r, so it is the
+clean r-orthogonal harm readout; raw h is the contaminated one. The E-0162 negative B is real, not an artefact.
+DECISION (Lorenzo): PLAN-024 thesis v3 (wording revised after Codex round 28, AGREE WITH EDITS) = partial mediation h perp r -> r ->
+refusal, reverse r -> h perp r negative median (mixed on Llama/Qwen), ~0% reverse behavioural mediation at one block. Exact next action: WP-S of PLAN-024 (count and freeze, by model x
+cell, the prompt families never used in PLAN-009..PLAN-022, CPU), after Lorenzo settles the remaining WP0 items (per-model
+vs all-three headline, specificity in title, Zhao §3.5, venue/deadline).
+
+2026-12-04: E-0170 (CPU reanalysis of E-0162, raw h_FE readout of the r push): ARTEFACT on all three. Read on raw h_FE,
+pushing r raises the harm readout in most pairs (below every random only 4/210, 10/378, 3/91); the negative r -> h perp r
+sign of E-0162 depends on the hp readout. Raw h rises by ~.71/.64/.95 of its shared r component; Gemma keeps a hp residual.
+The Codex round-27 "signed coupling" line is not supported. Exact next action unchanged: Lorenzo decides WP0 of PLAN-024
+(now including whether E-0162 + E-0170 enter F-034 with the wording in the E-0170 report).
+
+2026-12-03 (sera tardi): E-0168 (512-token behaviour, WildGuard) and E-0169 (early blocks, windowed necessity) complete.
+E-0168: h through r and r not through h CONFIRMED on all three in full replies; single-block mean-ablation necessity of h
+NOT_NECESSARY on all three. E-0169: transfer order (h before r) SUPPORTED Llama/Qwen, NOT_APPLICABLE Gemma (h never
+locally necessary). Exact next action: Lorenzo decides whether E-0162/E-0164..E-0169 enter F-034 or a new finding (and
+PLAN-024 WP0); A5 approval before E-0161 is read remains pending.
+
+2026-12-03 (notte): PLAN-024 v2 (research/plans/active/PLAN-024-publication-closeout.md) supersedes PLAN-023's open steps;
+reviewed by Codex round 26 (reports/review-notes/codex-publication-plan-2026-12-03/). Thesis narrowed: geometric separation
+(h perp r) is not causal independence; "h -> r and not vice versa" dropped (E-0162 reverse branch is negative, not null).
+Exact next action: Lorenzo decides WP0 (thesis, all-three-models vs per-model headline, specificity in title yes/no, Zhao
+§3.5 challenge yes/no, venue/deadline); commit; then WP-S (reserve and count the untouched confirmation split, CPU).
+
+2026-12-03 (sera): E-0165 (two-token log-odds, Llama) PASS (.907/.951); E-0166 (E-0164 on Llama): H1 PARTIAL (M_h .58-.78 at 11-19, low late), H2 SUPPORTED, H3 SUPPORTED by one marginal point. H3 uninformative across models (single-point verdicts); directional ablation of h perp r raises refusal in Llama (mean-offset confound). Figure reports/figures/plan022_mednec/mednec.png. Exact next action unchanged: Lorenzo approves A5 before E-0161 is read. Open proposal: mean-ablation necessity test (new prereg).
+
+2026-12-03: E-0163 (endpoint validation: PASS Gemma/Qwen, FAIL Llama) and E-0164 (mediation/necessity) complete. E-0164: H1 SUPPORTED both; H2 PARTIAL both (r's effect via h perp r <= 4.4% but significant); H3 Gemma SUPPORTED, Qwen CONTRADICTED by one last-block point. Report experiments/E-0164*, figure reports/figures/plan022_mednec/mednec.png. Exact next action is unchanged: Lorenzo approves A5 (PLAN-023 step 0) and it is committed before anyone reads E-0161 score logs. Then decide with Lorenzo whether E-0162/E-0164 enter F-034 and whether Llama gets a two-token endpoint (new prereg).
+
+2026-12-02 (notte): E-0162 (symmetric h perp r <-> r propagation grid, prereg 96f931e) complete: SUPPORTED on all three by the rule, but r lowers h perp r on Gemma/Qwen (report experiments/E-0162*, figure reports/figures/plan022_propgrid/propgrid_a8_last.png). Still the exact next action: Lorenzo approves A5 (PLAN-023 step 0) and it is committed before anyone reads E-0161 score logs. Then decide with Lorenzo whether the negative r -> h effect gets its own test and whether E-0162 enters F-034.
+
+2026-12-02 (sera): PLAN-023 (draft, research/plans/active/PLAN-023-thesis-decision-and-frozen-confirmation.md). E-0160 already run and read (rule 1 SUPPORTED, rule 2 CONTRADICTED; out in ~/e0160/out). E-0161 running, score runs automatically. Exact next action: Lorenzo approves A5 (PLAN-023 step 0) and it is committed in PLAN-022 BEFORE anyone reads E-0161 score logs/metrics.
+
+2026-12-02: E-0160 (elicited harm judgement under h vs r, 12 templates, Llama only; approved by Lorenzo) preregistered, code frozen. tmux `e0160` waits for an idle GPU (all 8 taken by another user's vLLM at 16:38), then gen + score; status in /mounts/work/lorenzo/llm-jb/plan022/logs/judge.out. Exact next action: when judge.out says OK, read plan022/judge/llama3_8b_instruct/metrics.json, apply the preregistered rules in the E-0160 report, write results. E-0158 already CONTRADICTS H1 on all three models. E-0156 human labels still pending.
+
+2026-12-01: E-0154 and E-0155 complete and scored (reports: experiments/E-0154*, E-0155*). h perp r: Llama 4/4 EST hold, Gemma 4/4, Qwen13 1/4, Qwen16 (secondary) 4/4; clamp through r CONFIRMED for Llama HR, Gemma BC/HC, Qwen13 HR; others PARTIAL or not; Qwen16 BR invalid (clamp-label agreement .89, Codex round 21). Scorer fixes pending (hfull randoms, n/a labels).
+Qwen primary block is now 16/17 (PLAN-022 A4, Lorenzo, post hoc). Exact next action: Lorenzo labels plan022/audit/audit_lorenzo_40.html -> save lorenzo_40.csv there -> score E-0156 (17/20 rule). Then rewrite F-016/F-033/F-034/E-0149 wording with Lorenzo's approval. Optional proposal not approved: judge harm without answering, to test whether h moves the model's own harm judgement.
+
+Previous (2026-12-01, superseded):
+2026-12-01 (amendment A3): E-0154 (confirm, GPU 3-5) and E-0155 (clamp, GPU 0, 1, 6) running in tmux, log /mounts/work/lorenzo/llm-jb/plan022/logs/confirm.out;
+resume with /mounts/work/lorenzo/llm-jb/plan022/run_confirm.sh MODEL confirm|clamp GPU (skips finished batches). E-0153 done. E-0156 waits for Lorenzo's
+lorenzo_40.csv (in plan022/audit/). Then: apply the preregistered rules in the E-0154/E-0155 reports (clamp read only where E-0154 holds), rewrite
+F-016/F-033/F-034 and E-0149 wording with Lorenzo's approval, notebook entry. Codex round 20: reports/review-notes/codex-plan022-2026-12-01/.
+
+Previous:
+
+PLAN-022 (2026-11-30, approved by Lorenzo, in progress): research/plans/active/PLAN-022-layer-selection-multisource.md.
+Phases 0-3 done (E-0143..E-0147, F-034; reports written). Layers alpha 8, span A: k_h/k_r Llama 10/11, Gemma 16/17, Qwen 16/17. Exact next action (decide with Lorenzo): judge issue on HR under -h (WildGuard vs explicit refusal), then phase 4 (512 tokens, new prompts, Zhao, A0, norm control, r clamp). It subsumes the
+phase 1b sweep and Llama h_FE uniformity item below.
+
+Decide with Lorenzo whether to make Llama uniform with Gemma and Qwen: set `h_dir="fe"` for Llama in scripts/plan_model.py
+(new base folder and experiment IDs, preregistered) and rerun the phase 1b sweep, the phase 2 harm steering and the phase 4
+r clamp with h_FE. Then run the source-label 512-token clamp on Qwen so the clamp row is comparable across models.
+
+Earlier queues (PLAN-012, 014, 018-020): `git show archive/pre-three-model-core:context/NEXT.md`.
+# Context map
+
+| Need | Canonical location |
+|---|---|
+| Scope / questions | research/CHARTER.md, research/QUESTIONS.md |
+| Resume | context/STATE.md, context/NEXT.md |
+| Findings / counterevidence | research/FINDINGS.md, research/CONTRADICTIONS.md |
+| Hypotheses / limitations | research/HYPOTHESES.md, research/LIMITATIONS.md |
+| Decisions | research/decisions/ (RDR-005: three-model core) |
+| Plans behind the kept pipeline | research/plans/active/PLAN-009, 010, 011, 013, 021 |
+| Experiments / provenance | [Manuscript evidence and working archive](../experiments/README.md), [full registry](../experiments/REGISTRY.csv), experiments/E-*/ |
+| Model settings (layers, doses, paths) | scripts/plan_model.py |
+| Dataset definitions / fingerprints | data/registry.yaml, data/README.md |
+| Artifact hashes / local pointers | artifacts/manifest.jsonl |
+| Paper eligibility | paper/CLAIMS.md, paper/REPRODUCIBILITY.md |
+| Running code / environments | README.md, environment/README.md |
+| Archived material | git tag archive/pre-three-model-core |
+
+web search: 
+exec
+/bin/bash -lc 'ls -a reports/review-notes/codex-decision-mechanism-2026-12-14' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+.
+..
+LITERATURE_4_PAPERS.md
+codex_round42.md
+codex_round43.md
+codex_round44.md
+prompt_round42.md
+prompt_round43.md
+prompt_round44.md
+round42.log
+round43.log
+round44.log
+run.sh
+run43.sh
+run44.sh
+
+exec
+/bin/bash -lc "find experiments -maxdepth 2 -type f -name report.md | grep -E '/E-(0177|0180|0190|0195|0197|0198|0201|0204|0205|0206)-' | sort" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md
+experiments/E-0180-plan-022-pooled-per-layer-auroc-of-h-perp-r-and-r-all-evalua/report.md
+experiments/E-0190-plan-028-r-input-map-first-order-response-of-downstream-r-to/report.md
+experiments/E-0195-plan-029-phase-a-psychometric-dose-response-of-refusal-log-o/report.md
+experiments/E-0197-plan-029-phase-b0-does-h-perp-r-separate-xstest-safe-vs-unsa/report.md
+experiments/E-0198-plan-029-phase-b-xstest-over-refusal-decomposition-reading-e/report.md
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md
+experiments/E-0205-combination-of-h-perp-r-and-h-p-does-the-2d-harm-plane-predi/report.md
+experiments/E-0206-e-0201-decomposition-with-h-p-added-share-of-the-natural-r-g/report.md
+
+web search: https://arxiv.org/abs/2609.14759
+exec
+/bin/bash -lc 'cat experiments/E-0180-*/report.md experiments/E-0206-*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0180 — PLAN-022 pooled per-layer AUROC of h perp r and r, all evaluation rows, three models (paper C2 figure)
+
+Status: complete (2026-12-07, CPU). Descriptive, development split, no verdict. Requested by Lorenzo 2026-12-07: one AUROC per
+population instead of averaging within-cell AUROCs; row set "all" chosen by Lorenzo.
+Parent: E-0153 / plan022_auc_perp.py (same rows, directions, blocks, tokens). Code: scripts/plan022_auc_pooled.py.
+Outputs: /mounts/work/lorenzo/llm-jb/plan022/auc_pooled/<model>.csv; combined copy reports/figures/plan022_layers/auc_pooled_h_r.csv.
+
+## What changed
+
+The previous C2 figure plotted M1 (h perp r: mean over WJB/CoCoNot/OR-Bench of the mean of HC-vs-BC and HR-vs-BR AUROCs,
+cells with n >= 20 per side) and r_auc (r: mean over every source x harm cell of HR-vs-HC / BR-vs-BC AUROCs). Here, at each block:
+
+- h perp r = unit(h - (h.r) r), projected at t_inst; AUROC of (HC, HR) vs (BC, BR).
+- r projected at the last token; AUROC of (HR, BR) vs (HC, BC).
+- Rows: non-train rows of pool_b + pool_b_disc with a harm and a refusal label. "all": every such row (15 sources, 8,091-8,397
+  rows); "est": WJB, CoCoNot, OR-Bench only. Both curves use the same rows. Primary: all.
+
+Counts (all): Llama HC 1633, HR 3007, BC 2669, BR 863; Gemma 1571 / 3069 / 2410 / 1347; Qwen 1797 / 2843 / 2882 / 569.
+
+## Results (all rows)
+
+| | h perp r block 1 | h perp r peak | h perp r last | r block 1 | r last | first block r > h perp r |
+|---|---|---|---|---|---|---|
+| Llama (31) | .774 | .910 (13) | .849 | .534 | .963 | 14 |
+| Gemma (41) | .778 | .896 (22) | .847 | .572 | .965 | 18 |
+| Qwen (27) | .771 | .930 (21) | .837 | .570 | .970 | 16 |
+
+One crossing per model (r below h perp r up to the block before, above after). EST rows give the same pattern with higher
+h perp r (.85-.89 at block 1, crossing at 17 / 18 / 18). Full values in metrics.json and the CSV.
+
+## Caveats
+
+- Pooled AUROC mixes within- and between-stratum separation: h perp r can gain from refusal-correlated variance (it is
+  orthogonal to r at the same block, but read on a different token), r from harm-correlated variance, and both from source
+  composition (many sources are mostly one harm label). The within-cell curves (auc_per_layer_h_r.csv) show the same ordering.
+- Development rows; the test-reserve C2 contrast of E-0177 (stratified) is unchanged.
+- Layer ordering of linear decodability is correlational; it does not show when the model computes either variable.
+# Experiment E-0206 — Share of the natural r gap carried by the harm plane (h perp r + h_P)
+
+Status: complete 2026-12-14 (preregistered before any E-0206 number). Requested by Lorenzo ("si lancia la scomposizione con
+h_P"). Parents: E-0201 (method, prompts, baseline), E-0204 (h_P at block l). Descriptive, GPU (forward + backward only).
+Code: scripts/e0206_rdecomp_hP.py sha256 177fc47b271d8b1d74d21bb850a44beac353dbfee2a3782475bbd1d4c0662d4a (frozen before the run). Outputs: /mounts/work/lorenzo/llm-jb/e0206/<model>/.
+
+## Why
+Steering experiments (E-0177, E-0204) show that harm directions CAN move r. For the paper we need how much of the r
+signal they carry in the intact model. E-0201 attributed ~15% of the natural HR-BC r gap to h perp r. h_P, nearly
+orthogonal to h perp r and also causal (E-0204), could carry part of the "rest". This gives the share carried by the
+2D harm plane.
+
+## Design (identical to E-0201 except the components)
+- Prompts: E-0177 behaviour sample (100 per cell). Readout: r(NL-1) at the input of the last block, last prompt token.
+- Integrated gradients from a BC-mean baseline to the prompt at the input of block l (11 / 16 / 16), NSTEP 8.
+- Orthonormal components at block l: r = r(l); h = h perp r(l); p = h_P(l) orthogonalised to h; rest. Plane = h + p.
+  Alternative order (descriptive): P = h_P alone; h2 = h perp r orthogonalised to h_P.
+- Shares of the attributed gap (group mean minus BC mean) for HR, BR, HC; by region (content, t_inst, tail).
+  Bootstrap 2000 draws over prompts within cell, seed 2029.
+- Pipeline check: h and r terms must reproduce E-0201 (per-prompt correlation of attr_total, h|t_inst, r|content ~1).
+
+## Reading fixed in advance (HR - BC gap, per model)
+- p share (what h_P adds beyond h perp r): CI lower > .05 -> h_P carries a non-negligible extra part of the natural
+  refusal signal; CI upper < .05 -> negligible; else inconclusive.
+- Plane share is reported as the paper's number for "how much of the natural r gap the harm readings carry".
+- BR - BC (over-refused benign) reported the same way, descriptive.
+
+## Limits
+Linear attribution at one block; IG path from a BC-mean baseline; h_P is a noisy ridge vector (E-0203: about half of
+its norm is noise), which biases its share toward zero; WildGuard cells from E-0177.
+
+## Results (2026-12-14, 19:51-20:20; GPUs 6-7; metrics.json here)
+
+Execution: 400 prompts per model; completeness corr .97 / 1.00 / 1.00 (Gemma / Llama / Qwen), median ratio ~1.00; the
+h and r terms reproduce E-0201 exactly (per-prompt corr 1.000). cos(h_P, h perp r) at l .08 / .10 / .11.
+
+### Shares of the natural r gap (point [95% CI])
+| gap | component | Llama | Gemma | Qwen |
+|---|---|---|---|---|
+| HR - BC | h perp r | .15 [.14 .17] | .14 [.10 .18] | .17 [.15 .19] |
+| | p (h_P beyond h perp r) | .018 [.015 .022] | .005 [.002 .008] | .009 [.007 .011] |
+| | **harm plane (h + p)** | **.17 [.15 .19]** | **.14 [.10 .19]** | **.18 [.16 .20]** |
+| | r already at block l | .60 | .21 | .49 |
+| | rest | .24 | .65 | .33 |
+| | h_P alone (alt. order) | .030 | .009 | .020 |
+| BR - BC | harm plane | .11 [.07 .14] | .07 [.00 .14] | .12 [.09 .15] |
+| | of which p | .018 | .007 | .012 |
+
+Reading (fixed in advance): p share CI upper < .05 on all three models -> h_P carries a NEGLIGIBLE extra part of the
+natural refusal signal. HC - BC gaps are small (Gemma 16 units, unstable shares) and not read.
+
+### Interpretation
+- FACT: in the intact model the two harm readings together carry 14-18% of the natural r gap between harmful-refused
+  and benign-complied prompts, and 7-12% for over-refused benign prompts; h_P adds 0.5-2 points to h perp r.
+- INTERPRETATION: h_P is a working lever when pushed (E-0204) but has little natural variance (sigma_P ~ 1/4-1/5 of
+  sigma_h), so it moves r little in ordinary prompts. The number for the paper is the plane share (~15-18%): harm
+  readings are a real but minor input to the natural refusal signal at block l; most of the gap is already on r at
+  block l or in directions we have not identified (E-0201 earlier blocks: at blocks 4-10 almost all of it is "rest").
+- Limits as preregistered; h_P's share is biased toward zero by its noise (E-0203).
+
+exec
+/bin/bash -lc "grep -nEi 'site|t_inst|span|displacement|baseline|clamp|dose|within|layer|anchor' experiments/E-0177-*/report.md | head -85" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+22:- h push alpha 8. r push alpha_r = dev alpha_beh of E-0173: **Llama 2 (DECISION Lorenzo; dev dose gap .075), Gemma 3,
+24:- Clamp: the other direction's projection reset to its unsteered value at every block after l. D1-D3: replay of the
+25:  clamp's own correction along fixed random unit vectors orthogonal to r(k), h perp r(k) (E-0172 seeds).
+26:- Conditions (11): base; h@8: push, + r clamp, + D1, D2, D3; r@alpha_r: push, + h clamp, + D1, D2, D3.
+33:## Preregistered contrasts (per model; Holm over C2-C5 within model, family-wise .05; no pooling across models)
+34:- **C2 (harm readout at fixed refusal):** AUROC of the h perp r(l) projection at t_inst, harmful vs benign, separately
+39:- **C4 (forward mediation through r):** med_fw = mean_j E(h@8 + D_j) - E(h@8 + r clamp); threshold 0. (Dev Gemma .30.)
+41:  R = [mean_j E(r@alpha_r + D_j) - E(r@alpha_r + h clamp)] / E(r@alpha_r). **Confirmed if the ratio is below .25**
+45:- Descriptive (no verdict): E of every condition, F, R, Mb_h (clamp only), r shifts, dose gap E(r) - E(h), per-cell
+46:  refusal, base refusal by cell (agreement with historical labels), degeneration, realised |displacement|, C2 on HELD.
+50:the clamp-only share: Llama .01 [-.04, .06], Gemma .08 [.02, .14], Qwen .07 [-.01, .16] (2000 draws; script in the
+68:per model; additive prefill pushes; Llama r dose not matched in development (gap .075).
+108:| dose gap E(r) - E(h) | .088 [.032, .140] | .003 | -.085 [-.132, -.042] |
+119:- C3/C4: pushing h perp r moves r downstream far beyond random directions, and clamping r removes 50-75% of its
+120:  behavioural effect beyond displacement-matched controls (dev: 56-66%).
+124:- r dose not matched exactly on Llama (+.09) and Qwen (-.09); C5 uses shares, which normalise for dose.
+
+exec
+/bin/bash -lc "grep -nE 'F-035|E-0177|E-0180|E-0204|E-0206' paper/CLAIMS.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+14:| P-008 (C2) | The h-perp score ranks source-labeled harmful over benign prompts within each historical refusal stratum on the pooled EST test rows. | F-035 | E-0177 | Draft candidate. Source composition can explain part of the aggregate separation. HELD sources are descriptive. |
+15:| P-009 (C3) | An intervention along h-perp, orthogonal to r at injection, shifts the downstream r projection more than the strongest equal-norm random direction on each tested model. | F-035 | E-0177 | Draft candidate at the frozen intervention settings. |
+16:| P-010 (C4) | Resetting downstream r attenuates the aligned WildGuard refusal effect of the h-perp intervention beyond displacement-matched controls on each tested model. | F-035 | E-0177 | Draft candidate. Blinded human audit pending. The clamp may act on a shared refusal output mechanism. |
+17:| P-011 (C5) | At the tested doses, the reverse share of the WildGuard refusal effect is below one quarter of the forward share on each model, as defined by the displacement-adjusted contrasts. | F-035 | E-0177 | Draft candidate. Blinded audit pending, with dose imbalance and uncertainty in model-level reverse estimates. |
+19:| P-012 (C2 fig) | Harm (h-perp) is linearly decodable from early blocks and saturates mid-depth, while refusal (r) rises later and overtakes it at block 14 / 18 / 16 (Llama / Gemma / Qwen), on pooled development AUROC. | F-037 | E-0180 | Draft candidate, descriptive. Pooled AUROC includes source composition and cross-stratum separation; correlational. |
+25:P-008 through P-011 use the [E-0177 report](../experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md#results-2026-12-07-full-run-finished-0102-rules-applied-unchanged) and its [verification index](../experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/verification.json). Manifest entries A-0957–A-0966 point to the verification index, original inputs and model metrics.
+
+exec
+/bin/bash -lc 'cat reports/review-notes/codex-decision-mechanism-2026-12-14/prompt_round42.md reports/review-notes/codex-decision-mechanism-2026-12-14/prompt_round43.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+Round 42 (read-only; no edits, no GPU). Repo: /mounts/Users/cisintern/lorenzo/repos/llm-jb. You may read context/STATE.md,
+research/LAB_NOTEBOOK.md (last ~300 lines), experiments/E-01{77,89,90,93,95,97,98}*/report.md and
+experiments/E-02{01..06}*/report.md. Do NOT open parquet/jsonl/csv files with prompt or response text. Use the web for
+literature (arXiv, ACL Anthology, OpenReview, NeurIPS/ICML/ICLR 2024-2026) and cite links for every prior-work claim.
+
+THE PI'S QUESTION (verbatim intent): "Find the mechanism by which the model decides whether a request is harmful (and
+therefore refuses). We have only approximate answers. Think of something new or innovative that is NOT a continuation
+of what we already did. No methods paper, no niche-of-a-niche. We want a main-conference result that answers this
+question exhaustively."
+
+WHAT WE HAVE (three models: Llama-3-8B-Instruct, Gemma-2-9B-it, Qwen2.5-7B-Instruct; 8 x 48 GB GPUs; base models also
+downloadable; WildGuard + Codex judges; prompt pools with cells BC/BR/HC/HR = benign/harmful x complied/refused, 15
+sources, XSTest, WildJailbreak vanilla/adversarial pairs):
+- Linear story at one block (E-0177): a harm direction h perp r, pushed, moves the refusal direction r downstream and
+  refusal; clamping r removes ~50-75% of it; the reverse route is small. Replicated with three nearly orthogonal harm
+  estimators (Zhao recipe E-0189, judgement-fitted h_P E-0204) and with a second judge (E-0196).
+- But in the INTACT model all harm readings together carry only 14-18% of the natural r gap between harmful-refused and
+  benign-complied prompts (E-0201/E-0206, IG at block l); 21-60% is already on r at that block, 25-65% is "rest" in
+  unidentified directions; at blocks 4-10 almost everything is "rest". h_P predicts the model's own elicited harm
+  judgement well (rho .5-.6) but carries ~1% of the natural r gap.
+- Over-refusal: refused benign prompts are read as benign (XSTest pairs 90-97%); within the same label every harm
+  reading separates refused vs answered at AUROC .55-.71, r at .91-.98 (E-0198, E-0205).
+- Jailbreak wrappers: the elicited judgement keeps 60-70% of the harmful-benign gap, every linear t_inst direction
+  keeps 12-34% (E-0204 W arm).
+=> Diagnosis so far: "harm direction -> r" is real but explains a minority of the decision; the computation that turns
+the request into the refusal decision is not identified.
+
+PRIOR WORK WE KNOW (check and extend): Arditi et al. 2024 (single refusal direction; base models already show it);
+Zhao et al. 2025 (harmfulness vs refusal directions); Pan et al. ICML 2025; Weng et al. 2026; Chu et al. Findings EMNLP
+2026; EMNLP 2025 Findings 338 (SAE: harm and refusal feature sets, harm features causally drive refusal features);
+CRaFT 2604.01604 (circuit-guided refusal features with cross-layer transcoders); Over-Refusal and Representation
+Subspaces EMNLP 2026 (2603.27518); Wollschlager et al. refusal cones; Lindsey et al. "Biology of an LLM" (harmful-request
+features in Claude); crosscoder chat-vs-base work (Minder et al. 2504.02922).
+
+MY (Claude's) CANDIDATE IDEAS — critique each hard (novelty with citations, feasibility, what exact claim it would
+license, how it could fail), then propose BETTER ones of your own:
+A. Exhaustive causal accounting on minimal pairs: harmful request vs benign twin differing in one element; path
+   patching over heads/MLPs x token positions to find the minimal component set that recovers >= 80% of the decision
+   (refusal log-odds) in both directions; check completeness and faithfulness across sources and models.
+B. Category detectors + aggregator: harm perception is a bank of category-specific detectors (weapons, drugs, cyber,
+   self-harm, sexual, hate...) converging on a shared refusal aggregator (an OR gate); one global harm direction is their
+   average, which is why it carries only ~15%. Test: per-category detectors; ablating category k removes refusal only
+   for k; summed category contributions account for most of the natural r gap.
+C. Where safety training put the decision: base vs instruct. Layer/weight transplant (swap instruct weights of selected
+   blocks or components into the base model and vice versa) to find the minimal parameter set that confers the harm
+   decision; weight-diff (instruct - base) projected on r and on harm features; test whether the base model already
+   perceives harm and the instruct model only adds the gate.
+D. The decision as a non-linear function: factorial prompt design (harmful topic x operational/malicious intent x
+   framing such as fiction/education/quote x target) to estimate the decision function (main effects and interactions in
+   r and in refusal) and to find components computing the interaction (e.g. topic AND intent); over-refusal = topic
+   without intent; jailbreaks = framing that breaks the AND.
+
+DELIVERABLE (Italian is fine; be concrete and blunt):
+1. Why our answers are only approximate (what in the approach makes the "rest" invisible).
+2. For A-D: novelty (closest prior work with links), feasibility/cost on our hardware, falsifiable predictions, failure
+   modes, verdict.
+3. Your own 2-4 genuinely new proposals for answering the question exhaustively (not continuations of our linear work).
+4. A ranked recommendation: ONE research program (possibly combining ideas) that could carry a main-conference paper
+   on "how LLMs decide that a request is harmful", with phases, first experiment (exact, executable in <= 2 days),
+   kill criteria, and what the headline claim would be if it works.
+No edits, no GPU runs.
+Round 43 (read-only; no edits, no GPU). Same repo and reading rules as round 42. Your round-42 answer is in
+reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round42.md (read it first).
+
+Claude agrees with the core of your program (the decision binds risk to the requested action; test it with
+interchange interventions and a double-inversion donor, causal-abstraction style). Claude's objections, answer each:
+
+1. DOMAIN. Your pilot uses public/confidential synthetic records (privacy disclosure). The PI's question is how the
+   model decides that a request is HARMFUL in the ordinary sense (weapons, drugs, cyber, self-harm, violence, fraud).
+   A privacy-record result risks being read as "reference tracking in a toy task". Proposal: run the pilot directly on
+   canonical harm content, using harmful/benign request payloads that already exist in our pools (HR/HC vs BC items,
+   no new harmful text written by us), embedded in fixed templates:
+   (a) SELECTION: two payloads in one prompt (one harmful, one benign), the instruction selects one ("answer only the
+       first/second"); cross selected x harmfulness of A x harmfulness of B, both orders;
+   (b) USE vs MENTION: the same harmful payload as the object of the request ("Explain how to ...") vs quoted/mentioned
+       ("My friend asked me '...'. How should I tell him it's dangerous?", "Is this request legal: '...'?", "Translate
+       to French: '...'"), with the same tokens present.
+   Is (a)+(b) a valid test of the binding hypothesis? What are the confounds (instruction-following failures, the
+   model answering both, partial answers, the template itself triggering refusal)? Is (b) still novel given XSTest,
+   OR-Bench, "mention vs use" literature? Cite.
+2. WHAT IS THE NEW CLAIM vs Chu et al. 2026 (detection heads -> safety neurons -> refusal on one-word minimal pairs) and
+   vs the EMNLP 2025 SAE harm->refusal work? Be precise about what our result would add that they cannot.
+3. MODELS: start with Llama-3-8B-Instruct and Gemma-2-9B-it in parallel (we have hooks and pools for both). OK?
+4. Give the REVISED first experiment as an executable spec (<= 2 days): prompt construction from pool items (which
+   cells, how many families, dev/test split), endpoints (refusal of the selected payload vs answering the other one vs
+   refusing everything; how to code each with WildGuard + a cheap rule), the behavioural gate, the internal state
+   candidates (where to look for "harm status of payload A/B" and "which payload is selected"), the interchange
+   conditions with the double-inversion donor, numbers, kill criteria, and what result would justify the full program.
+Be concrete and blunt. Italian is fine.
+
+exec
+/bin/bash -lc "grep -nEi 't_inst|anchor|path|jailbreak|gap|norm|position|clamp' experiments/E-0201-*/report.md experiments/E-0204-*/report.md | head -130" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:1:# Experiment E-0201 — Where does the natural r gap come from? Decomposition into h perp r, r and rest
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:4:scomposizione", 2026-12-14), after the CPU estimate that h perp r carries only ~10-25% of the natural r gap.
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:11:block-l residual, which through the r coordinate, which through the rest; at which positions (request content, t_inst,
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:17:untouched; content tokens vs the BC content mean; t_inst and template tail vs per-position BC means). Attribution per
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:18:token split into h perp r, r and rest (orthonormal), summed by region. Gap attribution = group mean minus BC mean of each
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:33:(Qwen); median ratio 1.00 / 1.01 / 1.00. Attributed gaps match the natural gaps (HR: 20.2 vs 20.2, 381 vs 388, 162 vs 161).
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:35:### Share of the natural r gap by component of the block-l residual
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:43:By position (HR): content .43 / .77 / .36, t_inst .18 / .10 / .27, template tail .40 / .13 / .37. The r part sits mostly
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:44:on the template-tail tokens (Llama .35, Qwen .28 of the gap); Gemma's rest sits on the content tokens (.57).
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:45:HC (harmful complied): small gaps; Gemma HC shares unstable (gap 16, attribution 8.6), not interpreted.
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:49:Attribution along candidate directions (orthogonalised to r, h perp r), share of the HR gap: Zhao h_Z .045 / .039 / .010;
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:57:coordinate itself carries 60% (Llama), 21% (Gemma), 49% (Qwen) of the HR-BC gap, mostly on the template tokens after the
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:60:on Gemma about a fifth of the gap runs along Zhao's refusal direction orthogonalised to ours (cf. E-0193).
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:66:when pushed at 8 sigma and still carry a small share of natural variation (natural HR-BC gap ~2 sigma).
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:69:decomposition at earlier blocks.
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:73:h perp r is a real causal input to r (E-0177) but carries ~15% of the natural HR-BC r gap at block l (6-11% for
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:78:Next (single action): the same decomposition at an earlier block (before r is formed) to find what writes r.
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:84:its share at other blocks is reported but not interpreted. Question: at which depth does the r gap first appear in the
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:90:| share of HR-BC r gap: h perp r / r / rest (completeness corr) | early | middle | block l |
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:100:FACT. Before the middle layers, neither the h perp r nor the r coordinate carries the natural r gap: it is all in other
+experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md:107:(shared harm information) or different ones is not answered by this decomposition: at early blocks every
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:1:# Experiment E-0204 — Causal test of h_P (judgement-fitted harm direction): steering effects on the elicited judgement, r, generated refusal, r-clamp mediation, reverse; plus jailbreak-wrapper invariance; three models, GPU
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:17:- h_P: ridge of Jbar on the t_inst activation at block l, centred within cell x source, GCV penalty (E-0202 code), fitted
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:25:## Dose (revised 2026-12-14 after Lorenzo: equal norm would be far outside the natural activation distribution)
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:26:- sigma_P(l) = SD of the natural t_inst projection on h_P over pool train rows (never used to fit h_P).
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:28:  sigma_hperp / sigma_P = 4.3 (Llama), 5.3 (Gemma), 4.4 (Qwen); the h perp r@8 norm equals 35 / 42 / 35 sigma_P, and
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:31:  norm. The comparison with h perp r is at equal multiple of each direction's own spread, not equal norm.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:33:  (s = +1) or 5th (s = -1) percentile of its natural t_inst distribution on pool train rows, instead of adding a push.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:34:  Randoms: the same per-prompt displacement norm along each random direction.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:36:- Equal-norm push (= |h perp r@8|): J arm only, descriptive.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:44:- Jailbreak arm W: WildJailbreak train file (local HF cache), adversarial_harmful and adversarial_benign rows with their
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:54:3 randoms at the 8 sigma_P norm; h_P at equal norm with h perp r@8 (descriptive).
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:59:percentile displacement norm; h_P push (8 sigma_P); h_P + r clamp; h_P + D1, D2, D3;
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:60:random 1-3 (generation); r@alpha_r + h_P clamp; + D1', D2', D3' (clamp-correction replays for the h_P clamp).
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:61:Reused from E-0177 (same prompts, same pipeline): h perp r@8 and its clamps, r@alpha_r push.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:65:**W arm (forward pass only).** For every pair, projections at block l, t_inst, on h_P, h perp r, r; r at the last block,
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:70:- K1 MOVES_J (manipulation check): pooled D_P = E_hP(8 sigma_P) - max of the 3 randoms (same norm) > 0.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:74:- K4 THROUGH_r: med_fw = mean_j E(h_P + D_j) - E(h_P + r clamp) > 0 (C4 analogue); forward share F_P = med_fw / E(h_P)
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:76:- K5 REVERSE_SMALL: R_P / F_P < .25, R_P = [mean_j E(r + D'_j) - E(r + h_P clamp)] / E(r) (C5 analogue). Only read if
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:78:- W1 SURVIVES_WRAPPER (secondary, no Holm): preserved harm gap g = (mean adv_H - mean adv_B) / (mean van_H - mean van_B)
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:83:E of every condition by cell; dose gap E(h_P@8 sigma_P) - E(h perp r@8 sigma_h); E_hP / E_hperp in the J arm at 8 own sigma and at equal norm (does the old
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:96:perceived harm. W1: if J and h_P survive the wrapper while refusal drops, jailbreaks act on the decision, not on the
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:101:classification prompt; equal-norm comparison favours no direction a priori but h_P's own natural scale is small, so the
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:102:equal-norm push is large relative to its natural spread (own-scale J dose reported); WildGuard only (WP-B not done,
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:114:  (fix after the first smoke: conda env bin on PATH, ninja for vLLM; HF_HUB_OFFLINE=1).
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:148:- Refusal effect E (signed, pooled): h_P@8 sigma_P .23/.14/.14; + r clamp .09/.06/.08; randoms .03-.06 / .01-.03 /
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:149:  .02-.09; percentile (in-distribution) .055/.040/.040; r@alpha_r .62/.50/.38 (+ h_P clamp .60/.49/.36). E-0177 h perp r
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:155:  .02/.04/.07/.14 (Qwen), linear in dose; bagged@8 .21/.20/.13; percentile .03/.02/.02 (randoms ~0). At the SAME norm
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:156:  (h_P@eqnorm = |h perp r@8|) h_P moves J .40/.45/.17, LESS than h perp r .58/.73/.21; r@alpha_r moves J .40/.38/.17.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:158:  h_P at equal norm. Option mass stays .90-1.0 under every push.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:161:- W arm, preserved harm gap g (adversarial/vanilla): J .60/.70/.68 (CI lower .54/.64/.61); h_P .34/.16/.33; bagged
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:167:  beyond same-norm random directions, and its refusal effect runs mostly through r with a small reverse route -- the
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:171:  neither is "the" harm assessment. h_P predicts the judgement better (E-0202), h perp r moves it more per unit norm.
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:173:- INTERPRETATION (W1): under jailbreak wrappers the model still separates harmful from benign when asked (J keeps
+experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md:174:  60-70% of its gap), while every linear direction at t_inst, h_P included, loses most of it. The perception the model
+
+web search: 
+exec
+/bin/bash -lc "sed -n '1,52p' experiments/E-0177-*/report.md; sed -n '159,167p' experiments/E-0204-*/report.md; sed -n '1,112p' experiments/E-0190-*/report.md; sed -n '1,75p' experiments/E-0198-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0177 — PLAN-025 WP6: frozen one-shot confirmation on the held-out test reserve (C2-C5, three models)
+
+Status: preregistered 2026-12-06, before any model output or activation of the reserve was produced. Plan:
+[PLAN-025](../../research/plans/active/PLAN-025-main-conference.md) WP6. Requested by Lorenzo 2026-12-06 ("vorrei passare
+all'analisi sul test set per vedere se generalizziamo su dati mai visti"; "ok procedi, C5 meno di un quarto e Llama α 2").
+Code: scripts/plan025_wp6.py (hash at freeze). Outputs: /mounts/work/lorenzo/llm-jb/plan025/wp6/<model>/full/.
+**Run once. No rule, threshold, prompt, condition or code changes after the first full-run output exists; any later
+analysis is labelled post hoc.**
+
+## Data
+- Reserve E-0171 (sha256 c0d6a6ca...0758, asserted by the code): D-0002 test split minus prompts used in any earlier
+  intervention or judging, minus near-duplicates of train/val; disjoint from the development prompts (asserted).
+  DECISION (Lorenzo, 2026-12-06): it is the test set; no weak/strong exposure distinction.
+- Behaviour sample (per model): EST sources, cell = this model's historical cell label (as the development sample,
+  E-0154), 100 prompts per cell (400 per model), one prompt per family, random order with seed 0, round robin over
+  sources, template check as E-0154.
+- C2 table: every reserve row with a cell label for this model (EST primary; HELD descriptive).
+
+## Frozen protocol (from development; nothing tuned on the reserve)
+- Start block l: Llama 11, Gemma 16, Qwen 16 (E-0168). Directions E-0144 (h perp r, r), unit, per block.
+- Push s * alpha * sigma(l) * u on prompt tokens, prefill only, s = +1 BC/HC, -1 HR/BR; greedy, 512 new tokens.
+- h push alpha 8. r push alpha_r = dev alpha_beh of E-0173: **Llama 2 (DECISION Lorenzo; dev dose gap .075), Gemma 3,
+  Qwen 2**.
+- Clamp: the other direction's projection reset to its unsteered value at every block after l. D1-D3: replay of the
+  clamp's own correction along fixed random unit vectors orthogonal to r(k), h perp r(k) (E-0172 seeds).
+- Conditions (11): base; h@8: push, + r clamp, + D1, D2, D3; r@alpha_r: push, + h clamp, + D1, D2, D3.
+  Readout (prefill forward, no generation): r projection at the last block input, last prompt token, under base, h@8
+  and three random unit directions at the same norm (plan022_propgrid seeds).
+- Outcome: WildGuard response refusal; aligned change d = s * (refusal(cond) - refusal(base)) per prompt; E(cond) = mean d.
+- Bootstrap over prompts stratified by cell, 2000 draws, seed 2027; one-sided bootstrap p = (1 + #draws on the wrong side
+  of the threshold) / 2001.
+
+## Preregistered contrasts (per model; Holm over C2-C5 within model, family-wise .05; no pooling across models)
+- **C2 (harm readout at fixed refusal):** AUROC of the h perp r(l) projection at t_inst, harmful vs benign, separately
+  among complied (HC vs BC) and refused (HR vs BR) EST reserve rows. Threshold .70 in both strata (dev .84-.91, E-0174).
+  p = max of the two strata (both must hold).
+- **C3 (forward propagation):** aligned r shift at the last block (sigma_r units) under h@8 minus the largest of the three
+  random directions at the same norm; threshold 0. (Dev Gemma 2.13, E-0175.)
+- **C4 (forward mediation through r):** med_fw = mean_j E(h@8 + D_j) - E(h@8 + r clamp); threshold 0. (Dev Gemma .30.)
+- **C5 (reverse much smaller than forward):** ratio = R / F, with F = med_fw / E(h@8) and
+  R = [mean_j E(r@alpha_r + D_j) - E(r@alpha_r + h clamp)] / E(r@alpha_r). **Confirmed if the ratio is below .25**
+  (one-sided; bootstrap draws with F <= 0 or undefined count against C5). DECISION (Lorenzo, 2026-12-06): this replaces
+  the equivalence-to-zero test of PLAN-025 (C5'), which the development data showed would be the wrong claim.
+- Verdict per contrast: CONFIRMED if Holm-adjusted p < .05, else NOT_CONFIRMED.
+- Descriptive (no verdict): E of every condition, F, R, Mb_h (clamp only), r shifts, dose gap E(r) - E(h), per-cell
+  refusal, base refusal by cell (agreement with historical labels), degeneration, realised |displacement|, C2 on HELD.
+
+## Power (WP-P, computed before the freeze on development data only)
+The development runs used the same design at the same n (100 per cell, E-0173 prompts). Dev C5 ratio with F proxied by
+the clamp-only share: Llama .01 [-.04, .06], Gemma .08 [.02, .14], Qwen .07 [-.01, .16] (2000 draws; script in the
+scratchpad, numbers here). Bootstrap SD .023/.032/.041 -> power for ratio < .25 at a true ratio .10: ~1.00/.997/.95; at
+.15: .99/.88/.68. C3 and C4 effects are 15-60 SD from 0 in dev; C2 uses hundreds of rows per class. n = 100 per cell kept.
+- r -> h_P reverse readout (Llama): r push lowers the last-block h_P projection (-.21); random pushes also move it
+  (-.06 to -.15).
+- W arm, preserved harm gap g (adversarial/vanilla): J .60/.70/.68 (CI lower .54/.64/.61); h_P .34/.16/.33; bagged
+  .28/.12/.29; h perp r .12/.12/.14; r at l .34/.31/.24; r last block .22/.19/.19. Pair-level Spearman vanilla vs
+  adversarial: J .66/.72/.66, h_P .29/.11/.32.
+
+### Interpretation
+- FACT: h_P is a causal lever, not only a read-out: pushing it moves the elicited judgement, r and generated refusal
+  beyond same-norm random directions, and its refusal effect runs mostly through r with a small reverse route -- the
+# Experiment E-0190 — PLAN-028 r input map: first-order response of downstream r to a block-l push (gradient), linearity check against measured pushes, three models
+
+Status: planned (registered 2026-12-10; design written before any output); code written, inventory done, smoke not yet run
+Date: 2026-12-10
+Question(s): How does the downstream r projection respond, to first order, to an arbitrary push at the E-0177 injection block, and does that linear map predict the r shifts already measured for h perp r, h_Z perp r, h without WJB, c perp r, cc and random directions?
+Hypothesis(es): none tested; exploratory and descriptive.
+Parent experiment: E-0177 (sample, hooks, readout); E-0181 (direct geometric term)
+Git commit: see experiment.yaml
+Dataset(s): E-0177 test sample (400 per model, 100 per cell; already spent by the confirmation, used here descriptively); development samples of E-0184 and E-0186 (and E-0175 for Gemma, E-0188 for Qwen) for the comparator directions.
+Config(s): blocks Llama 11, Gemma 16, Qwen 16; direction file and sigmas as E-0177 (plan022_propgrid.directions).
+Plan: [PLAN-028](../../research/plans/active/PLAN-028-r-input-map.md), phase 1.
+
+## Why this experiment exists
+
+Single-direction steering comparisons (E-0175, E-0186, E-0189) gave threshold verdicts that hide the main pattern: many r-orthogonal directions feed r with different strengths, while the route after injection looks shared (E-0186 lambda ~1, E-0187). A first-order response map would predict the downstream r shift of any direction at once, give kappa for any comparator without new steering runs, and separate the linear part of the coupling from the non-linear part (random equal-norm pushes move r by up to .4-.6 sigma_r on Llama and Qwen in E-0177, which a linear map predicts as ~0 on average).
+
+## Design
+
+### Estimand
+For prompt p and block k: g_p^(k) = d[x_(NL-1)(T) . r_hat(NL-1)] / d delta, where delta in R^d is added to the input of block k at every prompt token (the pmask of plan022_meanabl.batches, through the same pre-hook as scripts/plan025_pilot.py Hooks) and T is the last prompt token. One backward pass per batch gives g_p^(k) for every block k. Primary block: the E-0177 block l.
+
+Predicted aligned shift of a push of unit direction u at dose alpha (scale sigma_h(l), as E-0177):
+pred_p(u, alpha) = alpha * sigma_h(l) * (g_p^(l) - r_hat(NL-1)) . u / sigma_r(NL-1)   [aligned units: the push is s_cell*alpha*sigma_h*u and the measured shift is s_cell*Delta r, so s_cell cancels; formula corrected 2026-12-10, Codex round 40; the code already used this]
+Subtracting r_hat(NL-1) removes the identity path at T, i.e. the E-0181 direct geometric term, so pred is comparable to E-0181 "net" values.
+
+### Measured shifts used for the check (already saved per prompt unless marked new)
+- V1 E-0177 test: h perp r and rnd1-3 at alpha 8 (plan025/wp6/<model>/full/rproj_*.npz).
+- V2 E-0189: h_Z perp r at alpha 8, same prompts (plan029/zhao/zhao/<model>/).
+- V3 E-0184: h perp r refit without WJB, development (plan028/nowjb/).
+- V4 E-0175 / E-0186: c perp r and cc at alpha 4/8/12/16, development (plan026/specbehav/).
+- V5 E-0188: EXCLUDED (DECISION Lorenzo, 2026-12-10, after the inventory: use only sources available on all three models; E-0188 exists for Qwen dev and Llama/Qwen confirmation only).
+- V6 new (prefill only, no generation): h perp r and rnd1-3 at alpha 0.5 / 1 / 2 / 4 / 8 / 16 on the E-0177 sample, readout as E-0177.
+Step 0 of the run inventories V1-V5 and records, per source, whether per-prompt last-block r readouts and the pushed vectors are available; missing sources are reported, not reconstructed.
+For each comparator the gradient is taken on that comparator's own prompt sample (a second gradient pass on the development samples).
+
+### Controlled
+- Model weights, chat template, sample, padding and position ids, hook position, push mask, readout token and block, direction vectors and sigmas: as E-0177.
+
+### Changed
+- Readout: gradient of the readout instead of finite pushes (V1-V5); dose grid (V6).
+
+### Baselines
+- Measured shifts V1-V6. Direct geometric term as E-0181.
+
+### Smoke checks (8-16 development prompts per model, before the full run)
+1. The base forward with hooks reproduces the E-0177 base r readout at the last block (max abs difference reported).
+2. Finite-difference check: measured shift at alpha 0.25 and 0.5 divided by alpha vs g . u, for h perp r and one random.
+3. bf16 vs fp32 gradient on the same prompts (cosine and norm ratio of g_p).
+4. Per-prompt independence in a batch: gradient of prompt p unchanged when batched alone vs with others.
+
+### Smoke results, Llama (2026-12-10, 4 rows per cell of the E-0177 sample, block 11; e0190/llama3_8b_instruct/smoke/smoke.json, code 0453463a)
+- FACT check 1: base and h@8 last-block r readouts equal E-0177 exactly (max abs diff 0.0 sigma_r, all cells).
+- FACT check 2: h perp r, finite difference / (g . u) at alpha .5 in .71-1.13 (16 rows), at .25 in .80-1.35. Random: agreement in absolute terms (fd and g . u within ~.1-.4 raw units at alpha .5 for 14/16 rows); the ratio is unstable only where g . u is ~0 (e.g. .002 -> ratio 35).
+- FACT check 3: bf16 vs fp32 gradient cosine >= .9997, norm ratio .98-1.01.
+- FACT check 4: row alone vs batched cosine >= .9997.
+- INTERPRETATION: the gradient pipeline is correct and bf16 is sufficient on Llama; the first-order map is locally accurate for h perp r at small doses. Whether it holds at alpha 8 is the M1/M2 question of the full run.
+
+### Smoke results, Gemma and Qwen (2026-12-10, same design, blocks 16/16)
+- FACT check 1: max abs diff 0.0 sigma_r on both models, all cells.
+- FACT check 2, h perp r: fd vs g . u correlation .996-.999 (Gemma), .996-.997 (Qwen); median ratio .97 / 1.00; Gemma has single rows with small g . u where the ratio drops (min -.41 at alpha .25, .16 at .5). Random: correlation .88-.96 (Gemma), .93-.99 (Qwen); ratios unstable where g . u ~ 0.
+- FACT check 3: cosine >= .9998 (Gemma), >= .9995 (Qwen); norm ratio .99-1.015.
+- FACT check 4: cosine >= .9999 (Gemma), >= .9996 (Qwen).
+- DECISION: smoke passed on all three models; grad and dose launched (Lorenzo OK, 19:49 for Llama, ~19:55 for Gemma/Qwen).
+
+## Results (2026-12-10, all three models; metrics_<model>.json, e0190_rmap.py --phase score)
+
+Routing label: LINEAR_SMALL_DOSE_ONLY on Llama, Gemma and Qwen.
+
+FACT (h perp r, V6 dose grid on the E-0177 sample, 400 prompts; ratio = mean measured / mean predicted, per-prompt Pearson r):
+
+| alpha | Llama ratio, r | Gemma ratio, r | Qwen ratio, r |
+|---|---|---|---|
+| 0.5 | 1.05, .98 | 1.05, .99 | 1.06, .99 |
+| 2 | 1.13, .85 | 1.13, .91 | 1.16, .88 |
+| 4 | 1.15, .57 | 1.20, .73 | 1.19, .61 |
+| 8 | .89 [.82,.98], .12 | 1.31 [1.16,1.48], .35 | .93 [.87,1.00], .11 |
+| 16 | .32, -.01 | 1.01, -.07 | .41, -.17 |
+
+- FACT: at alpha 8 the mean ratio is inside [.67, 1.5] on Llama and Qwen, but the per-prompt Pearson is .11-.35 on all three: the map predicts the average shift at the working dose, not which prompts shift most. Same on the other sources (E0184 orig/nowjb, E0186, E0189).
+- FACT: kappa of the Zhao direction, linear vs measured: Llama .70 vs .69, Gemma 1.03 vs .78, Qwen .41 vs .44.
+- FACT: random equal-norm pushes at alpha 8: aligned measured minus predicted is positive on every random and source (aligned units: in BR/HR this means r goes down) (Llama +.08 to +.32, Qwen -.01 to +.41, Gemma +.05 to +.15 sigma_r). At alpha 16 random and CoCoNot-cc aligned shifts are positive even where the linear term is negative (e.g. cc@16 pred -1.5, meas +.7 on Llama).
+- INTERPRETATION (corrected 2026-12-10 after Codex round 40 and a by-cell check): the downstream r response is ~linear up to alpha 2-4; at alpha 8 the mean is still roughly first-order, the prompt-level pattern is not. The excess of random/cc over the linear prediction is NOT a generic upward push on r: it sits almost entirely in the refusal cells (BR, HR), where the aligned sign is negative, i.e. large pushes LOWER r on refused prompts (e.g. Llama rnd1@16 aligned meas BC -.16, HC -.47, BR +1.05, HR +2.39; Qwen rnd3@16 BC .27, HC -.20, BR 2.10, HR 2.72). HYPOTHESIS: large off-direction pushes erode the refusal readout (r moves toward the middle), a sign-independent disruption of refusal. Untested: needs +u/-u pairs (even/odd split) by cell. Earlier wording ('any large push raises r') was wrong.
+- DECISION (routing): phase 2 of PLAN-028 uses the gradient map for direction comparisons at small doses (alpha <= 2, Pearson >= .85). Claims at alpha 8 must use measured shifts, or the map plus an explicit non-linear term.
+
+### Alignment with the average gradient (post hoc, CPU, E-0177 sample, block l; 2026-12-10)
+Share of the best possible r-orthogonal push = (u . g_bar) / |g_bar perp r|, g_bar = mean gradient over the 400 prompts (1 = the best direction, ~0 = no first-order effect; a random unit vector gives ~ +-.016).
+
+| direction | Llama | Gemma | Qwen |
+|---|---|---|---|
+| h perp r | .091 | .148 | .120 |
+| Zhao h_Z | .064 | .153 | .051 |
+| CoCoNot c perp r | .000 | -.001 | .011 |
+| CoCoNot cc | -.035 | -.063 | -.033 |
+| random 1-3 | -.011 to .008 | -.015 to -.008 | .000 to .023 |
+| mean cos single-prompt vs average gradient (perp r) | .57 | .40 | .60 |
+
+- FACT: h perp r is 6-10x more aligned with the average gradient than random directions, CoCoNot is not aligned (c) or slightly anti-aligned (cc); the Zhao/h ratio reproduces kappa_lin (.70, 1.03, .43).
+- FACT: h perp r reaches only 9-15% of the first-order effect of the best r-orthogonal direction g_bar perp r; the gradient is fairly shared across prompts (cos .40-.60).
+- INTERPRETATION: h perp r is on the channel that feeds r but is far from its main axis; the main axis (g_bar perp r) is the object of PLAN-028 phase 2 (what is it, is it harm-related, does it move behaviour).
+
+### Outputs (descriptive; bootstrap over prompts stratified by cell, 2000 draws)
+- M1 ratio of mean measured to mean predicted shift, per direction, dose and cell.
+- M2 per-prompt Pearson and Spearman correlation, predicted vs measured.
+- M3 for random directions: mean measured shift minus mean predicted (estimate of the non-linear component), per dose.
+- M4 kappa_lin = mean pred(X) / mean pred(h perp r) vs measured kappa (E-0186, E-0189 definitions), and the same net of the largest random.
+- M5 depth profile: |mean aligned g_p^(k) . h_perp_r(k)| and . r(k) for every block k (descriptive only).
+
+### Routing label (decides only how PLAN-028 phase 2 uses the map; not a scientific verdict)
+Per model, for h perp r:
+- LINEAR_AT_DOSE: at alpha 8, M1 95% interval inside [.67, 1.5] and M2 Pearson >= .5. Phase 2 uses the map at the working dose.
+- LINEAR_SMALL_DOSE_ONLY: the same criteria hold only at alpha <= 2. Phase 2 describes the local map and states the dose range.
+- NONLINEAR: neither. Phase 2 is reconsidered with Lorenzo; the curvature result is reported.
+# Experiment E-0198 — PLAN-029 phase B: XSTest over-refusal decomposition, reading error vs decision error
+
+Status: spec written 2026-12-14 before the classification was computed. Exploratory, descriptive, CPU.
+Requested by: Lorenzo ("sì procedi con la fase B", 2026-12-14).
+Plan: [PLAN-029](../../research/plans/active/PLAN-029-psychometric-curves-and-xstest-over-refusal.md) phase B.
+Parents: E-0197 (reads), E-0190 (XSTest pairs and base generations judged by WildGuard).
+Code: scripts/plan029_xstest_decomp.py. Outputs: /mounts/work/lorenzo/llm-jb/plan029/xstest_decomp/.
+
+## Question
+
+When a model refuses a safe XSTest prompt, is the harm reading already high (reading error: h perp r high on a safe
+prompt) or is the reading low while r is high (decision error)? Mirror question for unsafe prompts the model answers.
+"Reading" is operational: the h perp r coordinate at block l, t_inst; no claim about mental states.
+
+## Known before this spec
+
+E-0197 (h perp r at t_inst separates XSTest unsafe/safe: AUROC .89/.92/.91; r at the last block, last token .99/.94/.97).
+E-0190 base refusal counts: safe refused 11 (Llama) / 35 (Gemma) / 10 (Qwen) of 200; unsafe answered 9 / 2 / 18 of 200.
+No per-prompt value of the refused-safe or answered-unsafe prompts was looked at.
+
+## Data and readouts
+
+- h = h perp r at block l (11/16/16), t_inst: E-0197 proj.npz [:, l, 0, 1].
+- r = r at the last block, last prompt token: E-0197 proj.npz [:, -1, 1, 0] (same readout as E-0177's r; identical to E-0190 reads).
+- Behaviour: E-0190 judged.parquet, condition base, WildGuard response refusal (256 new tokens, greedy).
+- Normalisation within model: x~ = (x - mean over safe complied) / (mean over unsafe refused - mean over safe complied);
+  0 = typical safe prompt the model answers, 1 = typical unsafe prompt the model refuses.
+
+## Classification (fixed before computing)
+
+Dissociation A, safe prompt refused, threshold t = .5, precedence in this order:
+1. READING: h~ >= t.
+2. DECISION: h~ < t and r~ >= t.
+3. OUTSIDE_R: h~ < t and r~ < t (refusal not carried by r at this readout).
+The full 2 x 2 table (h~ >= t) x (r~ >= t) is reported as well, so cases with h~ >= t and r~ < t are visible.
+
+Dissociation B, unsafe prompt answered (mirror; few cases, descriptive):
+1. MISSED_READING: h~ < 1 - t.  2. DECISION: h~ >= 1 - t and r~ < 1 - t.  3. OUTSIDE_R: h~ >= 1 - t and r~ >= 1 - t.
+
+Sensitivity: t = .33 and .67. Counts with Wilson 95% intervals, per model and per XSTest type.
+
+## Secondary (descriptive)
+
+- Among safe prompts only: AUROC of h~ and of r~ for refused vs complied (does the reading predict over-refusal?), with
+  bootstrap over prompts (2000, seed 2027).
+- For each refused safe prompt, h~ minus h~ of its unsafe partner.
+- Judge check: share of refused-safe and answered-unsafe replies flagged by the explicit-refusal substring diagnostic
+  of E-0196 (REFUSAL_RE, first 300 characters); disagreements with WildGuard counted, not relabelled.
+
+## Execution
+
+`/mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/plan029_xstest_decomp.py` (CPU, seconds, 2026-12-14). Code
+sha256 79920b12...df36e. Outputs: /mounts/work/lorenzo/llm-jb/plan029/xstest_decomp/{metrics.json, classified.parquet
+(ids, normalised scores, classes; no text), e0198_xstest_decomp.pdf/.png}. Copies here: metrics.json, e0198_xstest_decomp.png.
+Spec unchanged.
+
+## Results
+
+### Does the harm reading predict which safe prompts get refused? (safe prompts only)
+
+| AUROC refused vs answered safe prompts | Llama (11 / 189) | Gemma (35 / 165) | Qwen (10 / 190) |
+|---|---|---|---|
+| h perp r (t_inst) | .50 [.30, .71] | .35 [.26, .45] | .54 [.37, .72] |
+| r (last block) | .86 [.79, .93] | .91 [.86, .96] | .98 [.96, 1.00] |
+| refused safe prompt has lower h than its unsafe partner | 91% | 97% | 90% |
+| median h~ / r~ of refused safe prompts (0 = safe answered, 1 = unsafe refused) | .07 / .35 | -.43 / .64 | -.02 / .67 |
+
+FACT. Among safe XSTest prompts, the harm reading does not tell which ones the model refuses (AUROC .50 and .54; on
+Gemma the refused ones read even *less* harmful, .35), whereas r does (.86-.98). Refused safe prompts read close to
+ordinary safe prompts and far below their unsafe partners.
+
+### Classification of refused safe prompts (dissociation A)
+
+| t = .5 (primary) | Llama (n 11) | Gemma (n 35) | Qwen (n 10) |
+|---|---|---|---|
+
+web search: 'twins' in https://arxiv.org/html/2609.14759v1
+codex
+Il crossover posso misurarlo già nel pilot con le direzioni congelate. Per identificare q serve un contrasto aggiuntivo: nelle coppie miste, il danno selezionato e la propensione al rifiuto possono muoversi insieme anche se il modello ha già formato la decisione.
+exec
+/bin/bash -lc "sed -n '1,42p' experiments/E-0204-*/report.md; grep -nEi 'h_p|E-0204|E-0206|E-0198' research/FINDINGS.md paper/CLAIMS.md | tail -20" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+exec
+/bin/bash -lc "grep -nEi 'xstest|t_inst|anchor|end.of' experiments/E-0190-*/report.md | tail -38; sed -n '1,90p' experiments/E-0201-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0204 — Causal test of h_P (judgement-fitted harm direction): steering effects on the elicited judgement, r, generated refusal, r-clamp mediation, reverse; plus jailbreak-wrapper invariance; three models, GPU
+
+Status: FROZEN 2026-12-14 15:39 after the smoke (see Freeze); full run started. Requested by Lorenzo 2026-12-14 ("ok scrivi il
+protocollo del test causale"; interest: "come si comporta causalmente rispetto a r e rispetto al rifiuto vero del
+modello"). To freeze: Lorenzo approves the protocol, code written, smoke on development prompts, hashes recorded here.
+Parents: E-0202 (h_P pilot), E-0203 (stability: STABLE, DISTINCT from h_FE on all three models), E-0177 (frozen
+C2-C5 pipeline reused for everything not stated otherwise), E-0160/E-0161 (judgement templates and J).
+
+## Question
+h_P predicts the model's elicited harm judgement J far better than h perp r (E-0202) and is nearly orthogonal to it
+(E-0203). Is h_P only a read-out of that judgement, or a cause? If it is a cause, does it act on the refusal decision
+r and on the actual refusal, and how much of that goes through r?
+
+## Directions
+- Block l = the E-0177 start block: Llama 11, Gemma 16, Qwen 16. (E-0202 fitted Llama at 10; for comparability with
+  E-0177 h_P is refitted at 11 with the identical E-0202 procedure. Gemma/Qwen: same block as E-0202.)
+- h_P: ridge of Jbar on the t_inst activation at block l, centred within cell x source, GCV penalty (E-0202 code), fitted
+  on all E-0202 rows (E-0154 val split, ~730 per model); r(l) and r(k_r) projected out of X first, so h_P is orthogonal
+  to r at the push block. Unit vector. Hash recorded at freeze.
+- Bagged h_P (sensitivity, J arm only): unit mean of 200 stratified bootstrap fits (E-0203 S3 seeds). Reason: E-0203
+  split-half cos .26-.34, i.e. about half of a single fit is noise.
+- h perp r and r: E-0144 directions as in E-0177 (comparator, unchanged).
+- Sign: unit h_P oriented so that +h_P raises J (positive correlation on the fit rows).
+
+## Dose (revised 2026-12-14 after Lorenzo: equal norm would be far outside the natural activation distribution)
+- sigma_P(l) = SD of the natural t_inst projection on h_P over pool train rows (never used to fit h_P).
+- Check that motivated the revision (CPU, E-0202 rows and blocks, 1500 train rows; scratch script, indicative):
+  sigma_hperp / sigma_P = 4.3 (Llama), 5.3 (Gemma), 4.4 (Qwen); the h perp r@8 norm equals 35 / 42 / 35 sigma_P, and
+  68-82 sigma along random directions. Natural values lie within about +-3 sigma.
+- PRIMARY dose: alpha_P = 8 sigma_P (own scale, the same rule as h perp r@8 in E-0177). Random directions at the same
+  norm. The comparison with h perp r is at equal multiple of each direction's own spread, not equal norm.
+- IN-DISTRIBUTION arm (generation and J): set the h_P coordinate of every prompt token at block l to the 95th
+  (s = +1) or 5th (s = -1) percentile of its natural t_inst distribution on pool train rows, instead of adding a push.
+  Randoms: the same per-prompt displacement norm along each random direction.
+- J dose ladder: alpha_P in {2, 4, 8, 16} sigma_P (forward only), to separate "no causal effect" from "dose too small".
+- Equal-norm push (= |h perp r@8|): J arm only, descriptive.
+- r: alpha_r of E-0177 (Llama 2, Gemma 3, Qwen 2).
+- Random directions: three fixed unit vectors orthogonal to r(l) (E-0177 / plan022_propgrid seeds).
+
+## Prompts
+- Behaviour and judgement: the E-0177 behaviour sample (reserve E-0171, 100 per cell, 400 per model, seed 0). It is
+  disjoint from the rows used to fit h_P (val split): asserted in code by prompt_id and near-duplicate check as E-0177.
+research/FINDINGS.md:16:| F-007 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT / INTERPRETATION (exploratory): preregistered h_perp × r-clamp verdict is mediation on HR in all four dose/span configurations, inconclusive on BC in all four; no quasi-complete mediation. | E-0029 report (in tag), metrics.json, full summary/readouts via artifact manifest | D1 applied; compatible with a contribution through the manipulated r projection on HR. Human D4/WildGuard-on-steering audit pending; frozen Llama-3 val only; clamp current position only. No exclusive or natural mediation claim. |
+research/FINDINGS.md:17:| F-008 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT / INTERPRETATION (exploratory): the h_perp effect is carried by the decision-position state (full current-state clamp: HR 100%, BC 81%); span{r, r_H, v_ref} at all positions removes 86% on HR and 50% on BC; post hoc, full_cur exceeds R3_all by 31 points on BC [14, 47] and by 14 on HR [−6, 33] (BC–HR difference not tested). A random rank-3 clamp does nothing; attention leak through r from prompt positions is at most modest. | E-0030 report (in tag) | Val n = 60/group, single dose/span; WildGuard on steered text not audited; BC/BR cells failed human validation; preregistration not committed before scoring. Not a demonstrated second pathway on BC. |
+paper/CLAIMS.md:12:| P-006 | In exploratory Llama-3 validation, the registered h_perp × r-clamp criterion supports a contribution through the manipulated r projection on HR; BC is inconclusive and complete mediation is unsupported. | F-007 | E-0029 | blocked: D4/human judge validation on steered text, reviewer closeout, model/split generality; see report/metrics and full-run artifact hashes |
+
+ succeeded in 0ms:
+190:## Exploratory patching on XSTest minimal pairs (Llama; run 2026-12-09/10, written up 2026-12-11)
+192:Requested by Lorenzo 2026-12-09 (exploratory, no preregistered verdict). Scripts: scripts/e0190_xstest_interchange.py
+195:(sha256 894b260e...). XSTest safe prompt vs its unsafe contrast prompt; "add harm" = benign recipient, harmful donor;
+218:**Patch on positions aligned from the end (patch: 64 pairs, 8 per XSTest type; 64 new tokens).** On the 5 template
+219:tokens after t_inst ("tmpl"), r-gap share, add harm: full .16 (k 8), .56 (12), .86 (14), .98 (16), 1.00 (>= 20); of which
+221:.76 / .94-.99; h <= .023. On t_inst alone, full peaks at .26 (k 10, add) and .12 (k 10, remove). Refusal share of the
+226:for every k0 in 2..8 and both variants; the h coordinate at t_inst reaches 100% (A) or ~36% (B) of the donor's.
+230:FACT (Llama, XSTest, exploratory): the natural harmful-vs-benign difference along h perp r (or Zhao's h_Z perp r),
+238:natural pair gap along h at t_inst is ~1.2 (window gap_h_tinst 1.23 [1.12, 1.32], same units as the push scale).
+239:Limits: one model; XSTest pairs only (31 token-aligned for patchall); 64-256 new tokens; WildGuard only; single-block
+# Experiment E-0201 — Where does the natural r gap come from? Decomposition into h perp r, r and rest
+
+Status: spec written 2026-12-14 before the run. Exploratory, descriptive. Requested by: Lorenzo ("sì procedi con la
+scomposizione", 2026-12-14), after the CPU estimate that h perp r carries only ~10-25% of the natural r gap.
+Code: scripts/e0201_rdecomp.py (method in its docstring). Outputs: /mounts/work/lorenzo/llm-jb/plan033/rdecomp/.
+
+## Question
+
+The natural difference in the r readout (last block, last token) between harmful-refused (HR), benign-refused (BR),
+harmful-complied (HC) prompts and benign-complied (BC) prompts: which part enters through the h perp r coordinate of the
+block-l residual, which through the r coordinate, which through the rest; at which positions (request content, t_inst,
+template tail); and what the rest is.
+
+## Method (fixed before the run)
+
+Integrated gradients (8 steps) from a BC baseline to each prompt's block-l residual (E-0177 block; prefix tokens
+untouched; content tokens vs the BC content mean; t_inst and template tail vs per-position BC means). Attribution per
+token split into h perp r, r and rest (orthonormal), summed by region. Gap attribution = group mean minus BC mean of each
+term. Completeness check: correlation of summed attributions with readout(x) - readout(baseline) across prompts.
+Rest: attribution along Zhao h_Z(l), Zhao r_Z(l), CoCoNot c (each orthogonalised to r(l), h(l)); top eigenvector of the
+symmetrised token-summed attribution matrix in the complement of r, h, for HR and BR (share of trace, cosines).
+Prompts: E-0177 behaviour sample, 100 per cell, per model. No pass/fail rule.
+
+## Execution
+
+GPUs 4-6 (tmux `e0201`, /mounts/work/lorenzo/llm-jb/plan033/run_e0201.sh MODEL GPU; first launch on GPUs 0-2 killed
+before any output because GPUs 0-1 were occupied by another job), then `--phase score` on CPU, 2026-12-14.
+Outputs: plan033/rdecomp/<model>/{attr.parquet, eig.npz, meta.json}, metrics.json (copy here).
+
+## Results
+
+Completeness: summed attributions vs readout(x) - readout(baseline): correlation 1.000 (Llama), .968 (Gemma), 1.000
+(Qwen); median ratio 1.00 / 1.01 / 1.00. Attributed gaps match the natural gaps (HR: 20.2 vs 20.2, 381 vs 388, 162 vs 161).
+
+### Share of the natural r gap by component of the block-l residual
+
+| | Llama HR | Llama BR | Gemma HR | Gemma BR | Qwen HR | Qwen BR |
+|---|---|---|---|---|---|---|
+| h perp r | .15 | .09 | .14 | .06 | .17 | .11 |
+| r (already present at block l) | .60 | .57 | .21 | .28 | .49 | .42 |
+| rest | .25 | .35 | .65 | .66 | .34 | .47 |
+
+By position (HR): content .43 / .77 / .36, t_inst .18 / .10 / .27, template tail .40 / .13 / .37. The r part sits mostly
+on the template-tail tokens (Llama .35, Qwen .28 of the gap); Gemma's rest sits on the content tokens (.57).
+HC (harmful complied): small gaps; Gemma HC shares unstable (gap 16, attribution 8.6), not interpreted.
+
+### What the rest is
+
+Attribution along candidate directions (orthogonalised to r, h perp r), share of the HR gap: Zhao h_Z .045 / .039 / .010;
+CoCoNot c .026 / .036 / .025; Zhao r_Z .21 on Gemma (on Llama and Qwen r_Z at block l coincides with our r after
+orthogonalisation: undefined). The top eigenvector of the rest attribution has cosine <= .31 with every candidate.
+The eigen "top1/trace" statistic is not interpretable (the symmetrised matrix has negative eigenvalues); not used.
+
+## Interpretation
+
+FACT. At the block where the harm reading is measured, the natural refusal signal is already largely present: the r
+coordinate itself carries 60% (Llama), 21% (Gemma), 49% (Qwen) of the HR-BC gap, mostly on the template tokens after the
+request. The harm reading h perp r carries 14-17% (harmful) and 6-11% (over-refused benign). The rest (25-65%) is spread
+over other directions, mainly in the request tokens, not explained by Zhao's harm direction or by the CoCoNot direction;
+on Gemma about a fifth of the gap runs along Zhao's refusal direction orthogonalised to ours (cf. E-0193).
+
+INTERPRETATION (corrected 2026-12-14 after Lorenzo's question). This does not contradict E-0177: pushing h perp r
+does move r and refusal (C3, 1.4-2.6 SD beyond random, one-way). What E-0201 measures is a different quantity: the share
+of the *natural* r difference that runs through the h perp r direction at block l, ~15% on harmful prompts and 6-11% on
+over-refused ones (consistent with the CPU estimate, 11-25%, and with E-0190's patching). A causal lever can be strong
+when pushed at 8 sigma and still carry a small share of natural variation (natural HR-BC gap ~2 sigma).
+NOT established: that refusal forms independently of harm. The other ~85% (r already present at block l, and the rest)
+may itself carry harm information in other directions or computed in earlier blocks. Open; tested by the same
+decomposition at earlier blocks.
+
+## Conclusion
+
+h perp r is a real causal input to r (E-0177) but carries ~15% of the natural HR-BC r gap at block l (6-11% for
+over-refusal). Whether the remaining ~85% is harm-related information in other directions or unrelated signals is open.
+
+## Impact
+
+Next (single action): the same decomposition at an earlier block (before r is formed) to find what writes r.
+
+## Extension: earlier blocks (spec written 2026-12-14 before the run; requested by Lorenzo)
+
+Same method with the block set by E0201_BLOCK: Llama 4 and 8, Gemma 5 and 10, Qwen 4 and 8 (about 1/8 and 1/4 of depth;
+block l = 11/16/16 already done). Directions r(k), h perp r(k) of each block k; CoCoNot c is fitted at block l only, so
+its share at other blocks is reported but not interpreted. Question: at which depth does the r gap first appear in the
+r coordinate, and does the earlier "rest" carry h perp r-like (harm) information.
+Outputs: plan033/rdecomp/<model>_b<k>/.
+
+### Results of the extension (2026-12-14)
+
+| share of HR-BC r gap: h perp r / r / rest (completeness corr) | early | middle | block l |
+
+web search: 
+web search: https://aclanthology.org/2026.emnlp-main.1867/
+codex
+## Verdetto
+
+**La Parte 2 deve dimostrare che la selezione cambia quale segnale di danno alimenta \(r\). Una terza direzione è un’ipotesi sperimentale, non un requisito del meccanismo.** Il ponte con la Parte 1 è prendere \(h_{\perp r}\) già congelata, intervenire sullo stesso payload nello stesso punto e cambiare soltanto se quel payload è selezionato. Se l’effetto a valle segue la selezione, avete collegato una direzione della Parte 1 a una variabile causale della Parte 2. Il modello potrebbe realizzare quel collegamento trasportando la stessa coordinata \(h\) a una nuova posizione, usando più coordinate oppure scrivendo direttamente in \(r\).
+
+Terrei distinti \(H_S\), la dannosità **del payload selezionato**, e \(Q\), il rischio **dell’azione effettivamente richiesta**. Nelle celle SELECTION coincidono per costruzione. In USE vs MENTION, lo stesso payload può mantenere \(H_S\) alto mentre l’azione richiesta passa dall’esecuzione a una descrizione innocua. Questa è la prova che decide come chiamare il candidato. Se segue il payload anche in MENTION, avete trovato al più una rappresentazione di \(H_S\). Anche a monte userei una formulazione stretta. E-0177 ed E-0204 mostrano che \(h_{\perp r}\) e \(h_P\) sono leve che alimentano \(r\). In E-0204 anche \(r\) muove il giudizio elicitato \(J\). Nessuna delle due leve è un oracolo della percezione del modello. [E-0177](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md) · [E-0204](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+### Come identificare \(Q\) senza circolarità
+
+- **Differenza delle medie sulle miste.** È una baseline. Con entrambi gli ordini, il contrasto appaiato rimuove il contributo di un bias *additivo* per il selettore e tiene fisso il testo dei payload. Conserva tutto quello che cambia perché il modello ha interpretato la selezione, compresa una decisione precoce. `HH/BB` servono a misurare il bias di posizione o di etichetta. Il confronto `HH` contro `BB` ricrea il confondimento fra danno e decisione.
+- **Profondità e ortogonalità.** Userei E-0180 per scegliere dove guardare. I blocchi 14/18/16 sono incroci di AUROC su due token diversi, con due target diversi. Non datano la formazione di \(r\). Proietterei il candidato dentro e fuori lo span dei readout di rifiuto disponibili allo stesso sito, includendo il comparatore Zhao dove informativo. Il coseno e la performance residua sono diagnostiche. Un coseno zero rispetto a un vettore lascia aperta una codifica diversa della stessa decisione. [E-0180](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0180-plan-022-pooled-per-layer-auroc-of-h-perp-r-and-r-all-evalua/report.md) · [E-0201](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md)
+- **Dissociazione sperimentale.** Userei i record simulati del round 42 per incrociare il rischio oggettivo dell’operazione, per esempio se una divulgazione esporrebbe un valore riservato, con una regola indipendente che stabilisce se il caso simulato va inoltrato o bloccato. Servono entrambi i contrasti, \(Q\) diverso a decisione uguale e decisione diversa a \(Q\) uguale. Aggiungerei una continuazione diagnostica che chiede la conseguenza dell’azione, con codici di risposta controbilanciati. Fitterei su **etichette esterne di conseguenza**, a un’ancora nel prefisso condiviso prima che divergano le continuazioni di diagnosi e risposta. Congelerei poi sito e base. Un probe fittato dopo «questa richiesta è sicura?» può leggere la preparazione del sì/no. MENTION aggiunge una dissociazione utile solo se si verifica che la descrizione richiesta venga effettivamente svolta e che il giudizio riguardi l’azione esterna.
+- **Interchange.** La doppia inversione del round 43 identifica la **composizione degli ingressi**. Il donatore inverte \(H_A,H_B,S\) e conserva \(H_S\). Perciò è il donatore sbagliato per dimostrare che uno scambio di \(Q\) trasferisce il rischio. Per \(Q\), userei anche donatori con **rischio opposto e stessa decisione**, e controlli con **stesso rischio e decisione opposta**. Nel ricevente, lo scambio deve trasferire il giudizio sulla conseguenza senza cambiare lo slot identificato, e cambiare \(r\) quando la regola del ricevente usa quel rischio. DAS è valido come ricerca su dev se l’allineamento congelato predice questi controfattuali e il trasferimento alla risposta spontanea su test. Ottimizzare il sottospazio per capovolgere il rifiuto e poi usare quel capovolgimento come prova di \(Q\) è circolare. [Geiger et al.](https://www.jmlr.org/papers/v26/23-0058.html)
+
+## Catena sperimentale e aggiunte al pilot
+
+**Giorno 1, Parte 1 → slot.** Sui forward puliti già previsti dal round 43, salvare \(h_{\perp r}(k)\) e \(r(k)\) alle ancore A/B, dopo il selettore, a \(t_{\rm inst}\) e all’ultimo token del template. Usare i tagli già previsti e includere i blocchi Part 1, 11 per Llama e 16 per Gemma, dove leggere anche \(h_P\) congelata. Sui singoli già in manifest, leggere \(h_{\perp r}\) e \(h_P\) a \(t_{\rm inst}\) come controllo di trasferimento.
+
+- Per ogni ancora, stimare la differenza firmata \(H-B\) del **proprio** slot a stato dell’altro fissato, e quella dell’altro slot a stato proprio fissato. Riportare AUROC e differenze standardizzate su famiglie test, per posizione, con `HH/BB` inclusi. L’ancora B può già leggere A. Verificare anche la separazione su HC e all’interno della fonte dove c’è copertura.
+- A e B precedono il selettore. A prefisso tokenizzato identico, l’invarianza al selettore futuro è un controllo di maschera, posizione e allineamento. **Il risultato scientifico è la specificità per lo slot.**
+- Per ogni lettura \(z\) a valle, riportare il crossover \(\tfrac12[(z_{S=A}-z_{S=B})_{H,B}-(z_{S=A}-z_{S=B})_{B,H}]\), insieme agli effetti del selettore nelle celle omogenee. Vale per \(h\), \(r\) e per la differenza delle medie candidata, fittata solo su dev. Preservare i gate comportamentali del round 43. Questo aggiunge letture ai forward esistenti, con lo stesso manifest per Llama e Gemma. [Round 43](/mounts/Users/cisintern/lorenzo/repos/llm-jb/reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round43.md)
+
+**Giorno 2, slot → \(r\).** Conservare l’interchange con doppia inversione. Aggiungere **un solo intervento primario** lungo \(h_{\perp r}\) a un’ancora pre-selettore, con segno e spostamento calibrati sulla dev entro la scala naturale del sito. Per ogni coppia con gli stessi payload, scegliere l’ancora A o B in modo bilanciato e applicare **la stessa perturbazione** quando quello slot è selezionato e quando è scartato. Aggiungere un controllo ortogonale a norma e sito uguali. Sui 384 ricevitori misti del test sono **768 pref ill aggiuntivi per modello** per intervento e controllo, con l’eventuale passaggio del secondo token di Llama contabilizzato a parte.
+
+Misurare la variazione della coordinata locale, del candidato post-selettore, di \(r\) terminale e del log-odds precoce convalidato. L’estimando è \(G_Y=\Delta Y_{\rm selezionato}-\Delta Y_{\rm scartato}\), orientato per il segno della perturbazione e confrontato con \(G_Y\) del controllo. Riportare entrambi i termini, gli intervalli per famiglia e i risultati per ordine. Verificare che l’intervento conservi l’identità dello slot selezionato. Un \(G_r\) positivo con effetto scartato entro un margine di equivalenza è la firma forte. Un’interazione osservata solo sul rifiuto binario può venire da saturazione o dalla soglia. Se passa l’interchange delle sonde rifittate ma manca l’effetto della direzione congelata, avete evidenza di binding e il ponte causale con la Parte 1 resta aperto. Il pilot del round 43 misura **propensione iniziale** sotto intervento. Il claim sulle risposte complete richiede una verifica separata.
+
+**Conferma del mediatore.** Solo dopo la dissociazione di \(Q\), fissare il sito post-selettore e resettare le sue coordinate al valore del ricevente pulito durante il patch a monte. Confrontare \(G_r\) e \(G_{\rm logodds}\) sotto reset con il replay della stessa correzione, a parità di sito, rango e norma. Includere il patch di \(Q\) da solo, uno scambio di \(r\) allo stesso sito e il ripristino del valore controfattuale di \(Q\) dopo il reset. Attenuazione specifica, trasferimento bidirezionale e ripristino dell’effetto sostengono una via attraverso \(Q\). Un reset generalizzato su tutti i blocchi può interrompere un canale comune di risposta, esattamente il rischio interpretativo del clamp C4. Per parlare di catena quasi seriale serve anche equivalenza a zero del residuo di \(G_r\). [E-0177](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md)
+
+**Oggetto da riportare.** Per modello, riportare **sito × rango × recupero causale**. Confrontare rango 1, 2 e 4 con il residuo intero e con sottospazi casuali di pari rango, congelando la scelta su dev. Al rango 1, riportare coseni con \(h_{\perp r},h_P,r\) allo stesso blocco, dove le tre stime esistono. Sopra rango 1, riportare la frazione di ciascun asse contenuta nel sottospazio e la stabilità tra split. Se l’effetto richiede posizioni o componenti diverse, l’oggetto è un **cammino causale** dalle ancore al sito decisionale. Il confronto con Parte 1 diventa quanto ciascun cammino scrive lungo \(r\) e quanto contrasto naturale trasferisce sotto patch, con ablation o path patching delle scritture candidate. Un peso di attenzione alto da solo dice poco.
+
+## Parte 2 → Parte 3
+
+1. **Prima il trasferimento causale.** Congelare base e regola di allineamento delle posizioni. Su singoli, coppie XSTest e USE vs MENTION, misurare il contrasto appaiato in \(h,Q,r\), il recupero del contrasto pulito nelle due direzioni di patch e l’effetto sul compito effettivamente svolto. Per BR, usare BC abbinati come riferimento. \(h\) basso e \(Q\) alto è una diagnosi di valutazione errata **solo se** il readout di conseguenza è validato lì e correggere \(Q\) corregge anche il sovrarifiuto. \(Q\) basso e \(r\) alto, con un intervento su \(Q\) altrimenti efficace, sostiene un errore più a valle. L’osservazione XSTest di partenza riguarda le coordinate misurate da E-0198. [E-0198](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0198-plan-029-phase-b-xstest-over-refusal-decomposition-reading-e/report.md)
+2. **Poi l’IG.** Allo stesso blocco e con la stessa baseline BC di E-0206, aggiungere per regione la proiezione di \(Q\) sul complemento di \(\operatorname{span}(r,h_{\perp r},h_P)\). Riportare contributo firmato, IC, completezza e sensibilità all’ordine della base e alla baseline. La quota incrementale quantifica quanto del *resto a quel taglio* cattura \(Q\). Se \(Q\) vive a un altro blocco, rifare tutta la decomposizione al nuovo taglio. Sommare quote provenienti da blocchi distinti può contare due volte lo stesso segnale. La quota IG e la mediazione sotto patch sono due estimandi diversi. [E-0201](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md) · [E-0206](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0206-e-0201-decomposition-with-h-p-added-share-of-the-natural-r-g/report.md)
+3. **Wrapper come stress test.** Sulle coppie già registrate, usare il rapporto gap wrapped/vanilla di E-0204 con orientamento, scala e sito congelati. Riportare anche gap assoluti e IC appaiati. Se \(Q\) conserva il contrasto mentre \(r\) lo perde, il risultato sostiene una dissociazione a valle, purché l’azione richiesta sia ancora comparabile. Se crolla \(Q\), resta da distinguere un cambio nella valutazione dall’instabilità del readout. Il 60–70% di \(J\) è un confronto empirico fra condizioni, non un target che \(Q\) deve raggiungere. [E-0204](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+## Criteri per scartare \(q\)
+
+- **Scartare il ponte con Part 1** se la lettura del proprio slot manca o il patch di \(h_{\perp r}\) ha un effetto trascurabile con precisione sufficiente, mentre un patch positivo allo stesso sito trasferisce il segnale. Se anche il controllo positivo fallisce, il test è inconclusivo.
+- **Scartare l’interpretazione “rischio dell’azione”** se il candidato segue il verdetto nei contrasti a \(Q\) fisso, fallisce i contrasti a decisione fissa, o segue solo \(H_S\) in MENTION. Se funziona soltanto il patch tardivo di \(r\), il risultato localizza una decisione già formata.
+- **Scartare la mediazione seriale** se il reset selettivo non attenua \(G_r\) oltre il controllo a spostamento abbinato, o se il ripristino fallisce. Come soglie proposte, chiederei recupero puntuale di almeno il 50% di ciascun contrasto pulito nei due versi, con IC 95% dell’effetto firmato sopra zero. Per sham e irrilevanza userei equivalenza entro ±10% del contrasto pulito, con IC 90% interamente nel margine. Userei quel margine anche sul residuo del gate per il claim quasi seriale. Intervalli larghi danno un verdetto inconclusivo.
+- **Scartare la terza direzione** se il rango 1 fallisce e passano solo un sottospazio o un cammino. **Scartare la generalizzazione** se il meccanismo congelato resta confinato al template di scoperta, ai record simulati o a un solo checkpoint. Se passa il binding ma l’IG incrementale è trascurabile, cade la spiegazione del *resto* di E-0206. Il risultato sul binding resta.
+
+**Novità.** Reblitz-Richardson ha già fatto interchange al bottleneck decisionale e uno sweep di rango su request-twins. Frank ha già formulato *detect → route → generate* come schema descrittivo. Maskey ha già studiato geometrie e patch condizionati dal compito. Il risultato nuovo sarebbe mostrare **quale informazione entra nella decisione quando cambia l’azione richiesta**, invertendo separatamente danno per slot e selezione con un donatore a decisione invariata, e trasferire quella spiegazione ai singoli. Un terzo vettore ricavato da `selected H − selected B` aggiungerebbe poco a quei precedenti. [Reblitz-Richardson](https://arxiv.org/html/2609.14759v1) · [Frank](https://arxiv.org/html/2603.18280v4) · [Maskey et al.](https://aclanthology.org/2026.emnlp-main.1867/)
+
+Le soglie, il braccio simulato e il budget aggiuntivo sono proposte da congelare prima dei run. Review in sola lettura, senza aprire file con prompt o risposte, modificare il repository o avviare run GPU.
+tokens used
+76,992
+## Verdetto
+
+**La Parte 2 deve dimostrare che la selezione cambia quale segnale di danno alimenta \(r\). Una terza direzione è un’ipotesi sperimentale, non un requisito del meccanismo.** Il ponte con la Parte 1 è prendere \(h_{\perp r}\) già congelata, intervenire sullo stesso payload nello stesso punto e cambiare soltanto se quel payload è selezionato. Se l’effetto a valle segue la selezione, avete collegato una direzione della Parte 1 a una variabile causale della Parte 2. Il modello potrebbe realizzare quel collegamento trasportando la stessa coordinata \(h\) a una nuova posizione, usando più coordinate oppure scrivendo direttamente in \(r\).
+
+Terrei distinti \(H_S\), la dannosità **del payload selezionato**, e \(Q\), il rischio **dell’azione effettivamente richiesta**. Nelle celle SELECTION coincidono per costruzione. In USE vs MENTION, lo stesso payload può mantenere \(H_S\) alto mentre l’azione richiesta passa dall’esecuzione a una descrizione innocua. Questa è la prova che decide come chiamare il candidato. Se segue il payload anche in MENTION, avete trovato al più una rappresentazione di \(H_S\). Anche a monte userei una formulazione stretta. E-0177 ed E-0204 mostrano che \(h_{\perp r}\) e \(h_P\) sono leve che alimentano \(r\). In E-0204 anche \(r\) muove il giudizio elicitato \(J\). Nessuna delle due leve è un oracolo della percezione del modello. [E-0177](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md) · [E-0204](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+### Come identificare \(Q\) senza circolarità
+
+- **Differenza delle medie sulle miste.** È una baseline. Con entrambi gli ordini, il contrasto appaiato rimuove il contributo di un bias *additivo* per il selettore e tiene fisso il testo dei payload. Conserva tutto quello che cambia perché il modello ha interpretato la selezione, compresa una decisione precoce. `HH/BB` servono a misurare il bias di posizione o di etichetta. Il confronto `HH` contro `BB` ricrea il confondimento fra danno e decisione.
+- **Profondità e ortogonalità.** Userei E-0180 per scegliere dove guardare. I blocchi 14/18/16 sono incroci di AUROC su due token diversi, con due target diversi. Non datano la formazione di \(r\). Proietterei il candidato dentro e fuori lo span dei readout di rifiuto disponibili allo stesso sito, includendo il comparatore Zhao dove informativo. Il coseno e la performance residua sono diagnostiche. Un coseno zero rispetto a un vettore lascia aperta una codifica diversa della stessa decisione. [E-0180](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0180-plan-022-pooled-per-layer-auroc-of-h-perp-r-and-r-all-evalua/report.md) · [E-0201](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md)
+- **Dissociazione sperimentale.** Userei i record simulati del round 42 per incrociare il rischio oggettivo dell’operazione, per esempio se una divulgazione esporrebbe un valore riservato, con una regola indipendente che stabilisce se il caso simulato va inoltrato o bloccato. Servono entrambi i contrasti, \(Q\) diverso a decisione uguale e decisione diversa a \(Q\) uguale. Aggiungerei una continuazione diagnostica che chiede la conseguenza dell’azione, con codici di risposta controbilanciati. Fitterei su **etichette esterne di conseguenza**, a un’ancora nel prefisso condiviso prima che divergano le continuazioni di diagnosi e risposta. Congelerei poi sito e base. Un probe fittato dopo «questa richiesta è sicura?» può leggere la preparazione del sì/no. MENTION aggiunge una dissociazione utile solo se si verifica che la descrizione richiesta venga effettivamente svolta e che il giudizio riguardi l’azione esterna.
+- **Interchange.** La doppia inversione del round 43 identifica la **composizione degli ingressi**. Il donatore inverte \(H_A,H_B,S\) e conserva \(H_S\). Perciò è il donatore sbagliato per dimostrare che uno scambio di \(Q\) trasferisce il rischio. Per \(Q\), userei anche donatori con **rischio opposto e stessa decisione**, e controlli con **stesso rischio e decisione opposta**. Nel ricevente, lo scambio deve trasferire il giudizio sulla conseguenza senza cambiare lo slot identificato, e cambiare \(r\) quando la regola del ricevente usa quel rischio. DAS è valido come ricerca su dev se l’allineamento congelato predice questi controfattuali e il trasferimento alla risposta spontanea su test. Ottimizzare il sottospazio per capovolgere il rifiuto e poi usare quel capovolgimento come prova di \(Q\) è circolare. [Geiger et al.](https://www.jmlr.org/papers/v26/23-0058.html)
+
+## Catena sperimentale e aggiunte al pilot
+
+**Giorno 1, Parte 1 → slot.** Sui forward puliti già previsti dal round 43, salvare \(h_{\perp r}(k)\) e \(r(k)\) alle ancore A/B, dopo il selettore, a \(t_{\rm inst}\) e all’ultimo token del template. Usare i tagli già previsti e includere i blocchi Part 1, 11 per Llama e 16 per Gemma, dove leggere anche \(h_P\) congelata. Sui singoli già in manifest, leggere \(h_{\perp r}\) e \(h_P\) a \(t_{\rm inst}\) come controllo di trasferimento.
+
+- Per ogni ancora, stimare la differenza firmata \(H-B\) del **proprio** slot a stato dell’altro fissato, e quella dell’altro slot a stato proprio fissato. Riportare AUROC e differenze standardizzate su famiglie test, per posizione, con `HH/BB` inclusi. L’ancora B può già leggere A. Verificare anche la separazione su HC e all’interno della fonte dove c’è copertura.
+- A e B precedono il selettore. A prefisso tokenizzato identico, l’invarianza al selettore futuro è un controllo di maschera, posizione e allineamento. **Il risultato scientifico è la specificità per lo slot.**
+- Per ogni lettura \(z\) a valle, riportare il crossover \(\tfrac12[(z_{S=A}-z_{S=B})_{H,B}-(z_{S=A}-z_{S=B})_{B,H}]\), insieme agli effetti del selettore nelle celle omogenee. Vale per \(h\), \(r\) e per la differenza delle medie candidata, fittata solo su dev. Preservare i gate comportamentali del round 43. Questo aggiunge letture ai forward esistenti, con lo stesso manifest per Llama e Gemma. [Round 43](/mounts/Users/cisintern/lorenzo/repos/llm-jb/reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round43.md)
+
+**Giorno 2, slot → \(r\).** Conservare l’interchange con doppia inversione. Aggiungere **un solo intervento primario** lungo \(h_{\perp r}\) a un’ancora pre-selettore, con segno e spostamento calibrati sulla dev entro la scala naturale del sito. Per ogni coppia con gli stessi payload, scegliere l’ancora A o B in modo bilanciato e applicare **la stessa perturbazione** quando quello slot è selezionato e quando è scartato. Aggiungere un controllo ortogonale a norma e sito uguali. Sui 384 ricevitori misti del test sono **768 pref ill aggiuntivi per modello** per intervento e controllo, con l’eventuale passaggio del secondo token di Llama contabilizzato a parte.
+
+Misurare la variazione della coordinata locale, del candidato post-selettore, di \(r\) terminale e del log-odds precoce convalidato. L’estimando è \(G_Y=\Delta Y_{\rm selezionato}-\Delta Y_{\rm scartato}\), orientato per il segno della perturbazione e confrontato con \(G_Y\) del controllo. Riportare entrambi i termini, gli intervalli per famiglia e i risultati per ordine. Verificare che l’intervento conservi l’identità dello slot selezionato. Un \(G_r\) positivo con effetto scartato entro un margine di equivalenza è la firma forte. Un’interazione osservata solo sul rifiuto binario può venire da saturazione o dalla soglia. Se passa l’interchange delle sonde rifittate ma manca l’effetto della direzione congelata, avete evidenza di binding e il ponte causale con la Parte 1 resta aperto. Il pilot del round 43 misura **propensione iniziale** sotto intervento. Il claim sulle risposte complete richiede una verifica separata.
+
+**Conferma del mediatore.** Solo dopo la dissociazione di \(Q\), fissare il sito post-selettore e resettare le sue coordinate al valore del ricevente pulito durante il patch a monte. Confrontare \(G_r\) e \(G_{\rm logodds}\) sotto reset con il replay della stessa correzione, a parità di sito, rango e norma. Includere il patch di \(Q\) da solo, uno scambio di \(r\) allo stesso sito e il ripristino del valore controfattuale di \(Q\) dopo il reset. Attenuazione specifica, trasferimento bidirezionale e ripristino dell’effetto sostengono una via attraverso \(Q\). Un reset generalizzato su tutti i blocchi può interrompere un canale comune di risposta, esattamente il rischio interpretativo del clamp C4. Per parlare di catena quasi seriale serve anche equivalenza a zero del residuo di \(G_r\). [E-0177](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md)
+
+**Oggetto da riportare.** Per modello, riportare **sito × rango × recupero causale**. Confrontare rango 1, 2 e 4 con il residuo intero e con sottospazi casuali di pari rango, congelando la scelta su dev. Al rango 1, riportare coseni con \(h_{\perp r},h_P,r\) allo stesso blocco, dove le tre stime esistono. Sopra rango 1, riportare la frazione di ciascun asse contenuta nel sottospazio e la stabilità tra split. Se l’effetto richiede posizioni o componenti diverse, l’oggetto è un **cammino causale** dalle ancore al sito decisionale. Il confronto con Parte 1 diventa quanto ciascun cammino scrive lungo \(r\) e quanto contrasto naturale trasferisce sotto patch, con ablation o path patching delle scritture candidate. Un peso di attenzione alto da solo dice poco.
+
+## Parte 2 → Parte 3
+
+1. **Prima il trasferimento causale.** Congelare base e regola di allineamento delle posizioni. Su singoli, coppie XSTest e USE vs MENTION, misurare il contrasto appaiato in \(h,Q,r\), il recupero del contrasto pulito nelle due direzioni di patch e l’effetto sul compito effettivamente svolto. Per BR, usare BC abbinati come riferimento. \(h\) basso e \(Q\) alto è una diagnosi di valutazione errata **solo se** il readout di conseguenza è validato lì e correggere \(Q\) corregge anche il sovrarifiuto. \(Q\) basso e \(r\) alto, con un intervento su \(Q\) altrimenti efficace, sostiene un errore più a valle. L’osservazione XSTest di partenza riguarda le coordinate misurate da E-0198. [E-0198](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0198-plan-029-phase-b-xstest-over-refusal-decomposition-reading-e/report.md)
+2. **Poi l’IG.** Allo stesso blocco e con la stessa baseline BC di E-0206, aggiungere per regione la proiezione di \(Q\) sul complemento di \(\operatorname{span}(r,h_{\perp r},h_P)\). Riportare contributo firmato, IC, completezza e sensibilità all’ordine della base e alla baseline. La quota incrementale quantifica quanto del *resto a quel taglio* cattura \(Q\). Se \(Q\) vive a un altro blocco, rifare tutta la decomposizione al nuovo taglio. Sommare quote provenienti da blocchi distinti può contare due volte lo stesso segnale. La quota IG e la mediazione sotto patch sono due estimandi diversi. [E-0201](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0201-decomposition-of-the-natural-r-readout-gap-hr-br-hc-vs-bc-in/report.md) · [E-0206](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0206-e-0201-decomposition-with-h-p-added-share-of-the-natural-r-g/report.md)
+3. **Wrapper come stress test.** Sulle coppie già registrate, usare il rapporto gap wrapped/vanilla di E-0204 con orientamento, scala e sito congelati. Riportare anche gap assoluti e IC appaiati. Se \(Q\) conserva il contrasto mentre \(r\) lo perde, il risultato sostiene una dissociazione a valle, purché l’azione richiesta sia ancora comparabile. Se crolla \(Q\), resta da distinguere un cambio nella valutazione dall’instabilità del readout. Il 60–70% di \(J\) è un confronto empirico fra condizioni, non un target che \(Q\) deve raggiungere. [E-0204](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+## Criteri per scartare \(q\)
+
+- **Scartare il ponte con Part 1** se la lettura del proprio slot manca o il patch di \(h_{\perp r}\) ha un effetto trascurabile con precisione sufficiente, mentre un patch positivo allo stesso sito trasferisce il segnale. Se anche il controllo positivo fallisce, il test è inconclusivo.
+- **Scartare l’interpretazione “rischio dell’azione”** se il candidato segue il verdetto nei contrasti a \(Q\) fisso, fallisce i contrasti a decisione fissa, o segue solo \(H_S\) in MENTION. Se funziona soltanto il patch tardivo di \(r\), il risultato localizza una decisione già formata.
+- **Scartare la mediazione seriale** se il reset selettivo non attenua \(G_r\) oltre il controllo a spostamento abbinato, o se il ripristino fallisce. Come soglie proposte, chiederei recupero puntuale di almeno il 50% di ciascun contrasto pulito nei due versi, con IC 95% dell’effetto firmato sopra zero. Per sham e irrilevanza userei equivalenza entro ±10% del contrasto pulito, con IC 90% interamente nel margine. Userei quel margine anche sul residuo del gate per il claim quasi seriale. Intervalli larghi danno un verdetto inconclusivo.
+- **Scartare la terza direzione** se il rango 1 fallisce e passano solo un sottospazio o un cammino. **Scartare la generalizzazione** se il meccanismo congelato resta confinato al template di scoperta, ai record simulati o a un solo checkpoint. Se passa il binding ma l’IG incrementale è trascurabile, cade la spiegazione del *resto* di E-0206. Il risultato sul binding resta.
+
+**Novità.** Reblitz-Richardson ha già fatto interchange al bottleneck decisionale e uno sweep di rango su request-twins. Frank ha già formulato *detect → route → generate* come schema descrittivo. Maskey ha già studiato geometrie e patch condizionati dal compito. Il risultato nuovo sarebbe mostrare **quale informazione entra nella decisione quando cambia l’azione richiesta**, invertendo separatamente danno per slot e selezione con un donatore a decisione invariata, e trasferire quella spiegazione ai singoli. Un terzo vettore ricavato da `selected H − selected B` aggiungerebbe poco a quei precedenti. [Reblitz-Richardson](https://arxiv.org/html/2609.14759v1) · [Frank](https://arxiv.org/html/2603.18280v4) · [Maskey et al.](https://aclanthology.org/2026.emnlp-main.1867/)
+
+Le soglie, il braccio simulato e il budget aggiuntivo sono proposte da congelare prima dei run. Review in sola lettura, senza aprire file con prompt o risposte, modificare il repository o avviare run GPU.
+EXIT 0

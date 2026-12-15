@@ -1,0 +1,49 @@
+experiment_id: E-0179
+title: "Reverse propagation r to h perp r on the E-0177 test sample, descriptive"
+status: complete
+created_at: "2026-12-07T15:58:08.724692+00:00"
+parent_experiment: E-0177
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Descriptive companion of paper Fig. 4: reverse propagation (push r, read h perp r) on the same held-out test sample, block, directions and hooks as E-0177, replacing the development figure from E-0162. Post hoc, not preregistered, no verdict; E-0177 C2-C5 unchanged."
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/e0179_reverse.py"
+  command: "CUDA_VISIBLE_DEVICES=1 LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/e0179_reverse.py --phase gen|score"
+  environment_lock: ""
+  dataset_ids: [D-0002]
+  dataset_fingerprints:
+    D-0002: "d18a11a6c1dd5e15b790f0c0347d6cf5242eb5007619c7ffa1809ff77d247071"
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "1x RTX A6000 (GPU 1)"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: [A-0977, A-0978, A-0979, A-0980, A-0981, A-0982, A-0983, A-0984, A-0985, A-0986, A-0987, A-0988, A-0989, A-0990, A-0991, A-0992, A-0993, A-0994, A-0995, A-0996, A-0997, A-0998, A-0999, A-1000, A-1001, A-1002, A-1003, A-1004, A-1005, A-1006, A-1007, A-1008, A-1009, A-1010, A-1011, A-1012, A-1013, A-1014, A-1015, A-1016]
+  logs: []
+
+result:
+  completed_at: "2026-12-07T17:05:00+01:00"
+  primary_metric: "aligned net h perp r shift at the last block, r@alpha_r minus largest random (pooled within-cell SD)"
+  primary_value: "Llama -0.23 [-0.27,-0.18]; Gemma -0.16 [-0.21,-0.11]; Qwen -0.30 [-0.34,-0.25]"
+  status: descriptive
+  interpretation: "On the test sample the r push does not raise h perp r; it lowers it slightly (opposite to the push), small beside the forward h->r shift. Qwen early-block drop on compliant cells replicates at alpha 8 (-3.8/-4.2 SD) and is about -0.6/-1.0 SD at alpha_r."
+  decision: "Paper Fig. 4 now uses E-0179 at alpha_r (test split); alpha 8 in the appendix."

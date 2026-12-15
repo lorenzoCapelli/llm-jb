@@ -1,0 +1,29 @@
+{
+ "hooks_off_vs_registered_tokens_equal": true,
+ "hooks_off_vs_registered_logit_maxdiff": 0.0,
+ "identity_rest_tokens_equal": true,
+ "identity_rest_r_last_maxdiff": 0.0,
+ "identity_reins_tokens_equal": true,
+ "identity_reins_r_last_maxdiff": 0.0,
+ "rctl_norm_rel_err": 1.6005984957895456e-07,
+ "q_orth_r_h": [
+  1.4970615532829135e-09,
+  4.8053462051514395e-09,
+  0.9999999257035082
+ ],
+ "reins_proj_r_err": 1.78425200403039e-07,
+ "reins_offr_rel": 5.166685334978374e-07,
+ "ictl_proj_r_rel": 2.551287981734195e-08,
+ "ictl_norm_vs_dr_err": 9.439570691128758e-08,
+ "rest_after_eq_u0": 0.0,
+ "gen_vs_fwd_h_r_maxdiff": 0.0,
+ "gen_vs_fwd_h_first_token_equal": true,
+ "gen_vs_fwd_h+rest_r_maxdiff": 0.0,
+ "gen_vs_fwd_h+rest_first_token_equal": true,
+ "gen_vs_fwd_h+reins_r_maxdiff": 0.0,
+ "gen_vs_fwd_h+reins_first_token_equal": true,
+ "padding_base_r_last_absdiff_sigma": 0.022263441135233653,
+ "padding_h+rest_r_last_absdiff_sigma": 0.02425514566383197,
+ "n_prompts": 8,
+ "eos": 1
+}

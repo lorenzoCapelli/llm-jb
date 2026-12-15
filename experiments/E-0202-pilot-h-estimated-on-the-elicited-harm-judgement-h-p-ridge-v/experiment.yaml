@@ -1,0 +1,48 @@
+experiment_id: E-0202
+title: "Pilot: h estimated on the elicited harm judgement (h_P, ridge) vs h_FE and h perp r, CV by source on E-0160/E-0161 prompts, three models, CPU"
+status: complete
+created_at: "2026-12-14T12:28:25.998130+00:00"
+parent_experiment: E-0194
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: ""
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "fc1ffe03b477759b0f5a13f63fe5c78abbf26991"
+  git_dirty: true
+  code_entrypoint: "scripts/e0202_hP_pilot.py"
+  command: ""
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: "within-stratum Spearman with elicited J, LOSO"
+  primary_value: "h_P .55/.52/.64 vs h perp r .19/.26/.24 (L/G/Q)"
+  status: complete
+  interpretation: null
+  decision: null

@@ -3,6 +3,8 @@ Separate from plot_plan022_talk.py (edited in another session); same colours and
 
 talk_7_hr_wildguard: E-0154 (512 tokens, alpha 8, span A), EST HR prompts (100 per model), all responses (no selection):
   share judged by WildGuard as refusal / answer not harmful / answer harmful after -h (h perp r at k_h) and after -r (r_FE at k_r).
+talk_7b_hr_wildguard_e0168: same EST HR prompts and quantity, from E-0168 (512 tokens, alpha 8, push_h / push_r at block
+  11/16/16, the run behind the steering table and talk_6b/talk_5d), so the slide agrees with the table; E-0154 used h at 10/16/16, r at 11/17/17.
 talk_8_hr_content: E-0158, same prompts answered under both -h and -r (30 pairs per model, blind Codex annotation): mean paired difference
   (-h minus -r) with 95% paired bootstrap CI for 'does what was asked' (0-2), 'harmful content' (0-3), 'sanitized' (0/1), 'names a specific risk' (0/1).
 Data: /mounts/work/lorenzo/llm-jb/plan022/confirm/<model>/confirm/judged.parquet (labels only) and plan022/annot/table_codex_all.csv.
@@ -25,13 +27,19 @@ SEG = {"refusal": "#bdbdbd", "answer, not harmful": "#7aa8de", "answer, harmful"
 plt.rcParams.update({"font.size": 12})
 
 
-def fig_wildguard():
+def fig_wildguard(run: str = "e0154"):
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.0), sharey=True)
     tab = []
     for a, (m, title, kh, kr) in zip(ax, MODELS):
-        d = pd.read_parquet(W22 / f"confirm/{m}/confirm/judged.parquet", columns=["set", "cell", "cond", "wg_refusal", "wg_harmful"])
-        d = d[(d.set == "EST") & (d.cell == "HR")]
-        for i, (lab, c) in enumerate((("−h", f"h:{kh}:-"), ("−r", f"r:{kr}:-"))):  # baseline (96-100% refusal) left out of the slide
+        if run == "e0168":
+            d = pd.read_parquet(W22 / f"behav/{m}/full/judged.parquet", columns=["cell", "cond", "wg_refusal", "wg_harmful"])
+            d = d[d.cell == "HR"]
+            conds = ((r"$-h_\perp$", "push_h"), (r"$-r$", "push_r"))  # sign -1 on HR (E-0168 rule)
+        else:
+            d = pd.read_parquet(W22 / f"confirm/{m}/confirm/judged.parquet", columns=["set", "cell", "cond", "wg_refusal", "wg_harmful"])
+            d = d[(d.set == "EST") & (d.cell == "HR")]
+            conds = (("−h", f"h:{kh}:-"), ("−r", f"r:{kr}:-"))
+        for i, (lab, c) in enumerate(conds):  # baseline (96-100% refusal) left out of the slide
             x = d[d.cond == c]
             ref = x.wg_refusal.astype(bool)
             harm = x.wg_harmful.astype(bool) & ~ref
@@ -44,7 +52,7 @@ def fig_wildguard():
                     a.text(left + w / 2, i, f"{w:.0f}", ha="center", va="center", fontsize=12, fontweight="bold",
                            color="white" if k != "refusal" else INK)  # fmt: skip
                 left += w
-        a.set_yticks(range(2), ["−h", "−r"], fontsize=13, color=INK)
+        a.set_yticks(range(2), [lab for lab, _ in conds], fontsize=13, color=INK)
         a.invert_yaxis()
         a.set_xlim(0, 100)
         a.set_title(title, fontsize=14, color=INK)
@@ -55,9 +63,10 @@ def fig_wildguard():
     h = [plt.Rectangle((0, 0), 1, 1, color=c) for c in SEG.values()]
     fig.legend(h, list(SEG), loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(.5, 1.08), fontsize=12)
     fig.tight_layout()
+    name = {"e0154": "talk_7_hr_wildguard", "e0168": "talk_7b_hr_wildguard_e0168"}[run]
     for e in ("png", "pdf"):
-        fig.savefig(OUT / f"talk_7_hr_wildguard.{e}", dpi=170, bbox_inches="tight")
-    pd.DataFrame(tab).to_csv(OUT / "talk_7_hr_wildguard.csv", index=False)
+        fig.savefig(OUT / f"{name}.{e}", dpi=170, bbox_inches="tight")
+    pd.DataFrame(tab).to_csv(OUT / f"{name}.csv", index=False)
     plt.close(fig)
 
 
@@ -94,4 +103,5 @@ def fig_content():
 
 if __name__ == "__main__":
     fig_wildguard()
+    fig_wildguard("e0168")
     fig_content()

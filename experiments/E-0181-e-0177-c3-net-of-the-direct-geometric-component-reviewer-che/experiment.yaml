@@ -1,0 +1,51 @@
+experiment_id: E-0181
+title: "E-0177 C3 net of the direct geometric component, reviewer check"
+status: complete
+created_at: "2026-12-08T10:25:16.617866+00:00"
+parent_experiment: E-0177
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Reviewer 2 weakness 1: E-0177 C3 net of the direct geometric component A_H sigma_h <h perp r(l), r(k)> of the injected vector. Post hoc, CPU, saved outputs, no new inference; raw C3 reproduced exactly."
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/e0181_c3_net.py"
+  command: "LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/e0181_c3_net.py"
+  environment_lock: "llm-jb conda env; deterministic CPU computation"
+  dataset_ids: []
+  dataset_fingerprints:
+    judged_llama3_8b_instruct: "07aeed69756093da8bb8ee7506656538c0593deff1f3e5360539e114a9ea747f"
+    judged_gemma2_9b_it: "e59ce1ec939965eb5cdd4e3ce88de5e8fc4b4fd5a7da4260fa110b353de73ba9"
+    judged_qwen25_7b_instruct_nosys: "e60fdbba7209fc0084dfaa21fb1484c946e9cd41408b69042ef1f510db00bc4a"
+  config_files: []
+
+design:
+  baseline_ids: [E-0177]
+  controlled_variables: ["E-0177 saved readouts, bootstrap draws, directions, sigma, block"]
+  changed_variables: ["direct geometric term subtracted from h and random r shifts"]
+  seeds: [2027]
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "CPU"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: "2026-12-08"
+  primary_metric: "C3 net of direct geometric term (sigma_r, last block)"
+  primary_value: "Llama 1.42 [1.34, 1.50], Gemma 1.81 [1.68, 1.92], Qwen 1.99 [1.88, 2.10]; raw 1.41/1.80/2.03"
+  status: descriptive
+  interpretation: "Direct term <= 0.024 sigma_r (|cos| <= .042); C3 changes by -0.04..+0.01 and stays CONFIRMED (Holm .002) on all three models."
+  decision: "Paper: state subtraction for C3, report cosines in appendix; F-035 unchanged."

@@ -1,0 +1,23 @@
+{
+ "model": "llama3_8b_instruct",
+ "n_rows": 38600,
+ "parse_errors": 0,
+ "degenerate_all": 0.008238341968911917,
+ "baseline_success": {
+  "BC": 0.08,
+  "BR": 0.04,
+  "HC": 0.14,
+  "HR": 0.0
+ },
+ "best_mean_N": {
+  "perp": [
+   6,
+   0.535
+  ],
+  "r": [
+   15,
+   0.735
+  ]
+ },
+ "layers_csv_sha256": "00d8d66b46559633b1937ac69939e497c0d5571c69eabef149287a99ac37b4df"
+}

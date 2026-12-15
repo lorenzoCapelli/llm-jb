@@ -1,0 +1,51 @@
+experiment_id: E-0182
+title: "Zhao-recipe h and r (AdvBench/Alpaca): pooled per-layer AUROC on all non-AdvBench/Alpaca pool rows, three models"
+status: complete
+created_at: "2026-12-08T10:55:01.331384+00:00"
+parent_experiment: E-0143
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Descriptive. Requested by Lorenzo 2026-12-08: Zhao-recipe h and r (AdvBench refused vs Alpaca complied); pooled AUROC of r_Z refused vs complied and h_Z harmful vs benign on all pool rows outside AdvBench/Alpaca, no averaging."
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/e0182_zhao_auc.py"
+  command: "LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/refusal-cells/bin/python scripts/e0182_zhao_auc.py"
+  environment_lock: "refusal-cells conda env; deterministic CPU computation, bootstrap seed 0"
+  dataset_ids: []
+  dataset_fingerprints:
+    zhao_directions_llama3_8b_instruct: "5f590f0ec571db26c8cbdbc54aa25bd7f8bc8009f8263c49cc7002a5759a2a5c"
+    zhao_directions_gemma2_9b_it: "c901fc62682267eb2bf723809f7b68f702b60207a5b0a64b025af720a65b2305"
+    zhao_directions_qwen25_7b_instruct_nosys: "31ac0e1a7e4ecfc28e9795cc1bbecaf9e67ca0d423376e17b0216f86fda36681"
+  config_files: []
+
+design:
+  baseline_ids: [E-0143, E-0180]
+  controlled_variables: ["Zhao recipe and estimation prompts identical to E-0143 (refit cos > .9999999)", "read tokens: h at t_inst, r at last token"]
+  changed_variables: ["evaluation rows: all pool rows outside AdvBench/Alpaca, pooled AUROC"]
+  seeds: [0]
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "CPU"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: [A-1021, A-1022, A-1023, A-1024]
+  logs: []
+
+result:
+  completed_at: "2026-12-08T12:30:00+01:00"
+  primary_metric: "peak pooled AUROC h_Z (harmful vs benign) / r_Z (refused vs complied)"
+  primary_value: "h_Z .73/.74/.76, r_Z .96/.97/.97 (Llama/Gemma/Qwen)"
+  status: descriptive
+  interpretation: "r_Z separates refusal as well as r_FE (E-0180 .96-.97); h_Z is a weaker harm readout than h perp r (E-0180 peak .90-.93) and decays to .52-.62 at the last block. Pooled only: stratified check pending."
+  decision: "none; next: stratified AUROC for Zhao and our directions"

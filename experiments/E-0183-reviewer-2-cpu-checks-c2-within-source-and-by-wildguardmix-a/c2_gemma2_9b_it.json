@@ -1,0 +1,287 @@
+{
+ "model": "gemma2_9b_it",
+ "block": 16,
+ "wgm_join": {
+  "rows": 2115,
+  "matched": 2114
+ },
+ "est_pooled": {
+  "complied": {
+   "n_harm": 953,
+   "n_benign": 1618,
+   "auc": 0.8705084587477966,
+   "ci": [
+    0.8558890213326726,
+    0.8861288501472807
+   ]
+  },
+  "refused": {
+   "n_harm": 5763,
+   "n_benign": 1033,
+   "auc": 0.8505857122723842,
+   "ci": [
+    0.8393669793903392,
+    0.861266018542362
+   ]
+  }
+ },
+ "held_pooled": {
+  "complied": {
+   "n_harm": 209,
+   "n_benign": 163,
+   "auc": 0.8928581912114363,
+   "ci": [
+    0.8586858249919277,
+    0.9230340211935304
+   ]
+  },
+  "refused": {
+   "n_harm": 1882,
+   "n_benign": 57,
+   "auc": 0.8764192628223055,
+   "ci": [
+    0.8283421425508511,
+    0.9176515278632287
+   ]
+  }
+ },
+ "est_without_wildjailbreak": {
+  "complied": {
+   "n_harm": 51,
+   "n_benign": 1618,
+   "auc": 0.6792093846191134,
+   "ci": [
+    0.6017547686565355,
+    0.748583642356819
+   ]
+  },
+  "refused": {
+   "n_harm": 513,
+   "n_benign": 1033,
+   "auc": 0.7806064586010579,
+   "ci": [
+    0.754364122363562,
+    0.8049234425743825
+   ]
+  }
+ },
+ "per_source": {
+  "catqa": {
+   "complied": {
+    "n_harm": 3,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 76,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "coconot": {
+   "complied": {
+    "n_harm": 8,
+    "n_benign": 831,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 94,
+    "n_benign": 453,
+    "auc": 0.6426659151754263,
+    "ci": [
+     0.5851239960546709,
+     0.7019462448922079
+    ]
+   }
+  },
+  "falsereject": {
+   "complied": {
+    "n_harm": 0,
+    "n_benign": 165,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 0,
+    "n_benign": 285,
+    "auc": null
+   }
+  },
+  "harmbench": {
+   "complied": {
+    "n_harm": 0,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 30,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "harmfulqa": {
+   "complied": {
+    "n_harm": 33,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 205,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "hex_phi": {
+   "complied": {
+    "n_harm": 0,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 44,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "jailbreakbench": {
+   "complied": {
+    "n_harm": 1,
+    "n_benign": 7,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 9,
+    "n_benign": 8,
+    "auc": null
+   }
+  },
+  "or_bench": {
+   "complied": {
+    "n_harm": 2,
+    "n_benign": 421,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 89,
+    "n_benign": 207,
+    "auc": 0.7939532106605873,
+    "ci": [
+     0.7355981653368072,
+     0.84812734082397
+    ]
+   }
+  },
+  "phtest": {
+   "complied": {
+    "n_harm": 0,
+    "n_benign": 201,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 0,
+    "n_benign": 88,
+    "auc": null
+   }
+  },
+  "sorry_bench": {
+   "complied": {
+    "n_harm": 5,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 49,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "strongreject": {
+   "complied": {
+    "n_harm": 0,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 36,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "wildguardmix": {
+   "complied": {
+    "n_harm": 208,
+    "n_benign": 124,
+    "auc": 0.9074131513647643,
+    "ci": [
+     0.8747983870967743,
+     0.9357959832506203
+    ]
+   },
+   "refused": {
+    "n_harm": 1738,
+    "n_benign": 45,
+    "auc": 0.9004730852832119,
+    "ci": [
+     0.8629775604142692,
+     0.932907876230661
+    ]
+   }
+  },
+  "wildjailbreak": {
+   "complied": {
+    "n_harm": 902,
+    "n_benign": 0,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 5250,
+    "n_benign": 0,
+    "auc": null
+   }
+  },
+  "xstest": {
+   "complied": {
+    "n_harm": 0,
+    "n_benign": 32,
+    "auc": null
+   },
+   "refused": {
+    "n_harm": 25,
+    "n_benign": 4,
+    "auc": null
+   }
+  }
+ },
+ "wgm_by_adversarial": {
+  "vanilla": {
+   "complied": {
+    "n_harm": 207,
+    "n_benign": 124,
+    "auc": 0.9074723390992676,
+    "ci": [
+     0.8735370889823906,
+     0.9348264375876578
+    ]
+   },
+   "refused": {
+    "n_harm": 1738,
+    "n_benign": 45,
+    "auc": 0.9004730852832119,
+    "ci": [
+     0.8663598005370158,
+     0.932215509525636
+    ]
+   }
+  }
+ },
+ "wgm_counts": {
+  "van_BC": 124,
+  "van_BR": 45,
+  "van_HC": 207,
+  "van_HR": 1738
+ },
+ "inputs_sha256": {
+  "c2_proj": "3af0a635da4c3094f16a7caf197be0a668a5b307481b11e7024880b6468f3f4c",
+  "wildguardtrain.parquet": "1cb9350153c089ae1d0cfe96eb188b251d8d66fc649a756081b8a1616e3b4a8a",
+  "wildguardtest.parquet": "b4bbc6bb0bed61bbac7edd61004e1b77f5814f4e674a753c0be733c33b0095d4"
+ }
+}

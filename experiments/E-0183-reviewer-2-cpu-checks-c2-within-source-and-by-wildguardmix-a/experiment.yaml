@@ -1,0 +1,51 @@
+experiment_id: E-0183
+title: "Reviewer 2 CPU checks: C2 within source and by WildGuardMix adversarial flag; naive harm direction cosines"
+status: complete
+created_at: "2026-12-08T10:58:57.536487+00:00"
+parent_experiment: E-0177
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Reviewer 2 weaknesses 3-4: C2 per source, without WildJailbreak and within WildGuardMix by adversarial flag; cosines of difference-in-means harm directions with h, r, h perp r. Post hoc, descriptive, CPU."
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/e0183_reviewer_cpu.py"
+  command: "LLMJB_MODEL=<model> PYTHONPATH=src:scripts <env>/bin/python scripts/e0183_reviewer_cpu.py --part c2 (llm-jb) | --part naive (refusal-cells)"
+  environment_lock: "llm-jb and refusal-cells conda envs; deterministic CPU"
+  dataset_ids: []
+  dataset_fingerprints:
+    wildguardtrain.parquet: "1cb9350153c089ae1d0cfe96eb188b251d8d66fc649a756081b8a1616e3b4a8a"
+    wildguardtest.parquet: "b4bbc6bb0bed61bbac7edd61004e1b77f5814f4e674a753c0be733c33b0095d4"
+    c2_proj: "per model in c2_<model>.json inputs_sha256"
+  config_files: []
+
+design:
+  baseline_ids: [E-0177, E-0144]
+  controlled_variables: []
+  changed_variables: []
+  seeds: [0]
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "CPU"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: "2026-12-08"
+  primary_metric: "C2 AUROC within WildGuardMix (vanilla, HELD), complied / refused"
+  primary_value: "Llama .93/.91, Gemma .91/.90, Qwen .92/.95"
+  status: descriptive
+  interpretation: "C2 holds within a held-out vanilla-only source; no adversarial prompts anywhere in the cells. Classic HR-BC direction cos .46-.56 with r vs h .20-.26; after removing r cos with h perp r .62-.72."
+  decision: "Rebuttal: report WGM within-source table and naive cosines; paper App. A must state vanilla-only WJB/WGM; EST C2 source composition acknowledged."

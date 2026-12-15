@@ -8,7 +8,7 @@
 | Hypotheses / limitations | research/HYPOTHESES.md, research/LIMITATIONS.md |
 | Decisions | research/decisions/ (RDR-005: three-model core) |
 | Plans behind the kept pipeline | research/plans/active/PLAN-009, 010, 011, 013, 021 |
-| Experiments / provenance | experiments/REGISTRY.csv (`archive_tag` = archived), experiments/E-*/ |
+| Experiments / provenance | [Manuscript evidence and working archive](../experiments/README.md), [full registry](../experiments/REGISTRY.csv), experiments/E-*/ |
 | Model settings (layers, doses, paths) | scripts/plan_model.py |
 | Dataset definitions / fingerprints | data/registry.yaml, data/README.md |
 | Artifact hashes / local pointers | artifacts/manifest.jsonl |

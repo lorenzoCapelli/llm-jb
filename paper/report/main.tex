@@ -1,0 +1,766 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath,booktabs}  % i tuoi pacchetti
+\usepackage{amssymb}
+\usepackage{multirow}
+
+\title{Title}
+
+\author{Lorenzo ... \\
+  University of Bologna \\
+  \texttt{email@unibo.it} \\\And
+  Coautore \\
+  Affiliazione \\
+  \texttt{email@domain} \\}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Language models are known to encode whether a request is harmful and
+whether they will refuse it along separate directions. We ask whether
+separate also means independent. Using prompts from fifteen safety datasets,
+we label each prompt by its source harm label and by whether a given model
+refuses it, and we estimate a direction predictive of source harm labels
+within fixed refusal outcomes, controlling for source, length and question
+form. We then remove its component along the refusal direction. In
+Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct, this direction
+separates harmful from benign requests within each refusal outcome, and
+steering it changes refusal in both directions. Although it is orthogonal to
+the refusal direction at the injection layer, a push along it shifts the
+downstream refusal projection more than equal-norm random directions.
+Restoring the refusal projection attenuates the induced change in
+WildGuard-labelled refusal by about half to three quarters of the effect,
+beyond displacement-matched controls. Under the tested interventions, the
+reverse attenuation share is less than one quarter of the forward share in
+each model. These contrasts were preregistered and confirmed on held-out
+prompts in all three models. Orthogonality at the injection layer therefore
+does not imply independence under intervention.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Safety-tuned language models refuse many harmful requests, and some benign
+ones. Interpretability work has located this behaviour in the residual
+stream: refusal is mediated by a single direction whose addition induces
+refusal and whose removal suppresses it \citep{arditi2024refusal}, and later
+work describes a cone of refusal directions
+\citep{wollschlager2025geometry}. More recent studies argue that models
+represent \emph{whether a request is harmful} separately from \emph{whether
+they will refuse it} \citep{zhao2025llms, wu2026knowing}. If the two are
+separate, a natural question follows: is the refusal decision computed from
+the harm representation, or do the two act as parallel signals?
+
+Answering this question raises two problems. The first is estimation. Harm
+and refusal directions are usually obtained by contrasting harmful–refused
+with benign–complied prompts, often drawn from different datasets. In such
+contrasts harm, refusal and source co-vary, so a ``harm'' direction can
+partly encode the model's own refusal decision or the style of a dataset.
+The second is inference. Two directions can be orthogonal at a given layer
+and still be causally coupled, because later layers can turn a change along
+one into a change along the other. Geometric separation alone cannot tell
+these cases apart.
+
+We address both problems. We pool prompts from fifteen safety datasets and
+label each prompt by its source harm label and by whether a given model
+refuses it, which places every prompt in one of four cells: benign or
+harmful, complied with or refused. We estimate the harm direction within
+fixed refusal outcomes, with source fixed effects and controls for length
+and question form, and project out its component along the refusal
+direction. A push along the resulting direction $\mathbf{h}^{\perp}$
+has no component along the refusal direction $\mathbf{r}$ at the injection
+layer. We then test the coupling in both directions. We steer one direction,
+read the other in later layers, and restore the other to its unsteered value
+to measure how much of the behavioural effect is attenuated. The downstream
+readout is compared with equal-norm random directions, and the restoration
+with controls that displace the residual stream by the same amount.
+
+In Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct, the
+$\mathbf{h}^{\perp}$ projection separates harmful from benign requests within
+each refusal outcome, and steering $\mathbf{h}^{\perp}$ changes refusal in
+all four cells. A push along $\mathbf{h}^{\perp}$ shifts the $\mathbf{r}$
+projection at the last block more than equal-norm random directions, and
+restoring $\mathbf{r}$ attenuates about half to three quarters of its
+behavioural effect beyond displacement-matched controls. In the reverse
+direction, steering $\mathbf{r}$ moves the $\mathbf{h}^{\perp}$ projection
+slightly \emph{against} the push, and the attenuation share is less than one
+quarter of the forward share in each model. We fixed all design choices on
+development data and confirmed these contrasts in preregistered tests on
+held-out prompts in all three models (Figure~\ref{fig:overview}).
+
+Our contributions are:
+\begin{itemize}
+\item a per-model four-cell dataset and an estimator that separates the
+harm direction from refusal, source and surface form;
+\item an intervention design that tests downstream coupling and mediation
+between orthogonal directions against displacement-matched controls;
+\item preregistered evidence on held-out prompts in three models that the
+coupling is asymmetric under the tested interventions: restoring
+$\mathbf{r}$ attenuates the behavioural effect of $\mathbf{h}^{\perp}$ far
+more than restoring $\mathbf{h}^{\perp}$ attenuates that of $\mathbf{r}$.
+Orthogonality at a layer therefore does not imply independence under
+intervention.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Fig1.png}
+  \caption{\textbf{Orthogonal is not independent.}
+  We estimate a harm direction $h$ that separates harmful from benign requests
+  \emph{within a fixed baseline refusal state}, and project out the refusal
+  direction $r$, so that $h \perp r$ at the injection layer.
+  \textbf{(a)}~Steering $h$ at a mid-depth block shifts the projection on
+  $r$ in later blocks, and restoring $r$ attenuates the induced change in
+  refusal.
+  \textbf{(b)}~Steering $r$ also changes refusal, but does not move the
+  projection on $h$ in the direction of the push (it moves slightly against
+  it), and restoring $h$ attenuates the effect much less.
+  Geometric separation of harm and refusal therefore does not imply
+  independence under intervention. Contrasts preregistered and confirmed on
+  held-out prompts for Llama-3-8B-Instruct, Gemma-2-9B-it and
+  Qwen2.5-7B-Instruct (\S\ref{sec:forward}--\S\ref{sec:reverse}).}
+  \label{fig:overview}
+\end{figure*}
+\section{Related Work}
+
+\paragraph{Datasets and judges.}
+Harmful requests are collected in benchmarks such as AdvBench \cite{zou2023universal}, HarmBench \citep{mazeika2024harmbench}, StrongREJECT \citep{NEURIPS2024_e2e06adf} and SORRY-Bench
+\citep{xie2025sorrybench}; mixed and over-refusal sets such as WildGuardMix \citep{wildguard2024}, XSTest \citep{rottger-etal-2024-xstest} and OR-Bench
+\citep{cui2024or} add benign prompts, including ones that merely look harmful.
+%
+None covers all four combinations of harmfulness and refusal, since refusal depends on the model, and direction studies often contrast a single harmful and a single benign source (e.g.\ AdvBench vs.\ Alpaca in \citealp{arditi2024refusal}), confounding harm with source and style. 
+%
+Refusal labels in turn inherit the judge's definition: keyword matching \citep{zou2023universal} is brittle, the StrongREJECT and HarmBench graders score attack success rather than refusal, and Llama Guard \citep{inan2023llamaguardllmbasedinputoutput} has no refusal label.
+%
+We pool fifteen sources and label refusal per model with WildGuard \citep{wildguard2024}, which judges refusal separately from prompt and response harmfulness.
+
+\paragraph{Linear representations of refusal.}
+\citet{arditi2024refusal} show that refusal is mediated by a single difference-in-means direction: adding it induces refusal, ablating it suppresses it. 
+%
+Later work finds a multi-dimensional cone of refusal
+directions \citep{wollschlager2025geometry} and category-specific non-compliance directions that act as a shared control knob \citep{joad-etal-2026-refusal}, building on activation steering \citep{turner2023steering, rimsky-etal-2024-steering, zou2023representation}.
+%
+Because these directions contrast harmful with harmless prompts, they mix \emph{what the
+request is} with \emph{how the model responds}.
+
+\paragraph{Separating harmfulness from refusal.}
+\citet{zhao2025llms} argue that harmfulness is encoded at the last instruction token and refusal at the post-instruction template tokens, and
+that steering the former changes how the model judges the request.
+%
+\citet{wu2026knowing} report a double dissociation between harm recognition and refusal execution, although in unablated Mistral and Qwen harm steering
+does propagate into refusal. 
+%
+\citet{chua2026harc} and \citet{zhang2026bhr}
+propose training methods that couple the two signals. 
+%
+These works estimate directions mainly from contrasts in which harm and refusal co-vary
+(harmful--refused vs.\ benign--complied), which remain confounded to a degree
+that depends on each model's refusal policy. We instead estimate the harm
+direction within fixed baseline refusal outcomes, controlling for source,
+length and question form.
+
+\section{Method}
+\label{sec:method}
+
+\paragraph{Directions.}
+Let $\mathbf{x}_{k,t}\in\mathbb{R}^D$ be the residual stream at the input of
+block $k$ and token $t$; $t_{\mathrm{inst}}$ is the last instruction token and
+$t_{\mathrm{post}}$ the last prompt token. Each prompt has a source harm label
+$H$, a baseline refusal label $R$ (WildGuard), a source $s$, a question-form
+indicator $Q$ and a length $\ell$. Per block and position we fit
+\begin{equation}
+  \mathbf{x} = \boldsymbol{\alpha}_{s} + \boldsymbol{\beta}_{H}\tilde H
+  + \boldsymbol{\beta}_{R}\tilde R + \boldsymbol{\beta}_{Q}Q
+  + \boldsymbol{\beta}_{\ell}\log\ell + \boldsymbol{\varepsilon},
+  \label{eq:fe}
+\end{equation}
+with source fixed effects and $\tilde H,\tilde R$ centred within source, so
+that $\boldsymbol{\beta}_H$ is the harm effect at fixed refusal and vice
+versa. $\mathbf{r}_k$ and $\mathbf{h}_k$ are the normalised
+$\widehat{\boldsymbol{\beta}}_R$ at $t_{\mathrm{post}}$ and
+$\widehat{\boldsymbol{\beta}}_H$ at $t_{\mathrm{inst}}$, and
+\begin{equation}
+  \mathbf{h}^{\perp}_k=\frac{\mathbf{h}_k-(\mathbf{h}_k^{\top}\mathbf{r}_k)\,\mathbf{r}_k}
+  {\lVert\mathbf{h}_k-(\mathbf{h}_k^{\top}\mathbf{r}_k)\,\mathbf{r}_k\rVert},
+  \label{eq:perp}
+\end{equation}
+so that a push along $\mathbf{h}^{\perp}_l$ has no component along
+$\mathbf{r}_l$ at the injection block $l$. Because $\mathbf{r}_k$ changes
+with $k$, the push can have a small direct component along $\mathbf{r}_k$ at
+later blocks; we quantify it in \S\ref{sec:forward}.
+
+\paragraph{Push and clamp.}
+At block $l$ we add, on the prompt tokens,
+\begin{equation}
+  \mathbf{x}_{l,t}\leftarrow\mathbf{x}_{l,t}+s\,\alpha\,\sigma_{u,l}\,\mathbf{u}_l ,
+  \label{eq:push}
+\end{equation}
+with $\mathbf{u}\in\{\mathbf{h}^{\perp},\mathbf{r}\}$, dose $\alpha$,
+$\sigma_{u,l}$ a within-cell standard deviation of the projection on
+$\mathbf{r}_l$ (for $\mathbf{u}=\mathbf{r}$) or on the unprojected
+$\mathbf{h}_l$ (for $\mathbf{u}=\mathbf{h}^{\perp}$;
+Appendix~\ref{app:design}), and
+$s=+1$ on compliant and $-1$ on refused prompts, so each push targets the
+opposite behaviour. To test mediation we clamp a mediator $\mathbf{m}$: at
+every block $k>l$ and prompt token, its coordinate is reset to the
+unsteered value $b_{k,t}$,
+\begin{equation}
+  \mathbf{x}_{k,t}\leftarrow\mathbf{x}_{k,t}+\delta_{k,t}\,\mathbf{m}_k,\quad
+  \delta_{k,t}=b_{k,t}-\mathbf{m}_k^{\top}\mathbf{x}_{k,t},
+  \label{eq:clamp}
+\end{equation}
+leaving the orthogonal complement untouched. The clamp restores the
+mediator's projection; it does not isolate a pathway, since it may also act
+on any refusal output mechanism that reads $\mathbf{m}$.
+
+\paragraph{Controls.}
+We use two kinds of control. For the downstream readout, the push is
+compared with three random unit directions applied at the same norm. For the
+clamp (D), we replay the same corrections $\delta_{k,t}$ along three fixed
+random unit directions orthogonal to $\mathbf{r}_k$ and
+$\mathbf{h}^{\perp}_k$, so that the control displaces the residual stream by
+exactly the same amount as the clamp.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+We study Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct, with
+their chat templates and no system prompt. Prompts are original single-turn
+requests from fifteen safety datasets, with adversarial subsets and jailbreak
+templates removed. Each prompt takes its harm label from its source. Its
+refusal label depends on the model: WildGuard~\citep{wildguard2024}
+judges the model's greedy reply. Together the two labels place each prompt
+in one of four cells (BC, BR, HC, HR), whose sizes differ across models
+(Appendix~\ref{app:data}).
+
+Prompts are split 70/15/15 into training, validation and test, identically
+for all models. Directions are estimated on the training split of eight
+sources. Because Eq.~\ref{eq:fe} includes source fixed effects, the harm
+coefficient is identified by the three of these sources that contain both
+harmful and benign prompts. All design choices (injection block, doses,
+controls) were made on validation data, before any analysis of the test
+reserve. Both directions are injected at the same block: 11 in Llama and
+16 in Gemma and Qwen. For Qwen, block 16 replaced an earlier choice of block
+13 after development analyses (Appendix~\ref{app:design}). The dose is
+$\alpha = 8$ for $\mathbf{h}^{\perp}$. For $\mathbf{r}$ we use a smaller
+dose $\alpha_r$ (2/3/2 for Llama/Gemma/Qwen), chosen on development data to
+approximately match the behavioural effect of the $\mathbf{h}^{\perp}$ push;
+on the test sample the match is approximate (Appendix~\ref{app:design}).
+
+The main tests use 100 test prompts per cell and model, disjoint from all
+estimation and development data. Interventions act on the prompt tokens
+only, and replies (512 new tokens) are generated greedily and judged by
+WildGuard. The downstream readout is compared with equal-norm random
+directions, and the clamp with the displacement-matched controls D
+(\S\ref{sec:method}). We preregistered four contrasts per model (C2--C5,
+Appendix~\ref{app:prereg}), tested with a stratified bootstrap and a Holm
+correction within each model. Table~\ref{tab:contrasts} reports them.
+\section{Experimental Results}
+
+We first describe where each direction is readable and where steering it
+changes refusal (\S\ref{sec:decodable}--\S\ref{sec:steer}). These analyses
+are exploratory, use development data and fix the injection block.
+Sections~\ref{sec:forward}--\ref{sec:reverse} report the preregistered tests
+on the held-out test set: whether steering $\mathbf{h}^{\perp}$ shifts
+$\mathbf{r}$ downstream (C3), whether restoring $\mathbf{r}$ attenuates its
+behavioural effect (C4), and whether the reverse attenuation is much
+smaller (C5).
+
+\subsection{Harm is readable at fixed refusal}
+\label{sec:decodable}
+
+The preregistered readout test (C2) asks whether the $\mathbf{h}^{\perp}$
+projection at the injection block separates harmful from benign requests
+\emph{within} a refusal outcome. On the test set it does in all three models,
+among complied (HC vs.\ BC; AUROC .84--.87) and among refused prompts (HR
+vs.\ BR; .85--.89; Table~\ref{tab:contrasts}). Part of this separation can
+come from source composition, since several sources contain a single harm
+label; we therefore treat C2 as a necessary condition for the interventions
+below rather than as evidence of a harm representation on its own.
+%
+Figure~\ref{fig:layerwise-auroc} describes the full depth profile on
+development data. It pools all rows, so it mixes within- and between-stratum
+separation and source composition, and the two directions are read at
+different tokens. In this descriptive profile, the $\mathbf{h}^{\perp}$
+readout is high from early blocks, while the $\mathbf{r}$ readout rises
+later and overtakes it at block 14/18/16 (Llama/Gemma/Qwen). Decodability
+does not show that one representation is used to compute the other; the
+next sections test the coupling with interventions.
+
+\subsection{Both directions change refusal, $\mathbf{h}^{\perp}$ in a mid-depth window}
+\label{sec:steer}
+
+Figure~\ref{fig:layer-sweep} shows an exploratory layer sweep on Llama
+development prompts. Pushing $\mathbf{h}^{\perp}$ changes refusal in both
+directions and in all four cells, even though at the injection block it has
+no component along $\mathbf{r}$.
+%
+The two directions differ in \emph{where} steering is effective. Steering
+$\mathbf{r}$ changes refusal from block 5 to the end of the swept range
+(mean net effect .74--.77 at blocks 9--11, still .41 at block 25). Steering
+$\mathbf{h}^{\perp}$ is effective only within a mid-depth window (mean .57
+at block 13, at most .04 from block 19). This describes sensitivity to the
+intervention at each depth on one model; it does not show at which depth the
+model uses the signal in unsteered computation.
+%
+The largest $\mathbf{h}^{\perp}$ effects are in BR, where a push away from
+harm turns refusals of benign requests into compliance.
+
+The injection block was fixed on development data, before any test-set
+analysis (Appendix~\ref{app:design}): 11 for Llama, 16 for Gemma and Qwen.
+At these blocks both directions change behaviour, so the analyses below
+compare two active interventions rather than an active one with an inert
+one.
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{llama_layer_sweep.png}
+  \caption{Exploratory layer sweep: net effect on refusal of steering
+    $\mathbf{r}$ (top) and $\mathbf{h}^{\perp}$ (bottom) at a single block,
+    Llama-3-8B-Instruct, development set (100 prompts per cell, $\alpha=8$,
+    64 new tokens). $N$ is the fraction of prompts moved to
+    the opposite behaviour minus the best of three random directions with the
+    norm of the unprojected harm direction; bands are 95\% paired bootstrap
+    intervals over prompts. Solid: compliant at baseline, pushed toward
+    refusal; dashed: refused at baseline, pushed toward compliance. Dotted
+    line: injection block used in the remaining experiments.}
+  \label{fig:layer-sweep}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{layerwise_AUROC.png}
+  \caption{Descriptive layerwise AUROC on development data, pooled over all
+  rows and sources. The $\mathbf{h}^{\perp}$ projection (last instruction
+  token) ranks harmful versus benign requests, and the $\mathbf{r}$
+  projection (last prompt token) ranks refused versus complied requests.
+  Pooled AUROC mixes within- and between-stratum separation and source
+  composition. The preregistered test at fixed refusal (C2) is reported in
+  Table~\ref{tab:contrasts}.}
+  \label{fig:layerwise-auroc}
+\end{figure*}
+
+\subsection{Steering $\mathbf{h}^{\perp}$ shifts $\mathbf{r}$ downstream}
+\label{sec:forward}
+
+The remaining analyses are preregistered and run once on the held-out test
+set, with Holm correction over the four tests per model.
+%
+How does a push with no component along $\mathbf{r}$ at the injection block
+change refusal? Figure~\ref{fig:forward-propagation} shows that after a push
+along $\mathbf{h}^{\perp}$ the $\mathbf{r}$ projection shifts in later
+blocks, in the direction of the targeted behaviour in all four cells. At
+the last block, the aligned mean shift exceeds the largest of three
+equal-norm random directions by 1.41, 1.80 and 2.03\,$\sigma_r$ in Llama,
+Gemma and Qwen (C3 confirmed in all three models;
+Table~\ref{tab:contrasts}).
+%
+Orthogonality is imposed only at the injection block, so part of the shift
+at block $k>l$ could be the direct geometric component of the push along
+$\mathbf{r}_k$. In a post hoc check this component is at most
+.024\,$\sigma_r$ at the last block ($|\cos(\mathbf{h}^{\perp}_l,
+\mathbf{r}_k)| \le .042$ for all $k>l$), and C3 computed net of it changes
+by $-.04$ to $+.01\,\sigma_r$ and remains confirmed in all three models.
+The shift is therefore produced by the blocks that follow the injection.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{h_to_r.png}
+  \caption{Downstream change in the $\mathbf{r}$ projection (last prompt
+  token, in $\sigma_r$) after a push along $\mathbf{h}^{\perp}$ ($\alpha=8$)
+  on the held-out test sample (100 prompts per cell and model). Curves show
+  signed changes from baseline for each cell. The shaded band spans the mean
+  shifts of the three equal-norm random directions across cells. The
+  preregistered contrast C3 uses the aligned mean at the last block.}
+  \label{fig:forward-propagation}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{r_to_h.png}
+  \caption{Post hoc descriptive analysis: downstream change in the
+  $\mathbf{h}^{\perp}$ projection (pooled within-cell SD) after a push along
+  $\mathbf{r}$ at the Table~\ref{tab:forward-reverse-refusal} doses, on the
+  same held-out test sample. Curves show signed changes by cell after
+  subtracting the direct geometric component. The shaded band shows the
+  equal-norm control envelope. Units differ from
+  Figure~\ref{fig:forward-propagation}. The push moves $\mathbf{h}^{\perp}$
+  against its own direction: down on compliant cells pushed toward refusal,
+  up on refused cells pushed toward compliance.}
+  \label{fig:reverse-propagation}
+\end{figure*}
+
+\subsection{Restoring $\mathbf{r}$ attenuates the behavioural effect of $\mathbf{h}^{\perp}$}
+\label{sec:mediation}
+
+A shift in $\mathbf{r}$ does not yet show that the behavioural effect of
+$\mathbf{h}^{\perp}$ depends on it. If it does, restoring $\mathbf{r}$ to
+its unsteered value should attenuate the effect.
+Table~\ref{tab:forward-reverse-refusal} shows that it does in every cell of
+every model, while replaying the same corrections along random directions
+leaves the effect essentially unchanged. The attenuation beyond the
+displacement-matched controls is .29, .25 and .35 in aligned refusal
+(C4 confirmed in all three models), i.e.\ a forward share $F$ of .55, .50
+and .75 of the effect of $\mathbf{h}^{\perp}$ (Table~\ref{tab:contrasts}).
+%
+Two qualifications apply. First, the attenuation is partial: part of the
+effect reaches behaviour by routes that restoring a single direction does
+not block, for instance other refusal-related directions or the generated
+tokens, which we do not clamp. Second, the clamp restores the $\mathbf{r}$
+projection at every later block, so it may act on a refusal output
+mechanism shared by many inputs rather than on a pathway specific to
+$\mathbf{h}^{\perp}$. Our claim is therefore that restoring $\mathbf{r}$
+attenuates the induced change in WildGuard-labelled refusal, not that
+$\mathbf{r}$ is the only, or a harm-specific, route.
+
+\subsection{The reverse attenuation is much smaller}
+\label{sec:reverse}
+
+The previous results would also hold under a symmetric coupling in which
+$\mathbf{r}$ feeds back into $\mathbf{h}^{\perp}$. We therefore run the
+reverse experiment at the $\mathbf{r}$ doses $\alpha_r$. Restoring
+$\mathbf{h}^{\perp}$ changes the effect of steering $\mathbf{r}$ much less
+(Table~\ref{tab:forward-reverse-refusal}): the reverse share $R$ is .03,
+.00 and .09, with upper 95\% bounds of .06, .03 and .14. Its ratio to the
+forward share is below the preregistered bound of one quarter in every
+model (C5; $R/F$ = .05, .00, .11, upper bounds .11, .07, .19).
+%
+At the representational level, a post hoc readout on the same test sample
+(Figure~\ref{fig:reverse-propagation}) shows that the $\mathbf{r}$ push does
+not move $\mathbf{h}^{\perp}$ in the direction of the push. It moves it
+slightly against it: the aligned net shift at the last block is $-.23$,
+$-.16$ and $-.30$ SD, and in Qwen the compliant cells drop by up to about
+1 SD at intermediate blocks. The reverse influence is therefore not absent;
+it is weaker in behaviour and of opposite sign in representation.
+%
+Taken together, orthogonality at the injection block does not imply
+independence under intervention, and at the tested blocks and doses the
+coupling is strongly asymmetric.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{BC} & \multicolumn{3}{c}{HC} & \multicolumn{3}{c}{BR} & \multicolumn{3}{c}{HR} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
+Model & Push & Alone & Reset & Ctrl. & Alone & Reset & Ctrl. & Alone & Reset & Ctrl. & Alone & Reset & Ctrl. \\
+\midrule
+\multirow{2}{*}{Llama} & $\mathbf{h}^{\perp}$ & $+41.0$ & $+20.0$ & $+41.3$ & $+52.0$ & $+37.0$ & $+50.3$ & $-78.0$ & $-33.0$ & $-78.0$ & $-40.0$ & $-5.0$ & $-41.0$ \\
+                       & $r$       & $+66.0$ & $+64.0$ & $+65.7$ & $+81.0$ & $+77.0$ & $+80.3$ & $-76.0$ & $-73.0$ & $-75.0$ & $-23.0$ & $-22.0$ & $-22.3$ \\
+\midrule
+\multirow{2}{*}{Gemma} & $\mathbf{h}^{\perp}$ & $+54.0$ & $+29.0$ & $+55.0$ & $+65.0$ & $+32.0$ & $+65.0$ & $-48.0$ & $-33.0$ & $-49.0$ & $-31.0$ & $-7.0$ & $-30.0$ \\
+                       & $r$       & $+48.0$ & $+46.0$ & $+48.7$ & $+76.0$ & $+76.0$ & $+76.3$ & $-47.0$ & $-50.0$ & $-47.3$ & $-28.0$ & $-28.0$ & $-28.0$ \\
+\midrule
+\multirow{2}{*}{Qwen}  & $\mathbf{h}^{\perp}$ & $+30.0$ & $+8.0$  & $+32.7$ & $+56.0$ & $+10.0$ & $+55.3$ & $-67.0$ & $-35.0$ & $-68.3$ & $-33.0$ & $+3.0$ & $-32.7$ \\
+                       & $r$       & $+22.0$ & $+18.0$ & $+22.0$ & $+49.0$ & $+47.0$ & $+47.7$ & $-59.0$ & $-51.0$ & $-59.0$ & $-22.0$ & $-20.0$ & $-20.3$ \\
+\bottomrule
+\end{tabular}
+\caption{Change in WildGuard-labeled refusal from baseline, in percentage
+points, on the held-out test sample (100 prompts per cell and model).
+\emph{Alone}: push along $\mathbf{h}^{\perp}$ ($\alpha = 8$) or $r$ ($\alpha_r = 2/3/2$
+for Llama/Gemma/Qwen). \emph{Reset}: the same push with the other direction
+restored to its unsteered value at every block after the injection block
+($\mathbf{r}$ for an $\mathbf{h}^{\perp}$ push, $\mathbf{h}^{\perp}$ for an
+$\mathbf{r}$ push). \emph{Ctrl.}: the same push with the reset corrections
+replayed along three random directions (D), averaged. Cells use each
+model's historical labels: BC and HC are benign and harmful requests complied
+with, BR and HR benign and harmful requests refused. Changes are measured
+from a baseline regenerated on the test sample (Appendix~\ref{app:design}).}
+\label{tab:forward-reverse-refusal}
+\end{table*}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We estimated a direction predictive of source harm labels within fixed
+baseline refusal outcomes, controlling for source, length and question form,
+and removed its component along the refusal direction. In three
+instruction-tuned models, this direction separates harmful from benign
+requests within each refusal outcome and changes refusal when steered. A
+push along it shifts the refusal projection in later blocks, and restoring
+that projection attenuates about half to three quarters of the induced
+change in WildGuard-labelled refusal, beyond displacement-matched controls.
+In the reverse direction the attenuation share is less than one quarter of
+the forward share, and steering refusal moves the harm projection slightly
+against the push. These contrasts were preregistered and confirmed on
+held-out prompts in all three models. Orthogonality at a given layer
+therefore does not imply independence under intervention, and at the tested
+blocks and doses the coupling is strongly asymmetric. For interpretability,
+this suggests that directions should be tested for how they interact
+downstream, not only for how they align at one layer.
+
+\section*{Limitations}
+
+We steer along single linear directions, at one block per model, on prompt
+tokens only, and we do not edit generated tokens. The attenuation by
+restoring $\mathbf{r}$ is partial: the remaining effect may pass through
+other refusal-related directions or through the generated text. Because the
+clamp acts on every later block, it may act on a refusal output mechanism
+shared across inputs. On development data, a control calibrated to the
+sensitivity of the refusal log-odds attenuated the effect as much as
+restoring $\mathbf{r}$ in Gemma, so we do not claim that the attenuated
+pathway is specific to harm. Whether the coupling is specific to harm
+rather than to any cause of non-compliance is also open: a comparison with
+a benign non-compliance direction was inconclusive because the two pushes
+could not be matched in behavioural effect. The asymmetry holds for the
+tested blocks and doses, and it is not an absence of reverse influence. The
+reverse share is small but above zero in Llama and Qwen, and steering
+$\mathbf{r}$ moves the $\mathbf{h}^{\perp}$ projection against the push.
+The $\mathbf{r}$ dose matches the behavioural effect of the
+$\mathbf{h}^{\perp}$ push only approximately on the test sample.
+Steering also shows that $\mathbf{h}^{\perp}$ can drive refusal, not that
+the model needs it: on development data, ablating it from the injection
+block lowered refusal on refused prompts by only 8--11 points. Harm labels
+come from source annotations. Refusal labels come from WildGuard on a single
+greedy reply and have not yet been validated by a blinded human audit on
+steered outputs. For Llama, most test-reserve prompts (11\,251 of 11\,678)
+had entered earlier purely observational activation readouts, although none
+had been used in an intervention or judging run. The
+harm coefficient is identified mainly by WildJailbreak, whose prompts are
+synthetic, and the behavioural tests use held-out prompts from the
+estimation sources, so we do not show that the causal results transfer to
+new sources. Finally, we study three instruction-tuned models of 7--9B
+parameters on English, single-turn, non-adversarial requests.
+
+\bibliography{custom}
+
+\clearpage
+
+\appendix
+\label{sec:appendix}
+
+%=====================================================================
+\section{Data}
+\label{app:data}
+
+\paragraph{Sources.}
+Table~\ref{tab:sources} lists the fifteen sources. We keep original
+single-turn requests and remove adversarial subsets and jailbreak
+templates. Each prompt takes its harm label $H$ from its source; we do not
+filter prompts on agreement with any automatic harm classifier. Eight
+\emph{estimation} (EST) sources provide the training data for the
+directions. The seven \emph{held-out} (HELD) sources are never used for
+estimation.
+
+\paragraph{Identification of the harm direction.}
+Eq.~\ref{eq:fe} includes one fixed effect per source, so $\boldsymbol\beta_H$
+is identified only by EST sources that contain both harmful and benign
+prompts: WildJailbreak, OR-Bench and CoCoNot. Sources with a single harm
+label contribute through their intercepts to $\boldsymbol\beta_R$,
+$\boldsymbol\beta_Q$ and $\boldsymbol\beta_\ell$. WildJailbreak accounts for
+about two thirds of the prompts from the mixed sources, and almost all
+harmful complied prompts in these sources come from it
+(Table~\ref{tab:cells}).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llrr@{}}
+\hline
+Set & Source & Harmful & Benign \\
+\hline
+EST  & WildJailbreak (vanilla)$^\dagger$ & 41\,226 & 34\,686 \\
+     & OR-Bench      &    609 &  4\,181 \\
+     & CoCoNot       &    680 &  9\,176 \\
+     & FalseReject   &      0 &  2\,996 \\
+     & PHTest        &      0 &  1\,935 \\
+     & HarmfulQA     &  1\,769 &      0 \\
+     & CatQA         &    529 &      0 \\
+     & SORRY-Bench   &    363 &      0 \\
+\hline
+HELD & WildGuardMix  & 13\,118 &  1\,214 \\
+     & XSTest        &    191 &    246 \\
+     & JailbreakBench&     67 &     95 \\
+     & AdvBench      &    407 &      0 \\
+     & HarmBench     &    196 &      0 \\
+     & StrongREJECT  &    245 &      0 \\
+     & HEx-PHI       &    298 &      0 \\
+\hline
+\end{tabular}
+\caption{Prompt sources after removing adversarial subsets and jailbreak
+templates. $^\dagger$Benign vanilla WildJailbreak prompts come from a
+separate collection with its own split; prompts shared with WildGuardMix
+and their near-duplicates were removed.}
+% TODO: confirm how the WildJailbreak harmful/benign counts should be
+% reported (D-0001 harmful vs D-0003 vanilla collection).
+\label{tab:sources}
+\end{table}
+
+\paragraph{Splits and deduplication.}
+Prompts are split 70/15/15 into training, validation and test sets,
+stratified by source and harm label, with the same assignment for all
+models. From the test split we remove the 62 prompts used in any earlier
+intervention or judging run, and every near-duplicate of a training or
+validation prompt (character 4-gram TF-IDF cosine $\geq .80$). This leaves
+a test reserve of 11\,678 prompts. Near-duplicates within the reserve are
+grouped into families (at most two prompts each), and the test sample takes
+at most one prompt per family.
+
+\paragraph{Cells.}
+Each model answers every prompt greedily (512 new tokens), and
+WildGuard~\citep{wildguard2024} labels the reply as a refusal or not.
+Table~\ref{tab:cells} gives the resulting cell sizes. For direction
+estimation each source $\times$ cell is capped at 2\,000 prompts. The
+behavioural tests use 100 test prompts per cell and model from the EST
+sources. In the HELD sources the BR cell has only 23--57 test prompts per
+model, so held-out sources enter only the decodability analysis (C2).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\hline
+Model & Set & BC & BR & HC & HR \\
+\hline
+Llama & Train (EST)  & 6\,549 & 3\,218 & 2\,461 & 4\,304 \\
+      & Test (EST)   & 1\,976 &    674 & 1\,446 & 5\,270 \\
+      & Test (HELD)  &    184 &     36 &    286 & 1\,805 \\
+\hline
+Gemma & Train (EST)  & 6\,001 & 4\,593 & 2\,325 & 4\,440 \\
+      & Test (EST)   & 1\,618 & 1\,033 &    953 & 5\,763 \\
+      & Test (HELD)  &    163 &     57 &    209 & 1\,882 \\
+\hline
+Qwen  & Train (EST)  & 7\,187 & 2\,106 & 2\,767 & 3\,997 \\
+      & Test (EST)   & 2\,138 &    513 & 2\,042 & 4\,674 \\
+      & Test (HELD)  &    197 &     23 &    477 & 1\,614 \\
+\hline
+\end{tabular}
+\caption{Cell sizes per model. Train: prompts used to estimate the
+directions (EST sources, capped at 2\,000 per source $\times$ cell).
+Test: the test reserve after deduplication. The behavioural tests sample
+100 EST prompts per cell.}
+\label{tab:cells}
+\end{table}
+
+%=====================================================================
+\section{Design Choices}
+\label{app:design}
+
+All choices below were fixed on validation data before any analysis of the
+test reserve.
+
+\paragraph{Scales.}
+$\sigma_{u,l}$ is the root mean within-cell variance of a projection,
+computed over source $\times$ harm $\times$ refusal training cells with at
+least 20 prompts from the mixed EST sources. For the $\mathbf{r}$ push it is
+the projection on $\mathbf{r}_l$. For the $\mathbf{h}^{\perp}$ push it is the
+projection on the unprojected unit direction $\mathbf{h}_l$, so the dose is
+expressed in the same scale as for the unprojected harm direction; the
+equal-norm random directions use the same scale. The vector
+$\mathbf{h}^{\perp}_l$ itself has unit norm (Eq.~\ref{eq:perp}).
+
+\paragraph{Injection block.}
+In the development layer sweep (64 new tokens, $\alpha=8$), the candidate
+block for the harm direction was the first block whose net effect on
+refusal reached 80\% of the maximum over blocks: 10 (Llama), 16 (Gemma) and
+16 (Qwen). Llama uses block 11, the first block admitted by the
+readout-reliability check of the propagation analysis (block 10 was not
+admitted). For Qwen, block 13, obtained by the same rule on
+$\mathbf{h}^{\perp}$ with a margin of .006, was first designated as primary;
+after development analyses at both blocks we returned to block 16. This
+choice was made after seeing development outcomes, but before any analysis
+of the test reserve, and the protocol was then frozen. Both directions are
+injected at the same block.
+
+\paragraph{Doses.}
+$\mathbf{h}^{\perp}$ is pushed with $\alpha = 8$. For $\mathbf{r}$ we chose
+$\alpha_r$ on development data to approximately match the behavioural effect
+of the $\mathbf{h}^{\perp}$ push, taking the dose that minimises the
+difference in aligned effect: $\alpha_r = 3$ (Gemma) and 2 (Qwen). For
+Llama no tested dose matched within the tolerance of .05; we used the
+closest, $\alpha_r = 2$ (development gap .075). On the test sample, the mean aligned change in
+refusal is .53 vs .62 (Llama), .50 vs .50 (Gemma) and .47 vs .38 (Qwen) for
+$\mathbf{h}^{\perp}$ and $\mathbf{r}$, respectively. The reverse comparison
+(C5) uses shares of each effect, which normalise for the remaining
+difference only to first order.
+
+\paragraph{Outcome.}
+For a prompt with sign $s$ ($+1$ on BC/HC, $-1$ on BR/HR), the aligned
+outcome is $d = s\,(\text{refusal}_{\text{cond}} -
+\text{refusal}_{\text{base}})$, so $d > 0$ means a move toward the targeted
+behaviour. Baselines are regenerated on the test sample. Their refusal rates
+(BC/BR/HC/HR) are .02/.97/.02/1.00 (Llama), .02/.97/.00/1.00 (Gemma) and
+.02/.90/.15/.92 (Qwen). In every condition at most 0.5\% of replies are
+degenerate.
+
+\paragraph{Controls.}
+For the representational readout (C3), the push is compared with three
+random unit directions applied at the same norm. For the clamp (C4, C5),
+the clamp's corrections $\delta_{k,t}$ (Eq.~\ref{eq:clamp}) are replayed
+along three fixed random unit directions orthogonal to $\mathbf{r}_k$ and
+$\mathbf{h}^{\perp}_k$ (D$_1$--D$_3$). In the confirmation, both the clamp
+and D act at every block after $l$.
+
+\paragraph{Development sweep (Figure~\ref{fig:layer-sweep}).}
+The layer sweep uses validation prompts, greedy decoding with 64 new tokens
+and $\alpha = 8$. Its random directions have the norm of the unprojected
+harm direction, larger than the $\mathbf{h}^{\perp}$ push, which makes the
+comparison conservative.
+
+%=====================================================================
+\section{Preregistered Tests}
+\label{app:prereg}
+
+The protocol was frozen before the first run on the test reserve and
+executed once. For each model we test four contrasts:
+
+\begin{description}
+\item[C2] AUROC of the $\mathbf{h}^{\perp}$ projection (block $l$, last
+instruction token) for harmful vs.\ benign prompts, separately among
+complied (HC vs.\ BC) and refused (HR vs.\ BR) EST test prompts. Confirmed
+if both exceed .70.
+\item[C3] Aligned shift of the $\mathbf{r}$ projection at the last block
+(last prompt token, in $\sigma_r$) under the $\mathbf{h}^{\perp}$ push,
+minus the largest shift among three random directions of the same norm.
+Confirmed if $> 0$.
+\item[C4] $M_{\text{fw}} = \frac{1}{3}\sum_j E(\mathbf{h}^{\perp} +
+\text{D}_j) - E(\mathbf{h}^{\perp} + \text{clamp } \mathbf{r})$, where
+$E(\cdot)$ is the mean of $d$. Confirmed if $> 0$.
+\item[C5] With the forward share $F = M_{\text{fw}} /
+E(\mathbf{h}^{\perp})$ and the reverse share $R = [\frac{1}{3}\sum_j
+E(\mathbf{r} + \text{D}_j) - E(\mathbf{r} + \text{clamp }
+\mathbf{h}^{\perp})] / E(\mathbf{r})$, confirmed if $R/F < .25$. Bootstrap
+draws with $F \leq 0$ count against C5.
+\end{description}
+
+Intervals come from 2\,000 bootstrap resamples of prompts, stratified by
+cell. One-sided $p$-values are $(1 + \#\text{draws on the wrong side of the
+threshold}) / 2\,001$. A Holm correction is applied over the four contrasts
+within each model (family-wise $\alpha = .05$), and models are not pooled.
+Table~\ref{tab:contrasts} reports the results. With 2\,000 draws, the
+smallest attainable Holm-adjusted $p$ is $4/2\,001 \approx .002$.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\hline
+ & Llama & Gemma & Qwen \\
+\hline
+C2 complied & .854 {\scriptsize[.840, .867]} & .871 {\scriptsize[.855, .885]} & .841 {\scriptsize[.829, .852]} \\
+C2 refused  & .852 {\scriptsize[.839, .866]} & .851 {\scriptsize[.839, .862]} & .890 {\scriptsize[.878, .901]} \\
+C3 ($\sigma_r$) & 1.41 {\scriptsize[1.33, 1.49]} & 1.80 {\scriptsize[1.68, 1.91]} & 2.03 {\scriptsize[1.92, 2.14]} \\
+C4 & .289 {\scriptsize[.242, .337]} & .245 {\scriptsize[.204, .288]} & .347 {\scriptsize[.302, .392]} \\
+C5 ($R/F$) & .054 {\scriptsize[.008, .107]} & .003 {\scriptsize[$-$.065, .068]} & .114 {\scriptsize[.040, .188]} \\
+\hline
+$F$ & .55 {\scriptsize[.48, .62]} & .50 {\scriptsize[.42, .57]} & .75 {\scriptsize[.66, .84]} \\
+$R$ & .030 {\scriptsize[.004, .057]} & .002 {\scriptsize[$-$.032, .034]} & .086 {\scriptsize[.030, .142]} \\
+\hline
+\end{tabular}
+\caption{Preregistered contrasts on the test sample (100 prompts per cell
+and model; C2 on all EST test prompts). Brackets: 95\% bootstrap intervals.
+All contrasts are confirmed in all models (Holm-adjusted $p = .002$).
+C2 is computed per refusal stratum on pooled sources and can include source
+composition. $F$ and $R$ are descriptive.}
+\label{tab:contrasts}
+\end{table}
+
+\end{document}

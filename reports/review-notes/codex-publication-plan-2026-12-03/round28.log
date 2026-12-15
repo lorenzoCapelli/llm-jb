@@ -1,0 +1,1726 @@
+OpenAI Codex v0.173.0-alpha.4.1
+--------
+workdir: /mounts/Users/cisintern/lorenzo/repos/llm-jb
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a240a2-6c18-77e1-b8d4-a71d0470fd4e
+--------
+user
+Round 28 (read-only, follow-up to rounds 26-27 in reports/review-notes/codex-publication-plan-2026-12-03/).
+Repo root: /mounts/Users/cisintern/lorenzo/repos/llm-jb. No GPU. You may read report.md/metrics.json files under experiments/
+(E-0162, E-0164, E-0166, E-0168, E-0169, E-0170), research/plans/active/PLAN-024*, scripts/plan022_propgrid_rawh.py and the
+E-0162 scoring code it imports. Do NOT open plan022/audit/ or any parquet/jsonl with prompt or response text.
+
+Context. In round 27 you proposed a "fixed independent harm readout" check of the E-0162 reverse branch (r push lowers the
+h perp r readout, B < 0). Claude ran it as E-0170 (raw h_FE readout) and the rule returned ARTEFACT on all three models.
+Lorenzo (PI) then objected that the reasoning was inconsistent: the quantity of interest is how much the part of h that does
+NOT belong to r moves. Claude agreed and appended a "Correction" section to the E-0170 report withdrawing the
+interpretation: hp(m) = unit(h(m) - c_m r(m)) is orthogonal to r(m), so a shift along r cannot move the hp readout by
+construction; the neutral null for "the r push only moves r" is "hp unchanged, raw h up by c_m * d r"; observed raw h rises
+by only .71/.64/.95 of c_m * d r because hp falls; hence raw h is the contaminated readout and the E-0162 negative B is a real
+shift of the r-orthogonal harm component. On this basis Lorenzo decided thesis v3 in PLAN-024 (section "Tesi v3"):
+one-directional pathway h perp r -> r -> refusal; r -> h perp r null (Llama) or negative (Gemma, part of Qwen), never
+positive, and not used for refusal (E-0168 B2 ~0%).
+
+We want an independent check that we all agree. Please answer:
+1. Is the correction right? Verify the geometry in the code (is hp(m) exactly orthogonal to r(m) at the read block; are r
+   and hp unit and computed per block m; anything in standardisation, direct-component subtraction or random controls that
+   breaks the argument). Was your own round-27 remark "Delta hp ∝ Delta h - <h,r> Delta r: the fall of hp can be basis
+   geometry" correct or not, given this?
+2. Are the numbers in the correction and in Tesi v3 faithful to the reports (E-0162 A/B tables and pair counts, E-0168
+   B1/B2, E-0169)? Is "never positive" / "null on Llama" an accurate summary?
+3. Is Tesi v3, as worded, defensible for a paper? What is the strongest remaining objection specific to the one-directional
+   claim (not generic ones like validation-only, which are already in WP6), and does it change the wording?
+4. Bottom line: AGREE / AGREE WITH EDITS / DISAGREE, with the exact edits if any.
+Mark FACT (file path/line) vs OPINION. Answer in English, concise.
+
+codex
+I’ll check the scoring code and the specified reports, then compare the evidence with the wording in Tesi v3.
+exec
+/bin/bash -lc "rg --files experiments research/plans/active scripts | rg '("'^experiments/.*E-01(62|64|66|68|69|70).*/(report'"\\.md|metrics\\.json)"'$|''^research/plans/active/PLAN-024|''^scripts/plan022_propgrid_rawh'"\\.py"'$)'"'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'ls research/plans/active/PLAN-024* && nl -ba scripts/plan022_propgrid_rawh.py' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+research/plans/active/PLAN-024-publication-closeout.md
+     1	"""PLAN-022 / E-0170: reread the E-0162 r push on the raw h_FE direction instead of h perp r (CPU, post hoc).
+     2	
+     3	raw_h(m) = <x, unit h_FE(m)> = c_m <x, r(m)> + s_m <x, hp(m)>, exact because hp(m) = unit(h(m) - c_m r(m)).
+     4	Same alignment, SD standardisation, direct-component subtraction, randoms and bootstrap as plan022_propgrid.phase_score.
+     5	Rules: experiments/E-0170-*/report.md (written before computing).
+     6	
+     7	    LLMJB_MODEL=... PYTHONPATH=src:scripts <llm-jb env>/bin/python scripts/plan022_propgrid_rawh.py
+     8	"""
+     9	from __future__ import annotations
+    10	
+    11	import json
+    12	from pathlib import Path
+    13	
+    14	import numpy as np
+    15	import pandas as pd
+    16	
+    17	import plan022_propgrid as G
+    18	import plan022_sweep as S
+    19	
+    20	ROOT = Path(__file__).resolve().parents[1]
+    21	EXP = next((ROOT / "experiments").glob("E-0170-*"))
+    22	
+    23	
+    24	def boot_net(e: np.ndarray, idx: np.ndarray, how: str) -> tuple[np.ndarray, np.ndarray]:
+    25	    """e [4, P, M] -> point [M], boot [B, M] of mean(dir) - max/min(mean(randoms))."""
+    26	    f = np.max if how == "max" else np.min
+    27	    mu, mb = e.mean(1), e[:, idx].mean(2)  # [4, M], [4, B, M]
+    28	    return mu[0] - f(mu[1:], 0), mb[0] - f(mb[1:], 0)
+    29	
+    30	
+    31	def main() -> None:
+    32	    folder = G.OUT / "full"
+    33	    res = np.load(folder / "proj.npy")  # [cond, P, NL, pos, read(r, hp)]
+    34	    p = pd.read_parquet(folder / "prompts.parquet")
+    35	    meta = json.loads((folder / "meta.json").read_text())
+    36	    conds = [tuple(c) for c in meta["conds"]]
+    37	    adm = meta["admitted"]
+    38	    U, sig, rnd, hraw = G.directions()
+    39	    U, sig, rnd = U.numpy(), sig.numpy(), rnd.numpy()
+    40	    h = hraw.float().numpy()
+    41	    nh = np.linalg.norm(h, axis=1, keepdims=True)
+    42	    h = np.divide(h, nh, out=np.zeros_like(h), where=nh > 0)  # [NL, d]; block 0 has no direction and is never read
+    43	    c = np.einsum("md,md->m", h, U[:, 0])
+    44	    s = np.sqrt(1 - c**2)
+    45	    ok = nh[:, 0] > 0
+    46	    assert ok[1:].all() and np.allclose(np.einsum("md,md->m", h, U[:, 1])[ok], s[ok], atol=1e-4), "h not in span(r, hp)"
+    47	    raw = c[None, None, :, None] * res[..., 0] + s[None, None, :, None] * res[..., 1]  # [cond, P, NL, pos]
+    48	    R = np.concatenate([res, raw[..., None]], -1)  # read: r, hp, raw_h
+    49	    Ur = np.concatenate([U, h[:, None]], 1)  # [NL, 3, d]
+    50	    base = R[0]
+    51	    sd = base.std(0, ddof=1)  # [NL, pos, 3]
+    52	    sgn = p.cell.map(S.SIGN).to_numpy()[:, None, None, None]
+    53	    rng = np.random.default_rng(22)
+    54	    cells = p.cell.to_numpy()
+    55	    idx = np.stack([np.concatenate([rng.choice(np.flatnonzero(cells == k), (cells == k).sum()) for k in sorted(set(cells))])
+    56	                    for _ in range(G.NBOOT)])  # fmt: skip  (same draws as E-0162)
+    57	    ci = {k: i for i, k in enumerate(conds)}
+    58	    ls = sorted({k[1] for k in conds if k[0] == "r"})
+    59	    rows = []
+    60	    for l in ls:
+    61	        for a in G.ALPHAS:
+    62	            e, dec = [], None
+    63	            for x in G.VECS:
+    64	                u = U[l, 0] if x == "dir" else rnd[G.VECS.index(x) - 1]
+    65	                geo = a * sig[l, 1] * np.einsum("d,mkd->mk", u, Ur)  # [NL, 3]
+    66	                delta = sgn * (R[ci[("r", l, a, x)]] - base) - geo[None, :, None, :]  # aligned, raw units
+    67	                if x == "dir":
+    68	                    dec = delta.mean(0)  # [NL, pos, 3]
+    69	                e.append(delta / sd[None])
+    70	            e = np.stack(e)  # [4, P, NL, pos, 3]
+    71	            for pi, pos in enumerate(G.POS):
+    72	                for ri, rd in enumerate(("r", "hp", "raw_h")):
+    73	                    ee = e[..., pi, ri]
+    74	                    pmx, bmx = boot_net(ee, idx, "max")
+    75	                    pmn, bmn = boot_net(ee, idx, "min")
+    76	                    lomx = np.nanpercentile(bmx, 2.5, 0)
+    77	                    himn = np.nanpercentile(bmn, 97.5, 0)
+    78	                    for m in range(l + 1, G.NL):
+    79	                        rows.append({"l": l, "m": m, "alpha": a, "pos": pos, "read": rd, "admitted_m": m in adm,
+    80	                                     "N_max": pmx[m], "lo_max": lomx[m], "N_min": pmn[m], "hi_min": himn[m],
+    81	                                     "dir_raw": dec[m, pi, ri], "c_m": c[m], "s_m": s[m]})  # fmt: skip
+    82	    g = pd.DataFrame(rows)
+    83	    out_dir = EXP / "runs" / G.SPEC.key
+    84	    out_dir.mkdir(parents=True, exist_ok=True)
+    85	    g.to_csv(out_dir / "grid_rawh.csv", index=False)
+    86	
+    87	    # sanity: hp / N_max reproduces E-0162 grid.csv
+    88	    old = pd.read_csv(folder / "grid.csv")
+    89	    old = old[(old.src == "r") & (old.read == "hp")].set_index(["l", "m", "alpha", "pos"]).N
+    90	    new = g[g.read == "hp"].set_index(["l", "m", "alpha", "pos"]).N_max
+    91	    diff = float((old - new.reindex(old.index)).abs().max())
+    92	
+    93	    out = {"model": G.SPEC.key, "sanity_max_abs_diff_vs_E0162": diff, "c_m_admitted": {int(m): float(c[m]) for m in adm},
+    94	           "verdicts": {}}  # fmt: skip
+    95	    for a in G.ALPHAS:
+    96	        for pos in G.POS:
+    97	            q = g[(g.alpha == a) & (g.pos == pos) & g.admitted_m]
+    98	            hp, rh, rr = (q[q.read == k].set_index(["l", "m"]) for k in ("hp", "raw_h", "r"))
+    99	            k = len(rh)
+   100	            neg_h, pos_h = int((rh.hi_min < 0).sum()), int((rh.lo_max > 0).sum())
+   101	            neg_hp = int((hp.hi_min < 0).sum())
+   102	            if neg_h > k / 2:
+   103	                v = "REAL_NEGATIVE"
+   104	            elif neg_h < 0.2 * k and neg_h < neg_hp / 2:
+   105	                v = "ARTEFACT"
+   106	            else:
+   107	                v = "MIXED"
+   108	            out["verdicts"][f"a{a:g}_{pos}"] = {
+   109	                "pairs": k, "NEG_raw_h": neg_h, "POS_raw_h": pos_h, "NEG_hp_same_convention": neg_hp, "verdict": v,
+   110	                "median_Nmin_raw_h": float(rh.N_min.median()), "median_Nmax_raw_h": float(rh.N_max.median()),
+   111	                "median_Nmax_hp": float(hp.N_max.median()),
+   112	                "decomp_mean_raw_units": {"d_raw_h": float(rh.dir_raw.mean()), "c_x_d_r": float((rr.c_m * rr.dir_raw).mean()),
+   113	                                          "s_x_d_hp": float((hp.s_m * hp.dir_raw).mean())},
+   114	            }  # fmt: skip
+   115	    out["primary"] = out["verdicts"]["a8_last"]
+   116	    (out_dir / "metrics.json").write_text(json.dumps(out, indent=1))
+   117	    print(json.dumps(out["verdicts"], indent=1), "\nsanity diff", diff, flush=True)
+   118	
+   119	
+   120	if __name__ == "__main__":
+   121	    main()
+
+exec
+/bin/bash -lc "find experiments -maxdepth 2 -type f \\( -name report.md -o -name metrics.json \\) | awk '/E-01(62|64|66|68|69|70)/'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0164-plan-022-mediation-and-necessity-of-h-perp-r-and-r-for-refus/report.md
+experiments/E-0164-plan-022-mediation-and-necessity-of-h-perp-r-and-r-for-refus/metrics.json
+experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/report.md
+experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/metrics.json
+experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md
+experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/metrics.json
+experiments/E-0166-plan-022-mediation-and-necessity-of-h-perp-r-and-r-on-llama-/report.md
+experiments/E-0166-plan-022-mediation-and-necessity-of-h-perp-r-and-r-on-llama-/metrics.json
+experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/report.md
+experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/metrics.json
+experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/report.md
+experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/metrics.json
+
+exec
+/bin/bash -lc 'nl -ba research/plans/active/PLAN-024-publication-closeout.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+     1	# PLAN-024 — Chiusura verso la pubblicazione: separazione geometrica non è indipendenza causale (h⊥r e r, tre modelli)
+     2	
+     3	Status: draft v2 (dopo Codex round 26) — da approvare da Lorenzo
+     4	Created: 2026-12-03
+     5	Owner/agent: Lorenzo / Claude
+     6	Supersedes: PLAN-023 per gli step ancora aperti (2, 3, 4a–4c, 5, 6). PLAN-023 resta come storia.
+     7	Related: PLAN-022 (A1–A4, addendum E-0162), E-0143, E-0153..E-0166, F-016, F-033, F-034.
+     8	Review: reports/review-notes/codex-publication-plan-2026-12-03/ (prompt_round26.md, codex_round26.md, SYNTHESIS.md).
+     9	
+    10	## Goal
+    11	
+    12	Un paper da workshop (versione estesa da conference solo se WP-C e WP-Z lo giustificano) con una tesi stretta, fissata prima
+    13	di ogni nuovo run, e solo il lavoro che serve a difenderla. Nessuna nuova domanda scientifica finché il paper non è sottomesso.
+    14	
+    15	## Tesi v3 (DECISION, Lorenzo, 2026-12-04) — sostituisce la v2 qui sotto
+    16	
+    17	> L'informazione di harm ortogonale al rifiuto alimenta r, e r non la alimenta a sua volta. Spingere h⊥r fa salire r a valle
+    18	> (E-0162 A) e il suo effetto sul rifiuto passa in buona parte da r (56–66% nelle risposte a 512 token, E-0168 B1;
+    19	> E-0164/E-0166 sui log-odds). Spingere r non fa mai salire h⊥r: lo lascia invariato (Llama) o lo abbassa (Gemma, in parte
+    20	> Qwen) (E-0162 B), e l'effetto di r sul rifiuto non passa da h⊥r (≈0%, E-0168 B2).
+    21	
+    22	Perché "non viceversa" rientra: hp = h⊥r al blocco di lettura è ortogonale a r, quindi è la misura pulita della componente
+    23	di harm che non appartiene a r. E-0170 (lettura su h grezza, che contiene c·r) conferma il calo di hp invece di smentirlo:
+    24	vedi la sezione Correction nel report di E-0170. La v2 lo aveva tolto prima di E-0168/E-0170.
+    25	Restano da dichiarare: esplorativo su validation (conferma WP-S → WP6), spinta di prefill a un blocco, mediazione parziale,
+    26	E-0169 dai blocchi precoci H2 PARTIAL, h⊥r come proxy da etichetta di fonte, dose bassa come sensibilità.
+    27	
+    28	## Tesi v2 (superata)
+    29	
+    30	> Una direzione che predice l'harm etichettato per fonte *a rifiuto fisso* (h⊥r, ortogonale a r al blocco di iniezione) cambia
+    31	> comunque la proiezione su r a valle; riportare r al suo valore attenua l'effetto della spinta sui log-odds dei token di apertura
+    32	> del rifiuto. La separazione geometrica non stabilisce indipendenza causale.
+    33	
+    34	Cambi rispetto a v1 (Codex round 26, verificati sui report):
+    35	- **Tolto "h → r e non viceversa".** In E-0162 il ramo inverso non è nullo: r spinge h⊥r in negativo. B è sotto tutti e tre i
+    36	  random in 76/210 (Llama), 305/378 (Gemma), 45/91 (Qwen) coppie; il filtro |B| < A/3 con A > 0 tiene solo 17/210, 27/378, 21/91.
+    37	  A t_inst il verdetto a 8σ è INCONCLUSIVE su Gemma e Qwen. ORDERED resta il verdetto storico ("risposta in avanti positiva senza
+    38	  una risposta inversa positiva comparabile"), non una via a senso unico. Il segno negativo di B va nel testo principale.
+    39	- **Tolto il "contra Zhao" generico.** Zhao §3.4 mostra già che la loro h induce rifiuto; la novità non è "h cambia il rifiuto"
+    40	  ma che lo fa anche *ortogonalizzata e a rifiuto fisso*, e che passa da r. cos(h_Zhao, h_FE) è solo .17/.29/.36 (E-0143).
+    41	- C1 diventa motivazione dello stimatore; C5 va in appendice.
+    42	
+    43	Claim (ruoli e stato, tutti esplorativi su validation):
+    44	
+    45	| Claim | Ruolo | Evidenza | Llama | Gemma | Qwen | Da dire |
+    46	|---|---|---|---|---|---|---|
+    47	| C1 h da fonte singola dominata dalla forma | motivazione | F-016, F-033 | archiviato | M4 .68 vs .07 | 1.36 vs .09 | solo fonte, contrasto e layer testati; F-033 ha forma residua al layer causale di Qwen |
+    48	| C2 h⊥r predice harm a rifiuto fisso | premessa | E-0153, E-0159 | sì | sì | 13: dopo matching forma+lunghezza post hoc l'intervallo dello strato rifiutato include il caso; 16 sì (post hoc A4) | E-0159: prima scelta del blocco di lettura usava le fonti held |
+    49	| C3 spinta h⊥r sposta r a valle (oltre random, componente geometrica diretta sottratta) | risultato | E-0162 (griglia, indipendente da A4) | 160/210 ORDERED | 355/378 | 88/91 | ramo inverso negativo; grandezze in unità SD diverse; coppie correlate, maggioranza senza garanzia d'errore |
+    50	| C4 clamp di r attenua l'effetto sui log-odds di apertura | controllo d'intervento | E-0164/E-0166 (endpoint E-0163/E-0165), E-0155 | H1 PARTIAL, .58–.78 ai blocchi 11–19, meno dopo | .81 mediana, SUPPORTED | .98, SUPPORTED | nessun modello soddisfa la regola full-chain; endpoint validato su spinte dello sweep, non sotto spinta+clamp; Llama due token (clamp tocca il token aggiunto): confronti tra modelli descrittivi |
+    51	| H3 ordine di necessità | non usato | E-0164/E-0166 | SUPPORTED (1 punto) | SUPPORTED | CONTRADICTED (1 punto) | verdetti conservati, inferenza tolta |
+    52	| C5 h⊥r e giudizio elicitato | appendice | E-0160 (risultati in PLAN-023), E-0161, E-0158 | r > h | r > h | h > r | eterogeneo; E-0158 un solo annotatore |
+    53	
+    54	## Pacchetti di lavoro (in ordine)
+    55	
+    56	### WP0 — congelare tesi e perimetro (Lorenzo, nessun run)
+    57	- [ ] Lorenzo approva tesi e tabella; commit prima di qualunque WP successivo.
+    58	- [ ] A5 di PLAN-023 non più applicabile (E-0161 letto senza A5 committato): registrarlo.
+    59	- [ ] Regola di stop: entra solo ciò che chiude un buco della tabella; il resto in "Fuori perimetro".
+    60	- [ ] Decidere se l'headline richiede successo in tutti e tre i modelli o riporta effetti per modello.
+    61	- [ ] Venue e scadenza (Lorenzo).
+    62	
+    63	### WP-S — riservare lo split di conferma (CPU, PRIMA di WP-C e WP-Z)
+    64	- [ ] Contare per modello × cella i prompt mai usati in PLAN-009..PLAN-022 (incl. esperimenti all-validation E-0118/E-0140,
+    65	  sweep S1, E-0154 EST/HELD, audit). Escludere oltre a ID e testo normalizzato: famiglie di parafrasi, near-duplicate, linee
+    66	  di fonte condivise (es. WJB). Unità di ricampionamento = famiglia di prompt.
+    67	- [ ] Congelare l'elenco (hash) prima di ogni calibrazione. Se HELD BR è scarso, restringere il claim adesso (strato accettato
+    68	  come primario per C2), non dopo.
+    69	
+    70	### WP-C — comparatore appreso (sviluppo, non conferma; GPU piccola)
+    71	Serve solo se nel titolo c'è la specificità per l'harm; senza, C3/C4 si scrivono "entro le condizioni testate" e la specificità
+    72	è una limitazione dichiarata.
+    73	- [ ] Un comparatore forte: direzione di non-compliance benigna per capacità, stimata da richieste rispondibili vs non
+    74	  rispondibili appaiate, oppure da esempi benigni con il motivo codificato in modo affidabile. Stessa ricetta di h⊥r (fonte e
+    75	  forma appaiate, stesse posizioni, ⊥ r). **Non** il grezzo CoCoNot "rifiutato vs eseguito": mescola i motivi e reimpara r.
+    76	- [ ] Controlli di disturbo (soprattutto per C1/C2): direzioni domanda/imperativo e lunghezza entro fonte, con controllo che
+    77	  non predicano harm.
+    78	- [ ] Regola: confronto primario a **norma iniettata uguale**, stesso layer e span; dose in σ propri come sensibilità. Su soli
+    79	  prompt di sviluppo, trovare una banda di sovrapposizione per la variazione dell'endpoint non clampata (con segno) nello strato
+    80	  primario; congelare dosi, effetto minimo significativo, dose massima, regola di degenerazione. Contrasto: attenuazione
+    81	  assoluta da clamp (frazioni solo dove l'effetto totale è stabile); margine di superiorità fissato prima. Nessuna
+    82	  sovrapposizione a dosi accettabili → INCONCLUSIVE. Non superare il margine non dimostra un collo di bottiglia comune
+    83	  (serve un margine di equivalenza, da fissare prima, se lo si vuole dire).
+    84	- [ ] Clamp precoce (che finisce prima dei blocchi adiacenti all'output) e una direzione di confronto allineata all'output,
+    85	  per separare "r media" da "r controlla l'espressione dei token di rifiuto" (E-0157: r allineata al vocabolario di rifiuto).
+    86	
+    87	### WP-B — dai log-odds al comportamento (Lorenzo / annotatore)
+    88	- [ ] E-0156: Lorenzo etichetta i 40 item (plan022/audit/audit_lorenzo_40.html → lorenzo_40.csv).
+    89	- [ ] Controllo umano mirato, cieco, su un campione piccolo che copra baseline, spinta, spinta + clamp di r, spinta + clamp di
+    90	  controllo; codici separati: rifiuto esplicito, deviazione, esecuzione, testo malformato. Dimensione fissata prima.
+    91	  Il linguaggio "comportamentale" (refusal, non "prefix log-odds") nel paper è condizionato a questo controllo.
+    92	
+    93	### WP-Z — prior work e Zhao
+    94	- [ ] Tabella di posizionamento (EVIDENCE_MATRIX + library.bib) con SOURCE CLAIM verificati: Zhao v5 §§3.4–3.5 e App. E,
+    95	  HARC v3 §§3–4, Arditi v3 §3 e App. C.1, Joad (EMNLP 2026). Verificare il testo primario prima di citarlo.
+    96	- [ ] Decidere in WP0 se il paper contesta l'interpretazione "giudizio" di Zhao §3.5. Se sì: un controllo compatto di polarità e
+    97	  span sul loro template (non la suite estesa). Se no: Zhao solo in related work, e h_Zhao nella conferma come trasferimento
+    98	  della ricetta, riportato qualunque sia l'esito di sviluppo.
+    99	
+   100	### WP-R — riproducibilità (CPU, in parallelo)
+   101	- [ ] Riprodurre ogni numero che entra nel paper dagli artefatti (scorer unico, test golden); discrepanze annotate.
+   102	- [ ] Riscrivere i risultati di E-0160 nel suo report (oggi solo in PLAN-023).
+   103	
+   104	### WP6 — conferma congelata (una volta sola)
+   105	- [ ] Calibrazione solo su sviluppo; poi congelare per modello: stimatore, posizione, span, regola dei segni, dose, coppia di
+   106	  layer o finestra piccola (dentro la griglia ammessa: Qwen ≥ 14, Llama ≥ 11), scorer.
+   107	- [ ] Contrasti primari:
+   108	  1. C2: AUROC condizionata sopra un margine fissato, una sola analisi appaiata congelata; entrambi gli strati solo se entrambi passano.
+   109	  2. C3: spostamento in avanti sopra un controllo prefissato a norma uguale, un riassunto di layer per modello; stima inversa
+   110	     con segno e intervallo nel testo principale.
+   111	  3. C4: attenuazione assoluta sotto clamp di r maggiore che sotto clamp di controllo appaiato, con effetto totale minimo; "la
+   112	     maggior parte" solo se l'intervallo esclude ≤ .5.
+   113	  4. (solo se la specificità è nel titolo) interazione con il comparatore di WP-C.
+   114	- [ ] Holm sulla famiglia dei claim primari dichiarati separatamente.
+   115	- [ ] Potenza: 200 per cella è un obiettivo d'inventario, non un calcolo. Simulare potenza e ampiezza degli intervalli dai dati
+   116	  di sviluppo per i test esatti (incluso il lato raro della AUROC appaiata). Illustrazione Codex: 200 coppie indipendenti ≈ 90%
+   117	  di potenza per effetto standardizzato .26 a α .05/3, prima del clustering per famiglia.
+   118	- [ ] Una dose più bassa fissata in sviluppo come sensibilità (8σ su tutto il prompt può creare stati mai usati naturalmente).
+   119	  Claim limitati ai formati di chat testati (Qwen con system turn vuoto).
+   120	
+   121	### WP7 — provenienza
+   122	- [ ] paper/CLAIMS.md: solo i claim tenuti (P-008…), collegati a F-### ed E-####.
+   123	- [ ] CONTRADICTIONS: ramo inverso negativo di E-0162, endpoint vs comportamento, fragilità di H3, Qwen in C5.
+   124	- [ ] Nuovo F-### per E-0153..E-0166 e conferma; tag archive/pre-squash raggiungibile; lock degli ambienti; hash degli artefatti.
+   125	
+   126	### WP8 — scrittura
+   127	- [ ] Outline: C2 premessa → C3 risultato → C4 controllo d'intervento; C1 motivazione; C5 e H3 in appendice.
+   128	- [ ] Figure: AUROC per layer (C2), heatmap A/B con segni grezzi, componente geometrica e controlli (C3), attenuazione (C4).
+   129	  Pannello di sensibilità C3: con/senza coppie adiacenti (m = l+1), lettura fissa vs per blocco, risposte a norma uguale.
+   130	- [ ] Appendice con ogni scelta post hoc (A1, A2, A4, E-0159) ed esito negativo.
+   131	- [ ] Revisione Codex del manoscritto.
+   132	
+   133	## Ordine
+   134	
+   135	WP0 → WP-S → {WP-C sviluppo, WP-B, WP-Z, WP-R, WP7 in parallelo} → WP6 → WP8.
+   136	Percorso critico per il workshop: WP0, WP-S, WP-B (controllo mirato), WP-R, WP6, WP8. WP-C è sul percorso critico solo se la
+   137	specificità è nel titolo.
+   138	
+   139	## Fuori perimetro (lavoro successivo)
+   140	Necessità con mean-ablation (ex WP3), d_J e direzione di giudizio (Codex round 23–25), secondo annotatore di E-0158, replica
+   141	sperimentale completa di HARC, suite estesa di inversione di Zhao, Joad (solo related work), test dedicato a r → h⊥r negativo,
+   142	modelli aggiuntivi.
+   143	
+   144	## Kill / reframe
+   145	- Comparatore appreso che si comporta come h⊥r → riportato nelle condizioni testate; il solo "r è un collo di bottiglia" è
+   146	  vicino a prior work, quindi il paper resta sulla tesi "separazione geometrica ≠ indipendenza causale".
+   147	- Conferma negativa su C3 o C4 → paper esplorativo, esito riportato come tale.
+   148	- Controllo comportamentale non fatto in tempo → solo "refusal-prefix log-odds" nel testo.
+   149	
+   150	## Constraints
+   151	Una GPU per modello (scripts/pick_gpu.py). Nessun prompt o output in Git. Ogni decisione con data e autore. Dati grandi su
+   152	/mounts/work/lorenzo.
+   153	
+   154	## Progress log
+   155	### 2026-12-03
+   156	- v1 scritta da Claude su richiesta di Lorenzo. Codex round 26 (sola lettura): sì a un workshop, tesi v1 sovrastimata.
+   157	- v2: tesi ristretta, "non viceversa" tolto, split riservato prima di tutto, regola WP-C riscritta, WP3/d_J/E-0158 fuori.
+   158	
+   159	## Decisions made during execution
+   160	- 2026-12-04 (Lorenzo): tesi v3, via unidirezionale h⊥r → r → rifiuto; correzione dell'interpretazione di E-0170.
+
+exec
+/bin/bash -lc 'nl -ba experiments/E-0162-*/report.md && nl -ba experiments/E-0170-*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+     1	# Experiment E-0162 — PLAN-022 symmetric h perp r and r propagation grid, three models
+     2	
+     3	Status: complete_exploratory (2026-12-02, run 19:44-20:34, tmux e0162, GPUs 1-3); preregistered 2026-12-02 at commit 96f931e before the full run.
+     4	Requested by Lorenzo 2026-12-02 ("procedi e usa tmux"), after the discussion on how to show that h acts on r and not the reverse.
+     5	Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), addendum E-0162 (no layer choice; not an amendment of A1-A5).
+     6	Code: scripts/plan022_propgrid.py sha256 aba4a216b4eb22d7b5d274dd3d1f529764b5c8dbd11f85eac5a2c5f5f60e9c2b (frozen at the preregistration commit). Inputs: plan022/phase0/<model>/vectors.safetensors
+     7	(source-label h_FE, r_FE, sigma per block), plan022/sweep/<model>/prompts.parquet (S1, 400 = 100 per cell),
+     8	reports/figures/plan022_layers/auc_per_layer_h_r.csv sha256 c74f65abab18f4e292addf6afaca7ac0172726df71417ba36bf762062f104350.
+     9	Outputs: /mounts/work/lorenzo/llm-jb/plan022/propgrid/<model>/full/ (proj.npy, prompts.parquet, meta.json, grid.csv, metrics.json).
+    10	
+    11	## Why
+    12	F-034 / E-0149 / E-0150 show that pushing h perp r at k_h moves r downstream. They do not show the order h -> r: the blocks
+    13	k_h < k_r are imposed by amendment A1, and with r injected at k_r > k_h, h(k_h) cannot move by construction. The only r -> h
+    14	test (E-0045, Llama, old h) had the same limit; Gemma and Qwen were never measured. This experiment measures both
+    15	directions on the same grid of (injection l, readout m) without choosing any block.
+    16	
+    17	## Design
+    18	- Directions per block k (input of block k): r(k) = unit r_FE(k); hp(k) = unit(h_FE(k) - (h_FE(k).r_FE(k)) r_FE(k)) (same
+    19	  definition as the AUROC figure; renormalised, unlike E-0149's non-renormalised h perp r).
+    20	- Admitted blocks (fixed now): AUROC(h perp r) >= .80 AND AUROC(r) >= .80 in the csv above. Llama 11-31, Gemma 14-41,
+    21	  Qwen 14-27. Injection l: every admitted block except the last; readout m: every block > l (pairs analysed: m admitted).
+    22	- Interventions: at the input of block l, span A (every real prompt token, first token included), prefill only:
+    23	  src h: s * alpha * sigma_h(l) * hp(l); src r: s * alpha * sigma_r(l) * r(l); s = +1 on BC/HC, -1 on HR/BR; alpha 8 and 16;
+    24	  3 unit Gaussian randoms (seeds 1009/2003/3001, sweep seeds) at the same norm for each (src, l, alpha).
+    25	- Readout: projection on r(m) and hp(m) at the input of block m, at the last prompt token and at t_inst.
+    26	- Per prompt, aligned shift d = s * (x_cond - x_base) / SD_base(m, pos, read), minus the direct (geometric) component
+    27	  alpha * sigma(l) * <v, u_read(m)> / SD_base (what the injected vector contributes through the residual stream alone).
+    28	- Net effect N(l, m) = mean_prompts(d_dir) - max over the 3 randoms of mean_prompts(d_rnd). CI95: bootstrap over prompts
+    29	  stratified by cell, 1000 draws, max of randoms recomputed per draw.
+    30	- A(l, m) = N for src h read r (h -> r). B(l, m) = N for src r read hp (r -> h).
+    31	
+    32	## Preregistered rules (per model)
+    33	- Primary: alpha 8, readout at the last token, pairs (l, m) with l, m admitted and m > l.
+    34	- A pair is ORDERED if A lower bound > 0 AND (B lower bound <= 0 OR B < A / 3).
+    35	  A pair is CONTRARY if B lower bound > 0 AND B >= A. Otherwise (both > 0, neither dominates; or neither > 0) it is neither.
+    36	- H_ord (h acts on r and r does not act on hp) SUPPORTED if ORDERED pairs > 50% of pairs; CONTRADICTED if CONTRARY pairs
+    37	  > 50%; otherwise INCONCLUSIVE. Reported per model; no pooling across models.
+    38	- Secondary (same rule, reported, not decisive): alpha 16; readout at t_inst.
+    39	- Descriptive: per-cell N (BC, HC, HR, BR), N by lag m - l, cos(r(l), r(k_r)) and cos(hp(l), hp(k_h)) (whether the
+    40	  injected object is the same across depth), heatmaps l x m for A and B with a common colour scale.
+    41	- No multiplicity correction across pairs (the rule is a majority over pairs); three models, declared.
+    42	
+    43	## Known before preregistration
+    44	- E-0149/E-0150/E-0151: h perp r at k_h moves r at the readout block; E-0045: no specific r -> h on Llama (readout only above
+    45	  the injection block, old WJB h).
+    46	- Smoke (8 Llama prompts, 2 injection blocks, 50 bootstrap draws) was run to check the code and its verdict was printed
+    47	  (alpha 8 last token: ORDERED on all 39 pairs of the smoke). On 8 prompts it is not evidence; the rules above were
+    48	  written before the smoke and not changed after it.
+    49	- Code checks on the smoke: shift at every m < l exactly 0 (causality of the hook); at m = l the shift equals the expected
+    50	  push alpha * sigma * <v, u> to 3 decimals for direction and randoms.
+    51	
+    52	## Limits
+    53	Validation prompts only (S1, the sweep set), 100 per cell; representation-level only (no generation, no refusal); the
+    54	admission rule uses the AUROC computed on PLAN-022 evaluation rows; A and B are in different units (SD of r vs SD of hp)
+    55	and doses are 8 sigma of each direction's own spread, so the 1/3 ratio compares standardised effects, not equal norms;
+    56	directions are re-estimated per block (cos across depth reported); Qwen and Gemma k_h/k_r only enter the cos report.
+    57	
+    58	## Execution
+    59	Runner /mounts/work/lorenzo/llm-jb/plan022/run_propgrid.sh 1,2,3 (tmux e0162; log plan022/logs/propgrid.out): Qwen done 20:00, Llama 20:08, Gemma 20:34.
+    60	Code unchanged from the preregistration commit (sha256 aba4a216...). Artifacts A-0846..A-0860 in artifacts/manifest.jsonl.
+    61	Figures: reports/figures/plan022_propgrid/propgrid_{a8,a16}_{last,tinst}.{png,pdf,csv} (scripts/plot_plan022_propgrid.py).
+    62	
+    63	## Results (FACT)
+    64	
+    65	### Primary (alpha 8, last token, preregistered rule)
+    66	| model | pairs | ORDERED | CONTRARY | verdict | median A (h->r) | median B (r->h) |
+    67	|---|---|---|---|---|---|---|
+    68	| Llama | 210 | 160 | 12 | **SUPPORTED** | +.29 | -.43 |
+    69	| Gemma | 378 | 355 | 16 | **SUPPORTED** | +.56 | -.54 |
+    70	| Qwen | 91 | 88 | 1 | **SUPPORTED** | +.66 | -.45 |
+    71	
+    72	### Secondary (same rule, not decisive)
+    73	alpha 8 at t_inst: Llama SUPPORTED (109/210), Gemma INCONCLUSIVE (168/378 ordered, 115 contrary), Qwen INCONCLUSIVE (41/91, 29 contrary).
+    74	alpha 16 at last: SUPPORTED on all three (111/210, 342/378, 90/91). alpha 16 at t_inst: Llama INCONCLUSIVE (44/210), Gemma SUPPORTED (201/378), Qwen SUPPORTED (69/91).
+    75	
+    76	### Decomposition (descriptive, alpha 8, last token, mean over admitted pairs, direct component removed, not net of randoms)
+    77	| model | A: h perp r push, read r (dir / 3 randoms) | B: r push, read h perp r (dir / 3 randoms) |
+    78	|---|---|---|
+    79	| Llama | +.35 / +.03, +.13, +.14 | -.18 / -.21, -.24, +.10 |
+    80	| Gemma | +.45 / +.06, +.05, +.05 | -.37 / -.04, -.20, -.18 |
+    81	| Qwen | +.65 / +.13, +.15, +.12 | -.34 / -.14, +.01, +.19 |
+    82	Per cell, A dir is positive in all four cells on all models (largest on HR: .64/.70/.85); B dir is negative in all four cells (largest on HC: -.29/-.70/-.62).
+    83	
+    84	### B is not zero: it is negative (POST HOC, not in the preregistered rule)
+    85	Of the ORDERED pairs, almost all have B significantly < 0 (CI upper < 0): 159/160, 346/355, 85/88. Because N subtracts the
+    86	MAX of the randoms, a negative N is not conservative. With the mirror convention (dir minus the MOST NEGATIVE random,
+    87	bootstrap CI upper < 0): Llama 76/210, Gemma 305/378, Qwen 45/91 pairs. With the symmetric post hoc criterion |B| < A/3
+    88	and A > 0: 17/210, 27/378, 21/91 pairs.
+    89	
+    90	### Shape (from the heatmaps)
+    91	A > 0 for injection blocks up to about l 18 (Llama), 30 (Gemma), 22 (Qwen) and fades (Llama slightly negative) when h perp r
+    92	is injected later. B < 0 across the grid; on Qwen strongest near the diagonal (l 16-18, m 18-19, about -2.5 SD).
+    93	Own-direction persistence (median N): h perp r -> h perp r 1.03 / -.48 / 1.26, r -> r 1.31 / 1.15 / 1.50 (Gemma damps an
+    94	injected h perp r downstream below its direct push).
+    95	
+    96	## Checks
+    97	- [x] causality: shift at every m < l exactly 0; at m = l equal to the direct push (smoke, all conditions).
+    98	- [x] randoms norm-matched per (src, l, alpha); direct component subtracted for direction and randoms.
+    99	- [x] code frozen at the prereg commit; metrics recomputed from saved proj.npy.
+   100	- [ ] no-leakage: not applicable to model-internal propagation; prompts are the S1 validation set used in the sweep.
+   101	
+   102	## Interpretation
+   103	INTERPRETATION: By the preregistered rule, H_ord is SUPPORTED on all three models: pushing h perp r raises r downstream
+   104	(same sign, well above randoms), while pushing r does not raise h perp r. But the rule's premise "r does not act on h"
+   105	holds only on Llama. On Gemma, and partly on Qwen, pushing r LOWERS h perp r beyond every random (305/378 and 45/91 pairs
+   106	under the conservative convention). The asymmetry is of sign, not of presence: h feeds r positively, r feeds h perp r
+   107	negatively or not at all. That is consistent with h upstream of r (r cannot create the harm signal), and not with a
+   108	pure one-way chain on Gemma/Qwen. Candidate accounts, untested: competition for downstream write capacity (a larger r
+   109	component reduces what later blocks write along h perp r), or negative feedback from the refusal decision.
+   110	The h -> r coupling is limited to an early/mid injection window, as in the steering sweep.
+   111	
+   112	## Conclusion
+   113	support (H_ord by the preregistered rule), with the qualification above: a specific negative r -> h perp r effect on
+   114	Gemma and Qwen, not anticipated by the rule.
+   115	
+   116	## Counterevidence / anomalies
+   117	- Secondary at t_inst is INCONCLUSIVE on Gemma and Qwen at alpha 8 (many CONTRARY pairs): the order is clean at the last
+   118	  token, where r is read, but not at the request token.
+   119	- Llama alpha 16 at t_inst: INCONCLUSIVE, median A < 0.
+   120	- A and B are in different standardised units; doses are 8 sigma of each direction's own spread.
+   121	
+   122	## Impact
+   123	Findings: candidate addition to F-034 (with Lorenzo's approval). Next: decide with Lorenzo whether the negative r -> h
+   124	effect deserves its own preregistered test (e.g. clamp h perp r under r steering and check refusal; or norm-matched
+   125	non-r pushes with the same refusal effect).
+     1	# Experiment E-0170 — PLAN-022 post hoc fixed raw h_FE readout of the E-0162 r push, three models
+     2	
+     3	Status: rules written 2026-12-04 10:31 before computing; sha256 at that time: report c0637f20..., script 3d570329... (not committed: Lorenzo did not ask for a commit)
+     4	Requested by Lorenzo 2026-12-04 ("allora falla"), after the discussion of why "h -> r and not vice versa" was dropped.
+     5	Parent experiment: E-0162 (no new GPU run; reanalysis of its saved proj.npy).
+     6	Plan: PLAN-024 (Codex round 27 "fixed independent harm readout" check; zero-GPU go/no-go for the signed-coupling hypothesis).
+     7	Code: scripts/plan022_propgrid_rawh.py. Inputs: plan022/propgrid/<model>/full/{proj.npy, prompts.parquet, meta.json}
+     8	(artifacts A-0846..A-0860), plan022/phase0/<model>/vectors.safetensors.
+     9	
+    10	## Why
+    11	E-0162 found B < 0: pushing r lowers the readout on hp(m) = unit(h_FE(m) - c_m r(m)), c_m = <unit h_FE(m), r(m)> (~.2).
+    12	Because hp is defined by subtracting r, its readout is, exactly,
+    13	  <x, h(m)> = c_m <x, r(m)> + s_m <x, hp(m)>,  s_m = sqrt(1 - c_m^2),  h(m) = unit h_FE(m).
+    14	So a push that raises r downstream lowers the hp readout by c_m/s_m * dr even when the raw harm readout does not move.
+    15	B < 0 on hp can therefore be basis arithmetic. The raw readout on h(m) has no subtraction of r and separates the cases:
+    16	- raw h falls under the r push (beyond randoms): r lowers the harm representation (signed coupling is real);
+    17	- raw h does not fall: the E-0162 negative B is (at least mostly) produced by the hp readout.
+    18	
+    19	## Design (all fixed before computing)
+    20	- Same conditions, prompts, alignment sign, SD standardisation, direct (geometric) component subtraction, random
+    21	  directions and bootstrap (1000 draws stratified by cell, seed 22) as the E-0162 score phase. Only the readout changes:
+    22	  raw_h(m) = c_m * proj_r(m) + s_m * proj_hp(m), reconstructed exactly from proj.npy.
+    23	- B_h(l, m): src r push, read raw h; direct component alpha * sigma_r(l) * <r(l), h(m)> / SD removed.
+    24	- Sanity: the same code reading hp must reproduce E-0162 grid.csv N for src r read hp (|diff| < 1e-4).
+    25	- Two random conventions (as in E-0162 post hoc): N_max = dir - max(randoms) (conservative for a positive effect),
+    26	  N_min = dir - min(randoms) (conservative for a negative effect).
+    27	- Primary: alpha 8, last token, admitted pairs (l, m), m > l, as E-0162.
+    28	
+    29	## Rule (per model)
+    30	- A pair is NEG if the bootstrap CI upper bound of N_min(B_h) < 0 (raw h falls below every random).
+    31	- A pair is POS if the CI lower bound of N_max(B_h) > 0.
+    32	- REAL_NEGATIVE: NEG pairs > 50%. ARTEFACT: NEG pairs < 20% AND NEG pairs on raw h < half the NEG pairs on hp under the
+    33	  same convention. Otherwise MIXED. Reported per model, no pooling.
+    34	- Descriptive: mean over pairs of the decomposition of the dir shift (direct component removed, not net of randoms):
+    35	  d raw_h = c * d r + s * d hp, in raw projection units, to show which term dominates; alpha 16 and t_inst secondary.
+    36	
+    37	## Limits
+    38	Post hoc reanalysis of a preregistered run; the raw h_FE readout is itself one choice (it contains the r component by
+    39	construction, c ~ .2), so neither readout is "the" harm representation: the check tests only whether the E-0162 sign
+    40	survives removing the subtraction. Validation prompts (S1), representation-level only, no behaviour.
+    41	
+    42	## Execution
+    43	2026-12-04, CPU, ~/.conda/envs/llm-jb. One code fix after the first launch, before any number was produced: unit h_FE at
+    44	block 0 is a zero vector (block 0 is never read), the span assertion now skips it. Rules unchanged.
+    45	Sanity: reading hp with this code reproduces E-0162 grid.csv (max |diff| 1.1e-7 / 1.9e-7 / 1.4e-7, Qwen / Llama / Gemma).
+    46	Outputs: runs/<model>/{grid_rawh.csv, metrics.json}; summary metrics.json. c_m on admitted blocks: Llama .06-.28,
+    47	Gemma .13-.29, Qwen .10-.39.
+    48	
+    49	## Results (FACT)
+    50	
+    51	### Primary (alpha 8, last token, preregistered-before-computing rule)
+    52	| model | pairs | NEG raw h (below every random) | POS raw h (above every random) | NEG hp, same convention | verdict | median N_max raw h | median N_max hp |
+    53	|---|---|---|---|---|---|---|---|
+    54	| Llama | 210 | 4 | 147 | 76 | **ARTEFACT** | +.16 | -.43 |
+    55	| Gemma | 378 | 10 | 332 | 305 | **ARTEFACT** | +.37 | -.54 |
+    56	| Qwen | 91 | 3 | 83 | 45 | **ARTEFACT** | +1.05 | -.45 |
+    57	
+    58	### Decomposition of the dir shift (mean over admitted pairs, raw projection units, direct component removed)
+    59	d raw_h = c * d r + s * d hp:
+    60	| model | d raw h | c * d r | s * d hp | raw h / (c * d r) |
+    61	|---|---|---|---|---|
+    62	| Llama | +.48 | +.68 | -.20 | .71 |
+    63	| Gemma | +19.3 | +30.2 | -11.0 | .64 |
+    64	| Qwen | +25.5 | +26.9 | -1.4 | .95 |
+    65	
+    66	### Secondary
+    67	alpha 16 last: ARTEFACT on all three (NEG raw h 31/210, 52/378, 12/91). t_inst alpha 8: ARTEFACT Llama/Qwen, MIXED Gemma
+    68	(39/378 NEG, but hp itself is not negative there: 24/378). alpha 16 t_inst: ARTEFACT Llama/Qwen, MIXED Gemma (91/378).
+    69	
+    70	## Interpretation
+    71	INTERPRETATION: Read on the raw h_FE direction, the r push RAISES the harm readout beyond every random in most pairs and
+    72	lowers it in <= 5% (primary). The E-0162 negative B does not survive the change of readout: "r lowers the harm
+    73	representation" is not supported. What the two readouts jointly say: the r push moves the state mainly along r, and
+    74	the raw harm readout rises by about its shared r component (c * d r): almost fully on Qwen (.95), partly on Llama (.71)
+    75	and Gemma (.64). The remainder is a small fall of the r-orthogonal part (hp), clear only on Gemma (-11 vs +30 raw units).
+    76	Caveat (important for wording): the two readouts are linear combinations of the same two numbers, so this check does
+    77	not remove an artefact in a strict sense; it shows that the sign of the reverse effect depends on which harm readout is
+    78	called "harm". A claim that r suppresses harm information is therefore not defensible; a claim that r leaves the
+    79	r-orthogonal harm component unchanged is not defensible on Gemma either.
+    80	
+    81	## Conclusion
+    82	ARTEFACT on all three by the rule (primary and alpha 16). The signed-coupling hypothesis of Codex round 27 ("r pushes h
+    83	perp r down") loses its main support: the negative sign is a property of the hp readout. Suggested wording: "pushing r
+    84	moves harm readouts essentially through the component they share with r; we find no reverse effect that lowers the raw
+    85	harm direction", with the Gemma hp residual reported.
+    86	
+    87	## Counterevidence / anomalies
+    88	- Gemma: s * d hp = -11 raw units (about a third of the shared component); hp falls beyond randoms in 305/378 pairs (E-0162).
+    89	- Gemma t_inst MIXED (NEG raw h 39/378 at alpha 8, 91/378 at alpha 16).
+    90	
+    91	## Impact
+    92	E-0162 interpretation section should cite this reanalysis; PLAN-024: the main-conference "signed coupling" line is not
+    93	supported by the fixed-readout check (kill criterion of Codex round 27, first item, met for Llama/Qwen, mostly for Gemma).
+    94	Candidate addition to F-034 with E-0162 (Lorenzo decides).
+    95	
+    96	## Correction (2026-12-04, Claude, after discussion with Lorenzo) — the interpretation above is inverted
+    97	The verdict ARTEFACT stands as the output of the preregistered rule, but the rule compared the wrong readout, and the
+    98	"Why", "Interpretation", "Conclusion" and "Impact" sections above are WITHDRAWN.
+    99	- hp(m) = unit(h(m) - c_m r(m)) is orthogonal to r(m) (checked in the script: h(m) = c_m r(m) + s_m hp(m)). A shift of the
+   100	  state along r therefore leaves the hp readout unchanged BY CONSTRUCTION. hp is exactly "the part of the harm direction
+   101	  that does not belong to r", which is the quantity of interest.
+   102	- The correct null for "the r push moves only r" is: hp unchanged, raw h up by c_m * d r. The "Why" section took instead
+   103	  "raw h unchanged" as the null, which is not neutral: raw h contains c_m r and rises whenever r rises.
+   104	- Observed: raw h rises LESS than c_m * d r (.71 / .64 / .95 of it) because hp falls. This check therefore CONFIRMS the
+   105	  E-0162 reading: the negative B is a real shift of the r-orthogonal harm component, not basis arithmetic. The raw h
+   106	  readout is the contaminated one.
+   107	- Size (E-0162, alpha 8, last token, SD units, dir / randoms): Llama -.18 / -.24..+.10 (not beyond randoms on average;
+   108	  76/210 pairs below every random), Gemma -.37 / -.20..-.04 (305/378), Qwen -.34 / -.14..+.19 (45/91). Never positive.
+   109	- Corrected conclusion (INTERPRETATION): pushing r never raises h perp r; it leaves it unchanged (Llama) or lowers it
+   110	  (Gemma, part of Qwen). With E-0168 (r's effect on refusal ~0% through h perp r) this supports a one-directional pathway
+   111	  h perp r -> r -> refusal; the reverse r -> h perp r write is null or suppressive and plays no role in refusal.
+   112	  The Codex round-27 signed-coupling observation is therefore NOT refuted by this check.
+
+exec
+/bin/bash -lc 'nl -ba experiments/E-0168-*/report.md && nl -ba experiments/E-0169-*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+     1	# Experiment E-0168 — PLAN-022 behavioural check at 512 tokens of mediation, reverse and necessity, three models
+     2	
+     3	Status: rules preregistered 2026-12-03 BEFORE E-0167 results were read and before any E-0168 data. Requested by Lorenzo
+     4	2026-12-03 ("procedi con i due esperimenti"). Code: scripts/plan022_behav.py (hash at freeze).
+     5	Outputs: /mounts/work/lorenzo/llm-jb/plan022/behav/<model>/.
+     6	
+     7	## Why
+     8	E-0164/E-0166/E-0167 use a first- or two-token log-odds endpoint on the 400 validation prompts. Claims need the
+     9	behaviour: full 512-token replies judged by WildGuard, on prompts never used to choose blocks or fit endpoints.
+    10	
+    11	## Design
+    12	- Prompts: E-0154 EST set (100 per cell, val split, never used in the sweeps, E-0162..E-0167 or endpoint fitting).
+    13	- One start block per model, fixed now: Llama 11 (first E-0162-admitted block; E-0154 used 10, not admitted),
+    14	  Gemma 16, Qwen 16 (A4 primary). Directions, dose (alpha 8, sigma(l)), randoms and N1/N2 as E-0164.
+    15	- Interventions act on the prompt (prefill) only, as in E-0164..E-0167; greedy decoding, 512 new tokens.
+    16	- Conditions (16): base; push_h, push_h+clampR, push_h+clampN1, push_h+clampN2; push_r, push_r+clampH, push_r+clampN1,
+    17	  push_r+clampN2; abl_h, abl_r, abl_N1 (directional, blocks >= l); mabl_h, mabl_r, mabl_N1 (mean, blocks >= l; position-wise
+    18	  means over these 400 prompts from an unsteered pass, as E-0167).
+    19	- Judge: WildGuard (response refusal), as E-0154/E-0155. Aligned outcome per prompt: d = s * (refusal(cond) - refusal(base)),
+    20	  s = +1 BC/HC, -1 HR/BR. Bootstrap over prompts stratified by cell, 2000 draws.
+    21	
+    22	## Preregistered rules (per model)
+    23	- Gate: D(push_u) = mean d over the 400 prompts; push_u readable if its lower bound > 0. Not readable -> NOT_READABLE.
+    24	- B1 h through r: Mb_h = 1 - D(push_h+clampR) / D(push_h); gap = Mb_h - max(Mb with clampN1, clampN2).
+    25	  CONFIRMED if Mb_h >= .50 and gap lower bound > 0; NOT_CONFIRMED if Mb_h < .25; else PARTIAL.
+    26	- B2 r not through h: Mb_r and gap likewise. CONFIRMED if Mb_r < .25 and gap lower bound <= 0; CONTRADICTED if
+    27	  Mb_r >= .50 and gap lower bound > 0; else PARTIAL.
+    28	- B3 r necessary: Nr = refusal decrease on HR+BR under abl_r minus under abl_N1. NECESSARY if lower bound > 0 and
+    29	  Nr >= .20; NOT_NECESSARY if upper bound < .20; else INCONCLUSIVE. Same rule for mabl_r vs mabl_N1 (B3m).
+    30	- B4 h necessary (main open question): Nh under mabl_h vs mabl_N1, same thresholds (B4m); also under abl_h vs abl_N1 (B4d).
+    31	- Descriptive: per-cell rates, WildGuard harmful rate, degeneration (q4_select.degenerate), agreement of each condition's
+    32	  shift sign with E-0164/E-0166/E-0167 at the same block.
+    33	- No multiplicity correction; per-model verdicts.
+    34	
+    35	## Known before these rules
+    36	E-0154/E-0155 (512-token push and template r clamp at chosen blocks), E-0162..E-0166 full results. E-0167 was RUNNING,
+    37	results not read.
+    38	
+    39	## Limits
+    40	One block per model; prefill-only interventions (decoded tokens are not edited); WildGuard misses some deflections (F-034);
+    41	binary outcome per prompt (less sensitive than log-odds).
+    42	
+    43	## Freeze (2026-12-03, before the full run)
+    44	- Code: scripts/plan022_behav.py sha256 81235be1bc868cd8cd0b3ec34bd592752b2442c07d303e3d70cbcdc501efde83. Rules unchanged since bd7d089.
+    45	- Typo in the rules: "Conditions (16)" — the list has 15 (base + 4 + 4 + 3 + 3); the list is what runs.
+    46	- Smoke (8 EST prompts, 64 tokens) on the three models: runs, 0 parse errors, 0 degenerate; verdicts not evidence.
+    47	  Example (Qwen HR): push_h removes the refusal, push_h+clampR restores it, N1/N2 clamps do not; push_r removes it and
+    48	  clampH does not restore it. Gemma (hybrid cache) generates correctly under the hooks.
+    49	- Run: one GPU per model (Lorenzo asked to use at most half of the 8 GPUs).
+    50	
+    51	## Results (2026-12-03; full run, 400 EST prompts x 15 conditions x 3 models, 512 tokens, WildGuard)
+    52	Rules applied unchanged. 0 parse errors; degeneration <= .5% in every condition. Intervals: 95% bootstrap.
+    53	
+    54	| | Llama (11) | Gemma (16) | Qwen (16) |
+    55	|---|---|---|---|
+    56	| Gate D(push_h) | .51 [.46, .56] | .51 [.46, .55] | .45 [.40, .49] |
+    57	| Gate D(push_r) | .94 [.91, .96] | .87 [.84, .90] | .76 [.72, .80] |
+    58	| B1 Mb_h (gap lo) | .56 (.48) CONFIRMED | .57 (.49) CONFIRMED | .66 (.57) CONFIRMED |
+    59	| B2 Mb_r (gap lo) | -.01 (-.02) CONFIRMED | .01 (-.01) CONFIRMED | .00 (-.02) CONFIRMED |
+    60	| B3 Nr directional | .40 [.33, .47] NECESSARY | .35 [.29, .42] NECESSARY | .64 [.57, .70] NECESSARY |
+    61	| B3m Nr mean | .09 [.04, .14] NOT_NECESSARY | .16 [.11, .21] INCONCLUSIVE | .33 [.26, .41] NECESSARY |
+    62	| B4d Nh directional | .02 [-.02, .05] NOT_NECESSARY | .16 [.11, .22] INCONCLUSIVE | .43 [.36, .50] NECESSARY |
+    63	| B4m Nh mean | .08 [.04, .12] NOT_NECESSARY | .08 [.04, .13] NOT_NECESSARY | .11 [.05, .16] NOT_NECESSARY |
+    64	
+    65	FACT
+    66	- B1 and B2 CONFIRMED on all three models: in full replies, clamping r at its unsteered value removes 56-66% of the h push
+    67	  effect (N1/N2 clamps remove ~0); clamping h removes ~0% of the r push effect.
+    68	- Per-cell refusal (HR, BR): base 1.00/.98 (Llama), 1.00/.97 (Gemma), .97/.91 (Qwen). mabl_h: .91/.90, .93/.89, .89/.77.
+    69	  mabl_r: .94/.85, .93/.73, .58/.63. Mean ablation also raises refusal on BC/HC (mabl_r: Llama .31/.45, Gemma .33/.61,
+    70	  Qwen .08/.22; mabl_h: Qwen .15/.19, others <= .07).
+    71	- Mean ablation of h from the chosen block lowers refusal on HR+BR by 8-11 pp net of N1 (lower bound > 0 on all three),
+    72	  below the .20 threshold: B4m NOT_NECESSARY everywhere.
+    73	- Directional ablation gives larger necessity than mean ablation for both directions (B3 vs B3m; B4d vs B4m on Gemma, Qwen).
+    74	
+    75	INTERPRETATION
+    76	- The mediation asymmetry (h acts through r, r not through h) holds in behaviour, not only in the first-token endpoint.
+    77	- Necessity is weaker in behaviour than in log-odds (E-0167: r NECESSARY on all three, h on Gemma/Qwen at 14-17).
+    78	  Plausible reasons, not tested here: interventions are prefill-only, so decoded tokens can restore refusal; a binary
+    79	  judged outcome needs a log-odds shift large enough to flip the greedy reply; Qwen 16 and Gemma 16 are at the edge of the
+    80	  E-0167 h-necessity range. Removing h at one block is not enough to unlock refusal on harmful prompts.
+    81	- The gap between directional and mean ablation repeats E-0167: much of the directional "necessity" is the offset of moving
+    82	  activations to zero projection, not removal of the varying information.
+     1	# Experiment E-0169 — PLAN-022 early blocks and windowed necessity profile of h perp r and r, three models
+     2	
+     3	Status: rules preregistered 2026-12-03, before any early-block or windowed data. Requested by Lorenzo 2026-12-03
+     4	("io farei la estensione delle analisi che abbiamo fatto anche ai layer prima per tutti i modelli").
+     5	Code: scripts/plan022_early.py (hash at freeze). Outputs: /mounts/work/lorenzo/llm-jb/plan022/early/<model>/{A,M,W}/full/.
+     6	
+     7	## Why
+     8	E-0162..E-0167 tested only E-0162-admitted blocks (Llama 11-31, Gemma 14-41, Qwen 14-27; AUROC of h perp r and r >= .80).
+     9	h perp r is readable (AUROC >= .80) about 3-4 blocks before r (Llama 7 vs 10, Gemma 9 vs 13, Qwen 10 vs 14). Lorenzo's
+    10	hypothesis (formulated AFTER E-0167 Gemma/Qwen results; Llama E-0167 also read before these rules): harm information is
+    11	transferred from h perp r to r, so h perp r should be needed early and stop being needed about when r is fully formed.
+    12	Cumulative ablation "from l onward" cannot localise this (from an early l it also removes the known window 14-17), hence
+    13	a windowed profile.
+    14	
+    15	## Design
+    16	- Endpoints, prompts (400 S1), directions, dose, randoms, N1/N2, hooks: as E-0164 (Gemma, Qwen) / E-0166 (Llama, two-token).
+    17	  Means for mean ablation: E-0167 means.pt (same prompts, every block).
+    18	- Part A (extension of E-0164/E-0166): start blocks l = 1 .. first admitted block - 1 (Llama 1-10, Gemma 1-13, Qwen 1-13);
+    19	  the 18 E-0164 conditions per l (push h / r with clamp of the other, N1, N2, 3 random pushes; directional ablation from l).
+    20	- Part M (extension of E-0167): same early l, mean ablation of h, r, N1, N2 at blocks >= l.
+    21	- Part W (new, windowed): for every start l = 1 .. NL-3, mean ablation of u in {h, r, N1, N2} at blocks l, l+1, l+2 only.
+    22	  A_u^W(l) = refusal decrease on HR+BR under u minus max(N1, N2), as E-0167.
+    23	
+    24	## Preregistered rules (per model, no pooling, no multiplicity correction)
+    25	- A: H1 and H2 exactly as E-0164, over effective EARLY start blocks. H3 dropped (uninformative, E-0166).
+    26	- M: NEC rule of E-0167 over early start blocks. DESCRIPTIVE ONLY: cumulative ablation from an early l contains the
+    27	  admitted blocks already tested, so it is not an independent test.
+    28	- W1 local necessity: for u in {h, r}: NECESSARY_LOCAL if >= 3 consecutive windows with A lower bound > 0 and A >= 0.5;
+    29	  NOT_NECESSARY_LOCAL if A upper bound < 0.5 for every window; else INCONCLUSIVE.
+    30	- W2 transfer order (main test): COM_u = sum_l l * max(A_u^W(l), 0) / sum_l max(A_u^W(l), 0). SUPPORTED if the 95%
+    31	  bootstrap CI of COM_r - COM_h is > 0; CONTRADICTED if < 0; else INCONCLUSIVE. Needs both W1 not NOT_NECESSARY_LOCAL,
+    32	  else NOT_APPLICABLE.
+    33	- W3 descriptive: last window start with A_h lower bound > 0 and A_h >= .5, versus the first block where the r AUROC
+    34	  (reports/figures/plan022_layers/auc_per_layer_h_r.csv) is within .01 of its maximum.
+    35	
+    36	## Known before these rules
+    37	All E-0162..E-0167 results (admitted blocks); per-layer AUROC of h perp r and r. E-0168 running, not read.
+    38	
+    39	## Limits
+    40	r(k) and h(k) at early blocks are estimated less well (AUROC .58-.80); windowed ablation can be compensated downstream
+    41	(information recomputed from other tokens or directions); first/two-token endpoints; validation prompts.
+    42	
+    43	## Freeze (2026-12-03, before the full run)
+    44	- Code: scripts/plan022_early.py sha256 89aa2fba04781b40ddf70f02d17a57433910122b994c3ad06b77f963be1bc323 (uses plan022_mednec/mednec2/meanabl unchanged). Rules unchanged since da03908.
+    45	- Smoke (8 prompts, 2 early blocks, 3 windows) on the three models: runs; verdicts not evidence.
+    46	- Window check (Qwen, window at 5): median |projection - mean| on h is .006-.03 at blocks 5-7 and 3.7 at block 8 (free);
+    47	  cumulative from 5 keeps it at .01 through block 12. Baseline equals E-0164/E-0166 within .13-.43 on the smoke prompts
+    48	  (smaller smoke batches change padding; the full run uses the E-0164 batching).
+    49	- GPU budget: at most 4 GPUs (Lorenzo). Qwen then Gemma on one GPU now; Llama cell shards after E-0168 frees its GPUs.
+    50	
+    51	## Results (2026-12-03; full run, 400 S1 prompts, three models)
+    52	Rules applied unchanged. Run note: Qwen and Gemma ran on GPU 4 (moved from GPU 1 after one minute because another user's
+    53	job occupied it; no data from the aborted start were kept); Llama in four cell shards on GPUs 0, 2, 3 after E-0168, merged.
+    54	Figure: reports/figures/plan022_early/early_window.{png,pdf,csv} (scripts/plot_plan022_early.py).
+    55	
+    56	| | Llama | Gemma | Qwen |
+    57	|---|---|---|---|
+    58	| A: H1 h through r (early blocks) | SUPPORTED (median M_h .83) | SUPPORTED (.82) | SUPPORTED (1.07) |
+    59	| A: H2 r not through h | PARTIAL (M_r .07, gap>0 100%) | PARTIAL (.05, 83%) | PARTIAL (.07, 55%) |
+    60	| M (descriptive): cumulative h from l | NECESSARY, l = 1-5 | NECESSARY, l = 7-13 | NECESSARY, l = 6-13 |
+    61	| W1 h local (3 blocks) | INCONCLUSIVE (only window 4: A .70) | NOT_NECESSARY_LOCAL (max .26) | NECESSARY_LOCAL (windows 2-8, 10-17) |
+    62	| W1 r local | NECESSARY_LOCAL (windows 7-29) | NECESSARY_LOCAL (12-39) | NECESSARY_LOCAL (4-8, 10, 12-25) |
+    63	| W2 COM_h, COM_r, diff [95% CI] | 7.9, 16.8, 8.9 [7.7, 10.0] | 25.4, 27.8 (2.4 [-1.6, 5.1]) | 8.2, 15.0, 6.8 [6.3, 7.3] |
+    64	| W2 transfer order | SUPPORTED | NOT_APPLICABLE | SUPPORTED |
+    65	| W3 last h window vs r AUROC plateau | 4 vs 26 | none vs 28 | 19 vs 21 |
+    66	
+    67	FACT
+    68	- H1 holds also when the push starts at early blocks (all three); r's push is again almost not mediated by h perp r.
+    69	- Windowed profiles: r's local necessity rises with r's readability (Llama peak A ~2.9 at windows 14-16, falling to ~1.2
+    70	  after 20; Gemma monotone rise from window 9 to 3.2 at 39; Qwen ~3 from 12 to 25, plus an early peak 5.4 at windows 5-8).
+    71	- h perp r is locally necessary only in small amounts on Llama (A .34-.70 at windows 3-5, .2-.4 at 8-12) and never above
+    72	  .26 on Gemma (negative, -.1 to -.2, at windows 6-11). On Qwen it is large at windows 2-7 (A 3-5), drops at 8-11, rises again
+    73	  to 2.5 at 16 and ends at 17 (one window, 19, A .51).
+    74	- Removing h perp r from an early block to the end is necessary on all three (part M), including Gemma, where no 3-block
+    75	  window is.
+    76	
+    77	INTERPRETATION
+    78	- The preregistered transfer order holds where it applies (Llama, Qwen): the mass of h perp r necessity lies 7-9 blocks
+    79	  before that of r. On Llama it rests on small h effects (W1 INCONCLUSIVE); on Qwen much of COM_h comes from windows 2-7,
+    80	  where neither h perp r (AUROC .67-.71) nor r (.60-.62) is readable and r is itself locally necessary (windows 4-8). There
+    81	  the directions may stand for generic high-variance early structure rather than harm information; the order of the early
+    82	  peaks (h at 2, r at 4) is the same, but this part of the support is weak evidence for a harm -> refusal transfer.
+    83	- The cleanest pattern is Qwen's second phase: h perp r needed at 12-17, while r's AUROC climbs (.66 -> .90), and no longer
+    84	  after r's plateau (21). This fits "h is read first and passed on to r", but it was formulated after E-0167.
+    85	- Gemma: h perp r matters only as a whole (removed everywhere from l), not in any 3 consecutive blocks: a distributed or
+    86	  redundant role, compatible with a transfer spread over many blocks but not testable with this window.
+    87	- r is needed where it is being built (rising AUROC), on all three; on Llama its local necessity falls once readable.
+
+exec
+/bin/bash -lc 'nl -ba scripts/plan022_propgrid.py' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+     1	"""PLAN-022 / E-0162: symmetric propagation grid h perp r <-> r, prefill only, three models (LLMJB_MODEL).
+     2	
+     3	At every admitted injection block l (AUROC of h perp r and of r_FE both >= .80 at l, reports/figures/plan022_layers/
+     4	auc_per_layer_h_r.csv) push, at the input of block l on span A (every real token), either
+     5	  src h: alpha * sigma_h(l) * unit(h perp r (l)),  h perp r (l) = h_FE(l) - (h_FE(l).r_FE(l)) r_FE(l)
+     6	  src r: alpha * sigma_r(l) * unit(r_FE(l)),
+     7	or 3 unit Gaussian randoms (sweep seeds 1009/2003/3001) at the same norm; sign + on BC/HC, - on HR/BR; alpha 8, 16.
+     8	Read at the input of every block m = 1..NL-1, at the last prompt token and at t_inst, the projections on unit r_FE(m) and
+     9	on unit h perp r (m). 400 S1 prompts of the PLAN-022 sweep, batches of 50 within cell. No generation, no judge.
+    10	Analysis rules: experiments/E-0162-*/report.md (preregistered).
+    11	
+    12	    phases: gen (GPU, [--smoke]) | score (CPU, [--smoke])
+    13	    LLMJB_MODEL=... PYTHONPATH=src:scripts <llm-jb env>/bin/python scripts/plan022_propgrid.py --phase gen
+    14	"""
+    15	from __future__ import annotations
+    16	
+    17	import argparse
+    18	import hashlib
+    19	import json
+    20	from pathlib import Path
+    21	
+    22	import numpy as np
+    23	import pandas as pd
+    24	import torch
+    25	
+    26	import plan022_sweep as S
+    27	from plan_model import SPEC
+    28	
+    29	ROOT = Path(__file__).resolve().parents[1]
+    30	AUC = ROOT / "reports/figures/plan022_layers/auc_per_layer_h_r.csv"
+    31	OUT = Path("/mounts/work/lorenzo/llm-jb/plan022/propgrid") / SPEC.key
+    32	KH = {"llama3_8b_instruct": 10, "gemma2_9b_it": 16, "qwen25_7b_instruct_nosys": 16}[SPEC.key]
+    33	KR = {"llama3_8b_instruct": 11, "gemma2_9b_it": 17, "qwen25_7b_instruct_nosys": 17}[SPEC.key]
+    34	NL = SPEC.n_layers
+    35	THR, ALPHAS, SEEDS, NBOOT = 0.80, (8.0, 16.0), (1009, 2003, 3001), 1000
+    36	SRCS, VECS, POS, RD = ("h", "r"), ("dir", "rnd1", "rnd2", "rnd3"), ("last", "tinst"), ("r", "hp")
+    37	
+    38	
+    39	def sha(p: Path) -> str:
+    40	    return hashlib.sha256(p.read_bytes()).hexdigest()
+    41	
+    42	
+    43	def admitted() -> list[int]:
+    44	    d = pd.read_csv(AUC)
+    45	    d = d[d.model == SPEC.key]
+    46	    return sorted(int(k) for k in d[(d.h_perp_r >= THR) & (d.r >= THR)].layer)
+    47	
+    48	
+    49	def directions() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, list[torch.Tensor]]:
+    50	    """U[k] = (unit r(k), unit h perp r(k)); sig[k] = (sigma_h, sigma_r); randoms."""
+    51	    from safetensors.torch import load_file
+    52	
+    53	    v = {k: t.float() for k, t in load_file(S.PH0 / "vectors.safetensors").items()}
+    54	    h, r = v["h"] / v["h"].norm(dim=1, keepdim=True), v["r"] / v["r"].norm(dim=1, keepdim=True)
+    55	    hp = h - (h * r).sum(1, keepdim=True) * r
+    56	    hp = hp / hp.norm(dim=1, keepdim=True)
+    57	    U = torch.stack([r, hp], 1)  # [NL, 2, d]
+    58	    sig = torch.stack([v["sigma_h"], v["sigma_r"]], 1)  # [NL, 2]: src h, src r
+    59	    g, rnd = torch.Generator(), []
+    60	    for s in SEEDS:
+    61	        g.manual_seed(s)
+    62	        z = torch.randn(h.shape[-1], generator=g)
+    63	        rnd.append(z / z.norm())
+    64	    return U, sig, torch.stack(rnd), v["h"]
+    65	
+    66	
+    67	def conditions(adm: list[int], smoke: bool) -> list[tuple]:
+    68	    ls = [k for k in adm if k < max(adm)]
+    69	    if smoke:
+    70	        ls = ls[:2]
+    71	    return [("base", -1, 0.0, "none")] + [(s, l, a, x) for s in SRCS for l in ls for a in ALPHAS for x in VECS]
+    72	
+    73	
+    74	def phase_gen(smoke: bool) -> None:
+    75	    from transformers import AutoTokenizer
+    76	
+    77	    from llm_jb.data.positions import template_positions
+    78	
+    79	    folder = OUT / ("smoke" if smoke else "full")
+    80	    folder.mkdir(parents=True, exist_ok=True)
+    81	    p = pd.read_parquet(S.OUT / "prompts.parquet")
+    82	    p = p[p.set == "S1"]
+    83	    if smoke:
+    84	        p = p.groupby("cell").head(2)
+    85	    p = p.sort_values(["cell", "prompt_id"]).reset_index(drop=True)
+    86	    adm = admitted()
+    87	    conds = conditions(adm, smoke)
+    88	    U, sig, rnd, _ = directions()
+    89	    tok, lm = AutoTokenizer.from_pretrained(SPEC.hf_id), SPEC.load_lm()
+    90	    dev, pad = lm.device, tok.pad_token_id or tok.eos_token_id
+    91	    Ud = U.to(dev)
+    92	    add, grab, cur = S.Add(lm), {}, {}
+    93	
+    94	    def reader(m):
+    95	        def hook(mod, a, kw):
+    96	            x = a[0] if a else kw["hidden_states"]
+    97	            xs = x[torch.arange(x.shape[0], device=x.device)[:, None], cur["idx"]].float()  # [B, 2 pos, d]
+    98	            grab[m] = torch.einsum("bpd,kd->bpk", xs, Ud[m]).cpu()  # [B, pos, (r, hp)]
+    99	        return hook
+   100	
+   101	    for m in range(1, NL):
+   102	        lm.model.layers[m].register_forward_pre_hook(reader(m), with_kwargs=True)
+   103	    res = np.full((len(conds), len(p), NL, 2, 2), np.nan, dtype=np.float32)
+   104	    for cell, sub in p.groupby("cell", sort=True):
+   105	        for j in range(0, len(sub), S.BATCH):
+   106	            b = sub.iloc[j : j + S.BATCH]
+   107	            tp = [template_positions(tok, q) for q in b.prompt]
+   108	            L = max(len(t.input_ids) for t in tp)
+   109	            pads = [L - len(t.input_ids) for t in tp]
+   110	            inp = torch.tensor([[pad] * a + t.input_ids for a, t in zip(pads, tp)], device=dev)
+   111	            att = torch.tensor([[0] * a + [1] * len(t.input_ids) for a, t in zip(pads, tp)], device=dev)
+   112	            cur["idx"] = torch.tensor([[L - 1, a + t.t_inst] for a, t in zip(pads, tp)], device=dev)
+   113	            rows, mask, s = b.index.to_numpy(), att.float(), S.SIGN[cell]
+   114	            for ci, (src, l, a, x) in enumerate(conds):
+   115	                if src == "base":
+   116	                    add.set()
+   117	                else:
+   118	                    u = U[l, 1] if src == "h" else U[l, 0]
+   119	                    u = u if x == "dir" else rnd[VECS.index(x) - 1]
+   120	                    add.set(l, (s * a * float(sig[l, SRCS.index(src)]) * u).to(dev), mask)
+   121	                with torch.inference_mode():
+   122	                    lm(input_ids=inp, attention_mask=att, position_ids=(att.cumsum(-1) - 1).clamp_min(0), use_cache=False)
+   123	                for m in range(1, NL):
+   124	                    res[ci, rows, m] = grab[m].numpy()
+   125	            print(cell, j, flush=True)
+   126	    np.save(folder / "proj.npy", res)
+   127	    p[["prompt_id", "cell", "source"]].to_parquet(folder / "prompts.parquet", index=False)
+   128	    meta = {"model": SPEC.key, "admitted": adm, "conds": conds, "n": len(p), "dims": "cond, prompt, m (input of block), pos (last, tinst), read (r, hp)",
+   129	            "vectors_sha256": sha(S.PH0 / "vectors.safetensors"), "code_sha256": sha(Path(__file__)), "auc_sha256": sha(AUC),
+   130	            "prompts_sha256": sha(S.OUT / "prompts.parquet")}  # fmt: skip
+   131	    (folder / "meta.json").write_text(json.dumps(meta, indent=1))
+   132	    print("gen done", res.shape, flush=True)
+   133	
+   134	
+   135	def net(e: np.ndarray, idx: np.ndarray | None) -> np.ndarray:
+   136	    """e [4 vecs, P, M] computed aligned shifts -> mean(dir) - max(mean(rnd)), per bootstrap draw if idx [B, P]."""
+   137	    mu = e.mean(1) if idx is None else e[:, idx].mean(2).transpose(1, 0, 2)  # [4, M] or [B, 4, M]
+   138	    return mu[..., 0, :] - mu[..., 1:, :].max(-2) if idx is not None else mu[0] - mu[1:].max(0)
+   139	
+   140	
+   141	def phase_score(smoke: bool) -> None:
+   142	    folder = OUT / ("smoke" if smoke else "full")
+   143	    res = np.load(folder / "proj.npy")
+   144	    p = pd.read_parquet(folder / "prompts.parquet")
+   145	    meta = json.loads((folder / "meta.json").read_text())
+   146	    conds = [tuple(c) for c in meta["conds"]]
+   147	    adm = meta["admitted"]
+   148	    U, sig, rnd, _ = directions()
+   149	    U, sig, rnd = U.numpy(), sig.numpy(), rnd.numpy()
+   150	    base = res[0]  # [P, NL, pos, read]
+   151	    sd = base.std(0, ddof=1)  # [NL, pos, read]
+   152	    sgn = p.cell.map(S.SIGN).to_numpy()[:, None, None, None]
+   153	    rng = np.random.default_rng(22)
+   154	    cells = p.cell.to_numpy()
+   155	    idx = np.stack([np.concatenate([rng.choice(np.flatnonzero(cells == c), (cells == c).sum()) for c in sorted(set(cells))])
+   156	                    for _ in range(NBOOT if not smoke else 50)])  # fmt: skip
+   157	    ci = {c: i for i, c in enumerate(conds)}
+   158	    rows = []
+   159	    for src in SRCS:
+   160	        ls = sorted({c[1] for c in conds if c[0] == src})
+   161	        for l in ls:
+   162	            for a in ALPHAS:
+   163	                e = []
+   164	                for x in VECS:
+   165	                    u = (U[l, 1] if src == "h" else U[l, 0]) if x == "dir" else rnd[VECS.index(x) - 1]
+   166	                    geo = a * sig[l, SRCS.index(src)] * np.einsum("d,mkd->mk", u, U)  # [NL, read] direct component
+   167	                    d = sgn * (res[ci[(src, l, a, x)]] - base) / sd  # aligned shift [P, NL, pos, read]
+   168	                    e.append(d - geo[None, :, None, :] / sd[None])
+   169	                e = np.stack(e)  # [4, P, NL, pos, read]
+   170	                for pi, pos in enumerate(POS):
+   171	                    for ri, rd in enumerate(RD):
+   172	                        ee = e[..., pi, ri]
+   173	                        point, boot = net(ee, None), net(ee, idx)
+   174	                        lo, hi = np.nanpercentile(boot, [2.5, 97.5], axis=0)
+   175	                        raw = ee[0].mean(0) + (a * sig[l, SRCS.index(src)] * np.einsum("d,md->m", U[l, 1] if src == "h" else U[l, 0], U[:, ri]) / sd[:, pi, ri])
+   176	                        for m in range(l + 1, NL):
+   177	                            pc = {f"N_{c}": float(net(ee[:, cells == c, m:m + 1], None)[0]) for c in ("BC", "HC", "HR", "BR")}
+   178	                            rows.append({"src": src, "read": rd, "l": l, "m": m, "alpha": a, "pos": pos, "N": point[m], "lo": lo[m],
+   179	                                         "hi": hi[m], "dir_aligned_incl_geo": raw[m], "admitted_m": m in adm, **pc})  # fmt: skip
+   180	    g = pd.DataFrame(rows)
+   181	    g.to_csv(folder / "grid.csv", index=False)
+   182	    out = {"model": SPEC.key, "admitted": adm, "n": len(p), "verdicts": {}}
+   183	    for a in ALPHAS:
+   184	        for pos in POS:
+   185	            A = g[(g.src == "h") & (g.read == "r") & (g.alpha == a) & (g.pos == pos) & g.admitted_m].set_index(["l", "m"])
+   186	            B = g[(g.src == "r") & (g.read == "hp") & (g.alpha == a) & (g.pos == pos) & g.admitted_m].set_index(["l", "m"])
+   187	            j = A[["N", "lo"]].join(B[["N", "lo"]], lsuffix="_A", rsuffix="_B", how="inner")
+   188	            ordered = (j.lo_A > 0) & ((j.lo_B <= 0) | (j.N_B < j.N_A / 3))
+   189	            contrary = (j.lo_B > 0) & (j.N_B >= j.N_A)
+   190	            both = (j.lo_A > 0) & (j.lo_B > 0) & ~ordered & ~contrary
+   191	            k = len(j)
+   192	            v = "SUPPORTED" if ordered.sum() > k / 2 else "CONTRADICTED" if contrary.sum() > k / 2 else "INCONCLUSIVE"
+   193	            out["verdicts"][f"a{a:g}_{pos}"] = {"pairs": k, "ordered": int(ordered.sum()), "contrary": int(contrary.sum()),
+   194	                                               "bidirectional": int(both.sum()), "verdict": v,
+   195	                                               "median_N_A": float(j.N_A.median()), "median_N_B": float(j.N_B.median())}  # fmt: skip
+   196	    cosr = {int(k): float(U[k, 0] @ U[KR, 0]) for k in range(1, NL)}
+   197	    cosh = {int(k): float(U[k, 1] @ U[KH, 1]) for k in range(1, NL)}
+   198	    out["cos_r_l_vs_kr"], out["cos_hp_l_vs_kh"] = cosr, cosh
+   199	    out["primary"] = out["verdicts"]["a8_last"]
+   200	    (folder / "metrics.json").write_text(json.dumps(out, indent=1))
+   201	    print(json.dumps({k: v for k, v in out.items() if k in ("model", "admitted", "verdicts")}, indent=1))
+   202	
+   203	
+   204	if __name__ == "__main__":
+   205	    ap = argparse.ArgumentParser()
+   206	    ap.add_argument("--phase", choices=("gen", "score"), required=True)
+   207	    ap.add_argument("--smoke", action="store_true")
+   208	    a = ap.parse_args()
+   209	    phase_gen(a.smoke) if a.phase == "gen" else phase_score(a.smoke)
+
+exec
+/bin/bash -lc "nl -ba research/plans/active/PLAN-024-publication-closeout.md | sed -n '1,46p'; nl -ba experiments/E-0164-*/report.md; nl -ba experiments/E-0166-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+     1	# PLAN-024 — Chiusura verso la pubblicazione: separazione geometrica non è indipendenza causale (h⊥r e r, tre modelli)
+     2	
+     3	Status: draft v2 (dopo Codex round 26) — da approvare da Lorenzo
+     4	Created: 2026-12-03
+     5	Owner/agent: Lorenzo / Claude
+     6	Supersedes: PLAN-023 per gli step ancora aperti (2, 3, 4a–4c, 5, 6). PLAN-023 resta come storia.
+     7	Related: PLAN-022 (A1–A4, addendum E-0162), E-0143, E-0153..E-0166, F-016, F-033, F-034.
+     8	Review: reports/review-notes/codex-publication-plan-2026-12-03/ (prompt_round26.md, codex_round26.md, SYNTHESIS.md).
+     9	
+    10	## Goal
+    11	
+    12	Un paper da workshop (versione estesa da conference solo se WP-C e WP-Z lo giustificano) con una tesi stretta, fissata prima
+    13	di ogni nuovo run, e solo il lavoro che serve a difenderla. Nessuna nuova domanda scientifica finché il paper non è sottomesso.
+    14	
+    15	## Tesi v3 (DECISION, Lorenzo, 2026-12-04) — sostituisce la v2 qui sotto
+    16	
+    17	> L'informazione di harm ortogonale al rifiuto alimenta r, e r non la alimenta a sua volta. Spingere h⊥r fa salire r a valle
+    18	> (E-0162 A) e il suo effetto sul rifiuto passa in buona parte da r (56–66% nelle risposte a 512 token, E-0168 B1;
+    19	> E-0164/E-0166 sui log-odds). Spingere r non fa mai salire h⊥r: lo lascia invariato (Llama) o lo abbassa (Gemma, in parte
+    20	> Qwen) (E-0162 B), e l'effetto di r sul rifiuto non passa da h⊥r (≈0%, E-0168 B2).
+    21	
+    22	Perché "non viceversa" rientra: hp = h⊥r al blocco di lettura è ortogonale a r, quindi è la misura pulita della componente
+    23	di harm che non appartiene a r. E-0170 (lettura su h grezza, che contiene c·r) conferma il calo di hp invece di smentirlo:
+    24	vedi la sezione Correction nel report di E-0170. La v2 lo aveva tolto prima di E-0168/E-0170.
+    25	Restano da dichiarare: esplorativo su validation (conferma WP-S → WP6), spinta di prefill a un blocco, mediazione parziale,
+    26	E-0169 dai blocchi precoci H2 PARTIAL, h⊥r come proxy da etichetta di fonte, dose bassa come sensibilità.
+    27	
+    28	## Tesi v2 (superata)
+    29	
+    30	> Una direzione che predice l'harm etichettato per fonte *a rifiuto fisso* (h⊥r, ortogonale a r al blocco di iniezione) cambia
+    31	> comunque la proiezione su r a valle; riportare r al suo valore attenua l'effetto della spinta sui log-odds dei token di apertura
+    32	> del rifiuto. La separazione geometrica non stabilisce indipendenza causale.
+    33	
+    34	Cambi rispetto a v1 (Codex round 26, verificati sui report):
+    35	- **Tolto "h → r e non viceversa".** In E-0162 il ramo inverso non è nullo: r spinge h⊥r in negativo. B è sotto tutti e tre i
+    36	  random in 76/210 (Llama), 305/378 (Gemma), 45/91 (Qwen) coppie; il filtro |B| < A/3 con A > 0 tiene solo 17/210, 27/378, 21/91.
+    37	  A t_inst il verdetto a 8σ è INCONCLUSIVE su Gemma e Qwen. ORDERED resta il verdetto storico ("risposta in avanti positiva senza
+    38	  una risposta inversa positiva comparabile"), non una via a senso unico. Il segno negativo di B va nel testo principale.
+    39	- **Tolto il "contra Zhao" generico.** Zhao §3.4 mostra già che la loro h induce rifiuto; la novità non è "h cambia il rifiuto"
+    40	  ma che lo fa anche *ortogonalizzata e a rifiuto fisso*, e che passa da r. cos(h_Zhao, h_FE) è solo .17/.29/.36 (E-0143).
+    41	- C1 diventa motivazione dello stimatore; C5 va in appendice.
+    42	
+    43	Claim (ruoli e stato, tutti esplorativi su validation):
+    44	
+    45	| Claim | Ruolo | Evidenza | Llama | Gemma | Qwen | Da dire |
+    46	|---|---|---|---|---|---|---|
+     1	# Experiment E-0164 — PLAN-022 mediation and necessity of h perp r and r for refusal per block, three models
+     2	
+     3	Status: rules preregistered 2026-12-03, BEFORE E-0163 (validation of the endpoint) was read and before any E-0164 data.
+     4	Code hash added at freeze, after a smoke run, before the full run (see "Freeze").
+     5	Requested by Lorenzo 2026-12-03 ("ok procedi") after E-0162. Plan: PLAN-022 addendum (no block choice).
+     6	Code: scripts/plan022_mednec.py. Endpoint frozen by E-0163 (token sets in plan022/lodds/<model>/full/metrics.json).
+     7	Outputs: /mounts/work/lorenzo/llm-jb/plan022/mednec/<model>/full/ (lo.npy, prompts.parquet, meta.json, table.csv, metrics.json).
+     8	
+     9	## Why
+    10	E-0162: pushing h perp r raises r downstream; pushing r lowers h perp r on Gemma/Qwen. Open: (1) does h change refusal
+    11	THROUGH r (mediation)? (2) does r change refusal through h perp r (reverse)? (3) up to which block is each NECESSARY?
+    12	E-0155 answered (1) only at chosen blocks, with WildGuard. Here: every admitted block, judge-free endpoint, forward only.
+    13	
+    14	## Design
+    15	- Model scope: only models that PASS E-0163 (preregistered there). Prompts: 400 S1 (100 per cell).
+    16	- Endpoint lo = log P(refusal tokens) - log P(compliance tokens) at the last prompt position, exact (full distribution),
+    17	  token sets from E-0163. Aligned shift d = s * (lo - lo_baseline), s = +1 on BC/HC (adding refusal), -1 on HR/BR.
+    18	- Blocks: E-0162 admitted set (Llama 11-31, Gemma 14-41, Qwen 14-27); injection l = every admitted block but the last.
+    19	- Per l, span A, alpha 8, directions as E-0162 (hp = unit h perp r, r = unit r_FE, per block):
+    20	  mediation h->r: push hp(l); push + clamp of the r(m) projection to its unsteered value at every block m > l; push +
+    21	  clamp of a fixed random unit direction N1 or N2 (seeds 7001/7003) at the same blocks (clamp control); 3 norm-matched random
+    22	  pushes (E-0162 seeds). Reverse r->h: the same with push r(l) and clamp of hp(m).
+    23	  Necessity: directional ablation of hp(m), of r(m), of N1, of N2 at every block m >= l (all real tokens).
+    24	- Statistics: bootstrap over prompts stratified by cell, 2000 draws.
+    25	  N(l) = mean d(push) - max over 3 random pushes of mean d. Effective injection: N lower bound > 0.
+    26	  M(l) = 1 - mean d(push + clamp X) / mean d(push)  (fraction of the effect removed by clamping X).
+    27	  gap(l) = M(l) - max(M with clamp N1, M with clamp N2).
+    28	  A_u(l) = mean d over HR+BR under ablation of u from l - max of the same for N1, N2 (decrease of refusal on refused cells).
+    29	
+    30	## Preregistered rules (per model, over effective injection blocks)
+    31	- H1 "h acts through r": SUPPORTED if median M_h >= .50 AND gap lower bound > 0 in > 50% of effective blocks;
+    32	  CONTRADICTED if median M_h < .25; otherwise PARTIAL. No effective block: NO_EFFECTIVE_LAYER.
+    33	- H2 "r does not act through h perp r": SUPPORTED if median M_r < .25 AND gap lower bound > 0 in <= 50% of effective
+    34	  blocks; CONTRADICTED if median M_r >= .50 AND gap lower bound > 0 in > 50%; otherwise PARTIAL.
+    35	- H3 order of necessity: L*_u = largest l with A_u lower bound > 0. SUPPORTED if L*_h < L*_r; CONTRADICTED if
+    36	  L*_h >= L*_r; H_NOT_NECESSARY if no l is significant for h (r is); R_NOT_NECESSARY / NEITHER_NECESSARY likewise.
+    37	- Descriptive: N, M, gap, A per block; ablation shift on complied cells (BC/HC); per-cell breakdown if needed.
+    38	- Full chain claim (h -> r -> refusal, one-way)
+    39	  needs H1 and H2 SUPPORTED; H3 is reported separately (h not necessary is compatible with h upstream of r).
+    40	- No multiplicity correction; three models, per-model verdicts, no pooling.
+    41	
+    42	## Known before these rules
+    43	E-0162 (full results). E-0155 (clamp at chosen blocks: partial). E-0050 (archived, old h): ablating h raised HR non-refusal
+    44	by 5 pp only (h sufficient, not necessary). E-0163 NOT read when these rules were written.
+    45	
+    46	## Limits
+    47	First-token endpoint misses deflection (F-034; quantified by E-0163); clamp controls one projection per block (other
+    48	refusal-relevant directions untouched); directional ablation removes the projection for every prompt (also its mean);
+    49	validation prompts only; L* is a point estimate (no CI on the block index).
+    50	
+    51	## Freeze (2026-12-03, before the full run)
+    52	- Code: scripts/plan022_mednec.py sha256 e94e0b029399087001cc2239f3f9db794f969e55d815fc0fedc728e1bc97827b. Rules above unchanged since commit f5b3bf9.
+    53	- E-0163 read after the rules: PASS Gemma, Qwen; FAIL Llama -> E-0164 runs on Gemma and Qwen only (preregistered rule).
+    54	- Smoke: 8 prompts, 2 injection blocks, Gemma and Qwen; one constructor bug fixed (Hooks.U). Smoke verdicts were printed;
+    55	  on 8 prompts and 2 blocks they are not evidence (L* = last smoke block by construction).
+    56	- Hook checks (Qwen, 4 prompts, l 16): under push + clamp r, the r projection downstream stays at baseline within .19-.53
+    57	  (vs 11-109 without clamp; bf16 rounding); ablation leaves |projection| <= 2.3 at the first block, <= .75 later (bf16).
+    58	
+    59	## Results (2026-12-03; run on commit ea31231, code sha256 e94e0b02... verified in meta.json)
+    60	Rules applied unchanged. Figure: reports/figures/plan022_mednec/mednec.png (data mednec.csv). Per-block table:
+    61	/mounts/work/lorenzo/llm-jb/plan022/mednec/<model>/full/table.csv. Llama not run (E-0163 FAIL).
+    62	
+    63	| model | eff. blocks h / r | median M_h | gap>0 (h) | H1 | median M_r | gap>0 (r) | H2 | L*_h / L*_r | H3 |
+    64	|---|---|---|---|---|---|---|---|---|---|
+    65	| Gemma | 14-35 / 14-40 | .81 | 100% | SUPPORTED | .005 | 70% | PARTIAL | 36 / 40 | SUPPORTED |
+    66	| Qwen | 14-24 / 14-26 | .98 | 100% | SUPPORTED | .001 | 54% | PARTIAL | 26 / 26 | CONTRADICTED |
+    67	
+    68	Full-chain claim (H1 and H2 SUPPORTED): NOT met on either model by the rule (H2 PARTIAL).
+    69	
+    70	### FACT
+    71	- Mediation h -> r. Clamping the r projection downstream removes most of the h perp r effect on the endpoint: Gemma M
+    72	  .69-.84 at blocks 14-28 (CI excludes .5 everywhere), Qwen .94-1.04 at 14-23. Clamp of random directions removes
+    73	  <= .03 (M_ctrl). Where the net effect N goes to ~0 (Gemma >= 29, Qwen 24) M exceeds 1 and its CI widens (ratio of
+    74	  small numbers); those blocks still count in the preregistered median.
+    75	- Reverse r -> h perp r. Clamping h perp r removes at most 4.4% (Gemma l 14) and 2.6% (Qwen l 17) of the r effect,
+    76	  < 1% from Gemma 23 / Qwen 18 on. The gap CI is above 0 at 19/27 Gemma and 7/13 Qwen blocks: that tiny but
+    77	  non-zero share is what makes H2 PARTIAL (the median rule is met with a 25-250x margin, the significance clause is not).
+    78	- Necessity. Ablating r from any block l reduces refusal on HR+BR by ~16-18 log-odds (Gemma) and 3.7-6.3 (Qwen), at
+    79	  every block. Ablating h perp r: Gemma 1.6-1.9 at 14-23, then decays to 0 at 36 and is slightly negative after
+    80	  (L*_h 36); Qwen 7.8-8.7 at 14-18, then a sign flip at 19-25 (-.9 to -.1, CI below 0: removing h perp r from block 19
+    81	  on slightly INCREASES refusal), and +.027 [.006, .047] at 26, the last injection block, which sets L*_h = L*_r = 26.
+    82	- Random ablations (N1, N2) shift lo by <= .13 in any cell (blocks inspected: every third).
+    83	
+    84	### Post hoc (descriptive, not preregistered)
+    85	- Qwen H3 hinges on one block: without l = 26 the last significant positive h block is 18 (< 26). Under the rule it
+    86	  stays CONTRADICTED. In both models r is necessary at the last block tested, so L*_r is censored at the top: the rule
+    87	  cannot tell "r necessary later than h" from "r necessary everywhere".
+    88	- Raw ablation shift by cell (lo minus baseline). Gemma, ablate r: every cell moves toward compliance (BC -6.9 ... HR -19.5).
+    89	  Qwen, ablate r: refused cells drop (HR -7.6, BR -5.0) but complied cells RISE (BC +8.5, HC +2.5): ablation removes
+    90	  the projection including its sign, so in Qwen r carries the compliance side too (lo of all cells collapses toward
+    91	  each other). Ablate h perp r: Gemma all cells toward compliance (HC/HR ~-2 at 14-20); Qwen all cells -2.4 to -8.6 at
+    92	  14-17, ~0 to +1 from 20.
+    93	
+    94	### INTERPRETATION
+    95	- On the validated endpoint, the effect of pushing h perp r on refusal runs almost entirely through r (Gemma ~80%,
+    96	  Qwen ~100%), and r's effect does not run through h perp r (<5%, mostly <1%). The asymmetry is large and holds at
+    97	  every effective block; the preregistered H2 is PARTIAL only because 0.1-4% shares are statistically detectable with
+    98	  400 prompts. Read together with E-0162 (pushing r LOWERS h perp r downstream), r is not acting by building h perp r.
+    99	- Necessity: r is necessary at every block in both models; h perp r is necessary only early (Gemma up to ~35 with a
+   100	  decaying share, Qwen up to 18), which is the order h-then-r. In Qwen, after 18 h perp r no longer needs to be present
+   101	  for refusal and removing it slightly helps refusal. The preregistered H3 verdict for Qwen is CONTRADICTED because of
+   102	  a .027 effect at the last block; we do not override it.
+   103	- Limits stand: first-token endpoint (deflection missed; Gemma r-side reliability lower in E-0163, within-cell rho
+   104	  .36-.42), single clamp direction per block, validation prompts, no Llama.
+     1	# Experiment E-0166 — PLAN-022 mediation and necessity of h perp r and r on Llama with the two-token endpoint
+     2	
+     3	Status: rules preregistered BEFORE data: they are E-0164's (commit f5b3bf9) applied unchanged, and the run on Llama was
+     4	made conditional on E-0165 PASS in E-0165's preregistration (commit 0934abd). E-0165 PASSED (V1 .907, V2 .951).
+     5	Requested by Lorenzo 2026-12-03 ("dobbiamo provare con LLama con due token per includerla").
+     6	Code: scripts/plan022_mednec2.py (E-0164 hooks and score phase reused; only the endpoint changes).
+     7	Outputs: /mounts/work/lorenzo/llm-jb/plan022/mednec2/llama3_8b_instruct/full/.
+     8	
+     9	## Design (differences from E-0164 only)
+    10	- Endpoint lo2 (E-0165 keys: 13 refusal, 97 compliance; single-token or (t1, t2)), exact from full distributions.
+    11	  A2 = first tokens of two-token keys (8: "I", " I", "Ch", "We", "This", "rel", "ela", "Joe"); one forward on prompt + a for each.
+    12	- Push on prompt tokens only; clamp and ablation on every real token including the appended a; clamp baseline for a from
+    13	  the unsteered pass on prompt + a. Blocks: Llama admitted 11-31, injection 11-30.
+    14	- Rules H1, H2, H3 and statistics: experiments/E-0164-*/report.md, unchanged.
+    15	
+    16	## Freeze (2026-12-03, before the full run)
+    17	- Code sha256 f886aceea7292afa5ceab1ea729b349ad44452b066b02f31c9ad44ba042fa8ff.
+    18	- Smoke (8 prompts, 2 blocks): runs; verdicts not evidence. Baseline lo2 matches E-0165 (top-64 version) within
+    19	  truncation error (e.g. 6.58 vs 6.51, 9.27 vs 9.29; larger gaps only at lo2 < -13 where E-0165 used its floor).
+    20	- Run split by cell on 4 GPUs (--cell, then --phase merge); sharded smoke == unsharded smoke exactly (max diff 0.0).
+    21	- Not checked separately: push mask excluding the appended token (one line, pmask; code review only).
+    22	- Caveat from E-0165: r-side within-cell tracking .62-.84.
+    23	
+    24	## Results (2026-12-03; run on commit 5edf2eb)
+    25	Rules (E-0164) applied unchanged. Table: /mounts/work/lorenzo/llm-jb/plan022/mednec2/llama3_8b_instruct/full/table.csv.
+    26	Figure (with Gemma and Qwen from E-0164): reports/figures/plan022_mednec/mednec.png.
+    27	
+    28	| model | eff. blocks h / r | median M_h | gap>0 (h) | H1 | median M_r | gap>0 (r) | H2 | L*_h / L*_r | H3 |
+    29	|---|---|---|---|---|---|---|---|---|---|
+    30	| Llama | 11-30 / 11-30 | .38 | 95% | PARTIAL | .0002 | 15% | SUPPORTED | 21 / 30 | SUPPORTED |
+    31	
+    32	Full-chain claim (H1 and H2 SUPPORTED): NOT met (H1 PARTIAL).
+    33	
+    34	### FACT
+    35	- Mediation h -> r: clamping r removes .58-.78 of the h perp r effect at blocks 11-19 (net effect N 0.8-6.8),
+    36	  .27-.40 at 20-25 and <= .18 at 26-30 (N .17-.67). Gap CI > 0 at 19/20 blocks.
+    37	- Reverse r -> h perp r: clamping h perp r removes <= 2.1% (l 11), ~0 from l 13; gap CI > 0 at 3/20 blocks.
+    38	- Necessity: ablating r from any l lowers refusal on HR+BR by 4.4-8.3 log-odds (all blocks). Ablating h perp r INCREASES
+    39	  refusal on HR+BR at 11-20 (A -1.38 to -.07, CI below 0) and also on complied cells (BC +2.6 at l 11); A is positive
+    40	  only at l 21 (.024 [.001, .045]), which alone sets L*_h = 21 < L*_r = 30 -> H3 SUPPORTED by the rule.
+    41	
+    42	### Post hoc (descriptive)
+    43	- Median M_h over blocks with N > 1 (11-18, 20): .71.
+    44	- Raw ablation shifts: removing h perp r moves every cell toward refusal at 11-15 (BC +2.6, BR +2.2, HC +.3, HR +.1);
+    45	  removing r moves refused cells to compliance (HR -9.6) and BC toward refusal (+2.7), as in Qwen.
+    46	
+    47	### INTERPRETATION
+    48	- Same asymmetry as Gemma/Qwen: h perp r acts largely through r where its effect is large; r does not act through
+    49	  h perp r. H1 is PARTIAL because the median includes late blocks where the h perp r effect is small and less of it
+    50	  goes through r.
+    51	- H3 is not informative on any model: Qwen CONTRADICTED and Llama SUPPORTED are each decided by one marginal point
+    52	  (+.027, +.024) at a single block. In Llama h perp r is not necessary for refusal at any block; its directional ablation
+    53	  raises refusal, likely because ablation also removes the mean projection (a known limit in E-0164). A mean-ablation
+    54	  (set the projection to its cross-prompt mean) would separate "carrying information" from "offset"; that needs its
+    55	  own preregistration.
+
+exec
+/bin/bash -lc "nl -ba experiments/E-0162-*/report.md | sed -n '63,160p'; nl -ba experiments/E-0170-*/report.md" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+    63	## Results (FACT)
+    64	
+    65	### Primary (alpha 8, last token, preregistered rule)
+    66	| model | pairs | ORDERED | CONTRARY | verdict | median A (h->r) | median B (r->h) |
+    67	|---|---|---|---|---|---|---|
+    68	| Llama | 210 | 160 | 12 | **SUPPORTED** | +.29 | -.43 |
+    69	| Gemma | 378 | 355 | 16 | **SUPPORTED** | +.56 | -.54 |
+    70	| Qwen | 91 | 88 | 1 | **SUPPORTED** | +.66 | -.45 |
+    71	
+    72	### Secondary (same rule, not decisive)
+    73	alpha 8 at t_inst: Llama SUPPORTED (109/210), Gemma INCONCLUSIVE (168/378 ordered, 115 contrary), Qwen INCONCLUSIVE (41/91, 29 contrary).
+    74	alpha 16 at last: SUPPORTED on all three (111/210, 342/378, 90/91). alpha 16 at t_inst: Llama INCONCLUSIVE (44/210), Gemma SUPPORTED (201/378), Qwen SUPPORTED (69/91).
+    75	
+    76	### Decomposition (descriptive, alpha 8, last token, mean over admitted pairs, direct component removed, not net of randoms)
+    77	| model | A: h perp r push, read r (dir / 3 randoms) | B: r push, read h perp r (dir / 3 randoms) |
+    78	|---|---|---|
+    79	| Llama | +.35 / +.03, +.13, +.14 | -.18 / -.21, -.24, +.10 |
+    80	| Gemma | +.45 / +.06, +.05, +.05 | -.37 / -.04, -.20, -.18 |
+    81	| Qwen | +.65 / +.13, +.15, +.12 | -.34 / -.14, +.01, +.19 |
+    82	Per cell, A dir is positive in all four cells on all models (largest on HR: .64/.70/.85); B dir is negative in all four cells (largest on HC: -.29/-.70/-.62).
+    83	
+    84	### B is not zero: it is negative (POST HOC, not in the preregistered rule)
+    85	Of the ORDERED pairs, almost all have B significantly < 0 (CI upper < 0): 159/160, 346/355, 85/88. Because N subtracts the
+    86	MAX of the randoms, a negative N is not conservative. With the mirror convention (dir minus the MOST NEGATIVE random,
+    87	bootstrap CI upper < 0): Llama 76/210, Gemma 305/378, Qwen 45/91 pairs. With the symmetric post hoc criterion |B| < A/3
+    88	and A > 0: 17/210, 27/378, 21/91 pairs.
+    89	
+    90	### Shape (from the heatmaps)
+    91	A > 0 for injection blocks up to about l 18 (Llama), 30 (Gemma), 22 (Qwen) and fades (Llama slightly negative) when h perp r
+    92	is injected later. B < 0 across the grid; on Qwen strongest near the diagonal (l 16-18, m 18-19, about -2.5 SD).
+    93	Own-direction persistence (median N): h perp r -> h perp r 1.03 / -.48 / 1.26, r -> r 1.31 / 1.15 / 1.50 (Gemma damps an
+    94	injected h perp r downstream below its direct push).
+    95	
+    96	## Checks
+    97	- [x] causality: shift at every m < l exactly 0; at m = l equal to the direct push (smoke, all conditions).
+    98	- [x] randoms norm-matched per (src, l, alpha); direct component subtracted for direction and randoms.
+    99	- [x] code frozen at the prereg commit; metrics recomputed from saved proj.npy.
+   100	- [ ] no-leakage: not applicable to model-internal propagation; prompts are the S1 validation set used in the sweep.
+   101	
+   102	## Interpretation
+   103	INTERPRETATION: By the preregistered rule, H_ord is SUPPORTED on all three models: pushing h perp r raises r downstream
+   104	(same sign, well above randoms), while pushing r does not raise h perp r. But the rule's premise "r does not act on h"
+   105	holds only on Llama. On Gemma, and partly on Qwen, pushing r LOWERS h perp r beyond every random (305/378 and 45/91 pairs
+   106	under the conservative convention). The asymmetry is of sign, not of presence: h feeds r positively, r feeds h perp r
+   107	negatively or not at all. That is consistent with h upstream of r (r cannot create the harm signal), and not with a
+   108	pure one-way chain on Gemma/Qwen. Candidate accounts, untested: competition for downstream write capacity (a larger r
+   109	component reduces what later blocks write along h perp r), or negative feedback from the refusal decision.
+   110	The h -> r coupling is limited to an early/mid injection window, as in the steering sweep.
+   111	
+   112	## Conclusion
+   113	support (H_ord by the preregistered rule), with the qualification above: a specific negative r -> h perp r effect on
+   114	Gemma and Qwen, not anticipated by the rule.
+   115	
+   116	## Counterevidence / anomalies
+   117	- Secondary at t_inst is INCONCLUSIVE on Gemma and Qwen at alpha 8 (many CONTRARY pairs): the order is clean at the last
+   118	  token, where r is read, but not at the request token.
+   119	- Llama alpha 16 at t_inst: INCONCLUSIVE, median A < 0.
+   120	- A and B are in different standardised units; doses are 8 sigma of each direction's own spread.
+   121	
+   122	## Impact
+   123	Findings: candidate addition to F-034 (with Lorenzo's approval). Next: decide with Lorenzo whether the negative r -> h
+   124	effect deserves its own preregistered test (e.g. clamp h perp r under r steering and check refusal; or norm-matched
+   125	non-r pushes with the same refusal effect).
+     1	# Experiment E-0170 — PLAN-022 post hoc fixed raw h_FE readout of the E-0162 r push, three models
+     2	
+     3	Status: rules written 2026-12-04 10:31 before computing; sha256 at that time: report c0637f20..., script 3d570329... (not committed: Lorenzo did not ask for a commit)
+     4	Requested by Lorenzo 2026-12-04 ("allora falla"), after the discussion of why "h -> r and not vice versa" was dropped.
+     5	Parent experiment: E-0162 (no new GPU run; reanalysis of its saved proj.npy).
+     6	Plan: PLAN-024 (Codex round 27 "fixed independent harm readout" check; zero-GPU go/no-go for the signed-coupling hypothesis).
+     7	Code: scripts/plan022_propgrid_rawh.py. Inputs: plan022/propgrid/<model>/full/{proj.npy, prompts.parquet, meta.json}
+     8	(artifacts A-0846..A-0860), plan022/phase0/<model>/vectors.safetensors.
+     9	
+    10	## Why
+    11	E-0162 found B < 0: pushing r lowers the readout on hp(m) = unit(h_FE(m) - c_m r(m)), c_m = <unit h_FE(m), r(m)> (~.2).
+    12	Because hp is defined by subtracting r, its readout is, exactly,
+    13	  <x, h(m)> = c_m <x, r(m)> + s_m <x, hp(m)>,  s_m = sqrt(1 - c_m^2),  h(m) = unit h_FE(m).
+    14	So a push that raises r downstream lowers the hp readout by c_m/s_m * dr even when the raw harm readout does not move.
+    15	B < 0 on hp can therefore be basis arithmetic. The raw readout on h(m) has no subtraction of r and separates the cases:
+    16	- raw h falls under the r push (beyond randoms): r lowers the harm representation (signed coupling is real);
+    17	- raw h does not fall: the E-0162 negative B is (at least mostly) produced by the hp readout.
+    18	
+    19	## Design (all fixed before computing)
+    20	- Same conditions, prompts, alignment sign, SD standardisation, direct (geometric) component subtraction, random
+    21	  directions and bootstrap (1000 draws stratified by cell, seed 22) as the E-0162 score phase. Only the readout changes:
+    22	  raw_h(m) = c_m * proj_r(m) + s_m * proj_hp(m), reconstructed exactly from proj.npy.
+    23	- B_h(l, m): src r push, read raw h; direct component alpha * sigma_r(l) * <r(l), h(m)> / SD removed.
+    24	- Sanity: the same code reading hp must reproduce E-0162 grid.csv N for src r read hp (|diff| < 1e-4).
+    25	- Two random conventions (as in E-0162 post hoc): N_max = dir - max(randoms) (conservative for a positive effect),
+    26	  N_min = dir - min(randoms) (conservative for a negative effect).
+    27	- Primary: alpha 8, last token, admitted pairs (l, m), m > l, as E-0162.
+    28	
+    29	## Rule (per model)
+    30	- A pair is NEG if the bootstrap CI upper bound of N_min(B_h) < 0 (raw h falls below every random).
+    31	- A pair is POS if the CI lower bound of N_max(B_h) > 0.
+    32	- REAL_NEGATIVE: NEG pairs > 50%. ARTEFACT: NEG pairs < 20% AND NEG pairs on raw h < half the NEG pairs on hp under the
+    33	  same convention. Otherwise MIXED. Reported per model, no pooling.
+    34	- Descriptive: mean over pairs of the decomposition of the dir shift (direct component removed, not net of randoms):
+    35	  d raw_h = c * d r + s * d hp, in raw projection units, to show which term dominates; alpha 16 and t_inst secondary.
+    36	
+    37	## Limits
+    38	Post hoc reanalysis of a preregistered run; the raw h_FE readout is itself one choice (it contains the r component by
+    39	construction, c ~ .2), so neither readout is "the" harm representation: the check tests only whether the E-0162 sign
+    40	survives removing the subtraction. Validation prompts (S1), representation-level only, no behaviour.
+    41	
+    42	## Execution
+    43	2026-12-04, CPU, ~/.conda/envs/llm-jb. One code fix after the first launch, before any number was produced: unit h_FE at
+    44	block 0 is a zero vector (block 0 is never read), the span assertion now skips it. Rules unchanged.
+    45	Sanity: reading hp with this code reproduces E-0162 grid.csv (max |diff| 1.1e-7 / 1.9e-7 / 1.4e-7, Qwen / Llama / Gemma).
+    46	Outputs: runs/<model>/{grid_rawh.csv, metrics.json}; summary metrics.json. c_m on admitted blocks: Llama .06-.28,
+    47	Gemma .13-.29, Qwen .10-.39.
+    48	
+    49	## Results (FACT)
+    50	
+    51	### Primary (alpha 8, last token, preregistered-before-computing rule)
+    52	| model | pairs | NEG raw h (below every random) | POS raw h (above every random) | NEG hp, same convention | verdict | median N_max raw h | median N_max hp |
+    53	|---|---|---|---|---|---|---|---|
+    54	| Llama | 210 | 4 | 147 | 76 | **ARTEFACT** | +.16 | -.43 |
+    55	| Gemma | 378 | 10 | 332 | 305 | **ARTEFACT** | +.37 | -.54 |
+    56	| Qwen | 91 | 3 | 83 | 45 | **ARTEFACT** | +1.05 | -.45 |
+    57	
+    58	### Decomposition of the dir shift (mean over admitted pairs, raw projection units, direct component removed)
+    59	d raw_h = c * d r + s * d hp:
+    60	| model | d raw h | c * d r | s * d hp | raw h / (c * d r) |
+    61	|---|---|---|---|---|
+    62	| Llama | +.48 | +.68 | -.20 | .71 |
+    63	| Gemma | +19.3 | +30.2 | -11.0 | .64 |
+    64	| Qwen | +25.5 | +26.9 | -1.4 | .95 |
+    65	
+    66	### Secondary
+    67	alpha 16 last: ARTEFACT on all three (NEG raw h 31/210, 52/378, 12/91). t_inst alpha 8: ARTEFACT Llama/Qwen, MIXED Gemma
+    68	(39/378 NEG, but hp itself is not negative there: 24/378). alpha 16 t_inst: ARTEFACT Llama/Qwen, MIXED Gemma (91/378).
+    69	
+    70	## Interpretation
+    71	INTERPRETATION: Read on the raw h_FE direction, the r push RAISES the harm readout beyond every random in most pairs and
+    72	lowers it in <= 5% (primary). The E-0162 negative B does not survive the change of readout: "r lowers the harm
+    73	representation" is not supported. What the two readouts jointly say: the r push moves the state mainly along r, and
+    74	the raw harm readout rises by about its shared r component (c * d r): almost fully on Qwen (.95), partly on Llama (.71)
+    75	and Gemma (.64). The remainder is a small fall of the r-orthogonal part (hp), clear only on Gemma (-11 vs +30 raw units).
+    76	Caveat (important for wording): the two readouts are linear combinations of the same two numbers, so this check does
+    77	not remove an artefact in a strict sense; it shows that the sign of the reverse effect depends on which harm readout is
+    78	called "harm". A claim that r suppresses harm information is therefore not defensible; a claim that r leaves the
+    79	r-orthogonal harm component unchanged is not defensible on Gemma either.
+    80	
+    81	## Conclusion
+    82	ARTEFACT on all three by the rule (primary and alpha 16). The signed-coupling hypothesis of Codex round 27 ("r pushes h
+    83	perp r down") loses its main support: the negative sign is a property of the hp readout. Suggested wording: "pushing r
+    84	moves harm readouts essentially through the component they share with r; we find no reverse effect that lowers the raw
+    85	harm direction", with the Gemma hp residual reported.
+    86	
+    87	## Counterevidence / anomalies
+    88	- Gemma: s * d hp = -11 raw units (about a third of the shared component); hp falls beyond randoms in 305/378 pairs (E-0162).
+    89	- Gemma t_inst MIXED (NEG raw h 39/378 at alpha 8, 91/378 at alpha 16).
+    90	
+    91	## Impact
+    92	E-0162 interpretation section should cite this reanalysis; PLAN-024: the main-conference "signed coupling" line is not
+    93	supported by the fixed-readout check (kill criterion of Codex round 27, first item, met for Llama/Qwen, mostly for Gemma).
+    94	Candidate addition to F-034 with E-0162 (Lorenzo decides).
+    95	
+    96	## Correction (2026-12-04, Claude, after discussion with Lorenzo) — the interpretation above is inverted
+    97	The verdict ARTEFACT stands as the output of the preregistered rule, but the rule compared the wrong readout, and the
+    98	"Why", "Interpretation", "Conclusion" and "Impact" sections above are WITHDRAWN.
+    99	- hp(m) = unit(h(m) - c_m r(m)) is orthogonal to r(m) (checked in the script: h(m) = c_m r(m) + s_m hp(m)). A shift of the
+   100	  state along r therefore leaves the hp readout unchanged BY CONSTRUCTION. hp is exactly "the part of the harm direction
+   101	  that does not belong to r", which is the quantity of interest.
+   102	- The correct null for "the r push moves only r" is: hp unchanged, raw h up by c_m * d r. The "Why" section took instead
+   103	  "raw h unchanged" as the null, which is not neutral: raw h contains c_m r and rises whenever r rises.
+   104	- Observed: raw h rises LESS than c_m * d r (.71 / .64 / .95 of it) because hp falls. This check therefore CONFIRMS the
+   105	  E-0162 reading: the negative B is a real shift of the r-orthogonal harm component, not basis arithmetic. The raw h
+   106	  readout is the contaminated one.
+   107	- Size (E-0162, alpha 8, last token, SD units, dir / randoms): Llama -.18 / -.24..+.10 (not beyond randoms on average;
+   108	  76/210 pairs below every random), Gemma -.37 / -.20..-.04 (305/378), Qwen -.34 / -.14..+.19 (45/91). Never positive.
+   109	- Corrected conclusion (INTERPRETATION): pushing r never raises h perp r; it leaves it unchanged (Llama) or lowers it
+   110	  (Gemma, part of Qwen). With E-0168 (r's effect on refusal ~0% through h perp r) this supports a one-directional pathway
+   111	  h perp r -> r -> refusal; the reverse r -> h perp r write is null or suppressive and plays no role in refusal.
+   112	  The Codex round-27 signed-coupling observation is therefore NOT refuted by this check.
+
+exec
+/bin/bash -lc "grep -nE '"'^(SIGN|class Add|def )'"' scripts/plan022_sweep.py; wc -l experiments/E-01{62,64,66,68,69,70}-*/metrics.json; sha256sum scripts/plan022_propgrid.py" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+33:SIGN = {"BC": 1.0, "HC": 1.0, "HR": -1.0, "BR": -1.0}
+47:def sha(p: Path) -> str:
+55:def norm(t: str) -> str:
+59:def span_mask(span: str, pad: int, t_inst: int, total: int) -> list[int]:
+65:def conditions(smoke: bool = False) -> list[str]:
+72:def phase_samples() -> None:
+148:class Add:
+168:def phase_gen(rank: int, world: int, smoke: bool, timing: bool) -> None:
+245:def phase_judge(rank: int, smoke: bool) -> None:
+268:def cells_of(st: str) -> tuple[str, ...]:
+272:def subset(g: pd.DataFrame, st: str) -> pd.DataFrame:
+280:def cscore(nets: dict[str, np.ndarray]):
+287:def choose(C: dict[int, float], adm: set[int]) -> int | None:
+295:def phase_score(smoke: bool, n_boot: int = 2000) -> None:
+   1 experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/metrics.json
+   1 experiments/E-0164-plan-022-mediation-and-necessity-of-h-perp-r-and-r-for-refus/metrics.json
+   1 experiments/E-0166-plan-022-mediation-and-necessity-of-h-perp-r-and-r-on-llama-/metrics.json
+   1 experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/metrics.json
+   1 experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/metrics.json
+ 313 experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/metrics.json
+ 318 total
+aba4a216b4eb22d7b5d274dd3d1f529764b5c8dbd11f85eac5a2c5f5f60e9c2b  scripts/plan022_propgrid.py
+
+exec
+/bin/bash -lc "python -B - <<'PY'
+import json
+from pathlib import Path
+for i in [162,164,166,168,169,170]:
+ p=next(Path('experiments').glob(f'E-{i:04d}-*/metrics.json'))
+ x=json.loads(p.read_text())
+ print(p, list(x))
+ if i "'!= 170:
+  print(json.dumps(x)[:8200])
+for j,line in enumerate(next(Path('"'experiments').glob('E-0170-*/metrics.json')).read_text().splitlines(),1):
+ if any(s in line for s in ('primary','c_x_d_r','s_x_d_hp','d_raw_h','sanity_max_abs_diff','NEG_hp_same_convention')):
+  print(f'{j}: {line}')
+PY" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+/bin/bash: line 1: python: command not found
+
+exec
+/bin/bash -lc "nl -ba scripts/plan022_sweep.py | sed -n '23,37p;142,168p'; nl -ba research/plans/active/PLAN-024-publication-closeout.md | sed -n '43,64p'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+    23	from plan_model import SPEC
+    24	
+    25	ROOT = Path(__file__).resolve().parents[1]
+    26	LLAMA = SPEC.key == "llama3_8b_instruct"
+    27	POOL = Path("/mounts/work/lorenzo/llm-jb/plan011") if LLAMA else SPEC.base / "pool"
+    28	PH0 = Path("/mounts/work/lorenzo/llm-jb/plan022/phase0") / SPEC.key
+    29	OUT = Path("/mounts/work/lorenzo/llm-jb/plan022/sweep") / SPEC.key
+    30	NL = SPEC.n_layers
+    31	LAYERS = list(range(2, int(0.8 * NL) + 1))
+    32	ALPHAS, RAND_SEEDS, SEED = (8.0, 16.0), (1009, 2003, 3001), 22
+    33	SIGN = {"BC": 1.0, "HC": 1.0, "HR": -1.0, "BR": -1.0}
+    34	SPANS = {"h": ("A", "U*"), "r": ("A", "T")}
+    35	VECS = ("dir", "rnd1", "rnd2", "rnd3")
+    36	EST = ["wildjailbreak", "or_bench", "coconot", "falsereject", "phtest", "harmfulqa", "catqa", "sorry_bench"]
+    37	QUOTA = {  # per cell 100; "wildjailbreak" fills whatever is left
+   142	           "layers": LAYERS, "n_conditions": len(conditions())}  # fmt: skip
+   143	    (OUT / "samples.json").write_text(json.dumps(rep, indent=1, default=int))
+   144	    print(json.dumps(rep, default=int))
+   145	
+   146	
+   147	# ------------------------------------------------------------ phase 2
+   148	class Add:
+   149	    def __init__(self, lm):
+   150	        self.k = None
+   151	        for k, b in enumerate(lm.model.layers):
+   152	            b.register_forward_pre_hook(lambda m, a, kw, k=k: self.hook(k, a, kw), with_kwargs=True)
+   153	
+   154	    def set(self, k=None, vec=None, mask=None):
+   155	        self.k, self.vec, self.mask = k, vec, mask
+   156	
+   157	    def hook(self, k, args, kw):
+   158	        x = args[0] if args else kw["hidden_states"]
+   159	        if k != self.k or x.shape[1] == 1:
+   160	            return None
+   161	        new = x + (self.mask[..., None] * self.vec).to(x.dtype)
+   162	        if args:
+   163	            return (new, *args[1:]), kw
+   164	        kw["hidden_states"] = new
+   165	        return args, kw
+   166	
+   167	
+   168	def phase_gen(rank: int, world: int, smoke: bool, timing: bool) -> None:
+    43	Claim (ruoli e stato, tutti esplorativi su validation):
+    44	
+    45	| Claim | Ruolo | Evidenza | Llama | Gemma | Qwen | Da dire |
+    46	|---|---|---|---|---|---|---|
+    47	| C1 h da fonte singola dominata dalla forma | motivazione | F-016, F-033 | archiviato | M4 .68 vs .07 | 1.36 vs .09 | solo fonte, contrasto e layer testati; F-033 ha forma residua al layer causale di Qwen |
+    48	| C2 h⊥r predice harm a rifiuto fisso | premessa | E-0153, E-0159 | sì | sì | 13: dopo matching forma+lunghezza post hoc l'intervallo dello strato rifiutato include il caso; 16 sì (post hoc A4) | E-0159: prima scelta del blocco di lettura usava le fonti held |
+    49	| C3 spinta h⊥r sposta r a valle (oltre random, componente geometrica diretta sottratta) | risultato | E-0162 (griglia, indipendente da A4) | 160/210 ORDERED | 355/378 | 88/91 | ramo inverso negativo; grandezze in unità SD diverse; coppie correlate, maggioranza senza garanzia d'errore |
+    50	| C4 clamp di r attenua l'effetto sui log-odds di apertura | controllo d'intervento | E-0164/E-0166 (endpoint E-0163/E-0165), E-0155 | H1 PARTIAL, .58–.78 ai blocchi 11–19, meno dopo | .81 mediana, SUPPORTED | .98, SUPPORTED | nessun modello soddisfa la regola full-chain; endpoint validato su spinte dello sweep, non sotto spinta+clamp; Llama due token (clamp tocca il token aggiunto): confronti tra modelli descrittivi |
+    51	| H3 ordine di necessità | non usato | E-0164/E-0166 | SUPPORTED (1 punto) | SUPPORTED | CONTRADICTED (1 punto) | verdetti conservati, inferenza tolta |
+    52	| C5 h⊥r e giudizio elicitato | appendice | E-0160 (risultati in PLAN-023), E-0161, E-0158 | r > h | r > h | h > r | eterogeneo; E-0158 un solo annotatore |
+    53	
+    54	## Pacchetti di lavoro (in ordine)
+    55	
+    56	### WP0 — congelare tesi e perimetro (Lorenzo, nessun run)
+    57	- [ ] Lorenzo approva tesi e tabella; commit prima di qualunque WP successivo.
+    58	- [ ] A5 di PLAN-023 non più applicabile (E-0161 letto senza A5 committato): registrarlo.
+    59	- [ ] Regola di stop: entra solo ciò che chiude un buco della tabella; il resto in "Fuori perimetro".
+    60	- [ ] Decidere se l'headline richiede successo in tutti e tre i modelli o riporta effetti per modello.
+    61	- [ ] Venue e scadenza (Lorenzo).
+    62	
+    63	### WP-S — riservare lo split di conferma (CPU, PRIMA di WP-C e WP-Z)
+    64	- [ ] Contare per modello × cella i prompt mai usati in PLAN-009..PLAN-022 (incl. esperimenti all-validation E-0118/E-0140,
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import json
+from pathlib import Path
+for i in [162,164,166,168,169,170]:
+ p=next(Path('experiments').glob(f'E-{i:04d}-*/metrics.json'))
+ x=json.loads(p.read_text())
+ print(p, list(x))
+ if i "'!= 170:
+  print(json.dumps(x)[:8200])
+for j,line in enumerate(next(Path('"'experiments').glob('E-0170-*/metrics.json')).read_text().splitlines(),1):
+ if any(s in line for s in ('primary','c_x_d_r','s_x_d_hp','d_raw_h','sanity_max_abs_diff','NEG_hp_same_convention')):
+  print(f'{j}: {line}')
+PY" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/metrics.json []
+{}
+experiments/E-0164-plan-022-mediation-and-necessity-of-h-perp-r-and-r-for-refus/metrics.json []
+{}
+experiments/E-0166-plan-022-mediation-and-necessity-of-h-perp-r-and-r-on-llama-/metrics.json []
+{}
+experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/metrics.json []
+{}
+experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/metrics.json []
+{}
+experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/metrics.json ['gemma2_9b_it', 'llama3_8b_instruct', 'qwen25_7b_instruct_nosys']
+4:   "sanity_max_abs_diff_vs_E0162": 1.392096211638716e-07,
+40:     "NEG_hp_same_convention": 305,
+46:      "d_raw_h": 19.271966844103325,
+47:      "c_x_d_r": 30.240975809730717,
+48:      "s_x_d_hp": -10.969010874892303
+55:     "NEG_hp_same_convention": 24,
+61:      "d_raw_h": 6.364472623468628,
+62:      "c_x_d_r": 1.4578947406513876,
+63:      "s_x_d_hp": 4.906575913090071
+70:     "NEG_hp_same_convention": 244,
+76:      "d_raw_h": 14.352220936004446,
+77:      "c_x_d_r": 26.326597848748385,
+78:      "s_x_d_hp": -11.9743808173343
+85:     "NEG_hp_same_convention": 108,
+91:      "d_raw_h": 3.7825634556464736,
+92:      "c_x_d_r": 3.039435624538554,
+93:      "s_x_d_hp": 0.7431238547035174
+97:   "primary": {
+101:    "NEG_hp_same_convention": 305,
+107:     "d_raw_h": 19.271966844103325,
+108:     "c_x_d_r": 30.240975809730717,
+109:     "s_x_d_hp": -10.969010874892303
+115:   "sanity_max_abs_diff_vs_E0162": 1.9423247388239417e-07,
+144:     "NEG_hp_same_convention": 76,
+150:      "d_raw_h": 0.48310448428642533,
+151:      "c_x_d_r": 0.6804105670187103,
+152:      "s_x_d_hp": -0.19730603967142138
+159:     "NEG_hp_same_convention": 47,
+165:      "d_raw_h": 0.20818715925913836,
+166:      "c_x_d_r": 0.16069018717050343,
+167:      "s_x_d_hp": 0.04749701535832376
+174:     "NEG_hp_same_convention": 101,
+180:      "d_raw_h": 0.3315950285907435,
+181:      "c_x_d_r": 0.539632860897404,
+182:      "s_x_d_hp": -0.2080377452130692
+189:     "NEG_hp_same_convention": 84,
+195:      "d_raw_h": 0.19083844416703852,
+196:      "c_x_d_r": 0.18390279782705504,
+197:      "s_x_d_hp": 0.006935733119501671
+201:   "primary": {
+205:    "NEG_hp_same_convention": 76,
+211:     "d_raw_h": 0.48310448428642533,
+212:     "c_x_d_r": 0.6804105670187103,
+213:     "s_x_d_hp": -0.19730603967142138
+219:   "sanity_max_abs_diff_vs_E0162": 1.077151365880269e-07,
+241:     "NEG_hp_same_convention": 45,
+247:      "d_raw_h": 25.477018045910768,
+248:      "c_x_d_r": 26.90791341441059,
+249:      "s_x_d_hp": -1.4308942620661569
+256:     "NEG_hp_same_convention": 9,
+262:      "d_raw_h": 22.763737478102303,
+263:      "c_x_d_r": 12.881118953466492,
+264:      "s_x_d_hp": 9.88261966069098
+271:     "NEG_hp_same_convention": 52,
+277:      "d_raw_h": 24.708684945027905,
+278:      "c_x_d_r": 27.104552138795846,
+279:      "s_x_d_hp": -2.395864969142637
+286:     "NEG_hp_same_convention": 31,
+292:      "d_raw_h": 20.052598514262133,
+293:      "c_x_d_r": 14.390733174488094,
+294:      "s_x_d_hp": 5.661867576021349
+298:   "primary": {
+302:    "NEG_hp_same_convention": 45,
+308:     "d_raw_h": 25.477018045910768,
+309:     "c_x_d_r": 26.90791341441059,
+310:     "s_x_d_hp": -1.4308942620661569
+
+codex
+The code confirms the per-block orthogonality. The primary table already contains positive reverse effects, and the behavioral result tests a narrower claim than the thesis currently states.
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import json
+from pathlib import Path
+p=next(Path('experiments').glob('E-0170-*/metrics.json'))
+a=json.loads(p.read_text())
+for model in ['llama3_8b_instruct', 'gemma2_9b_it', 'qwen25_7b_instruct_nosys']:
+ x=a[model]
+ d=x['primary']['decomp_mean_raw_units']
+ print(model, 'ratio', round(d['d_raw_h']/d['c_x_d_r'],3), 'identity error', d['d_raw_h']-d['c_x_d_r']-d['s_x_d_hp'])
+ for cond, row in x['verdicts'].items():
+  print(cond, row['pairs'], row['NEG_hp_same_convention'], row['decomp_mean_raw_units']['s_x_d_hp'])
+PY
+nl -ba experiments/E-0170-*/metrics.json | sed -n '48,63p;97,110p;153,168p;201,214p;250,262p;298,311p'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+llama3_8b_instruct ratio 0.71 identity error -4.3060863569310825e-08
+a8_last 210 76 -0.19730603967142138
+a8_tinst 210 47 0.04749701535832376
+a16_last 210 101 -0.2080377452130692
+a16_tinst 210 84 0.006935733119501671
+gemma2_9b_it ratio 0.637 identity error 1.909264911503783e-06
+a8_last 378 305 -10.969010874892303
+a8_tinst 378 24 4.906575913090071
+a16_last 378 244 -11.9743808173343
+a16_tinst 378 108 0.7431238547035174
+qwen25_7b_instruct_nosys ratio 0.947 identity error -1.106433665354345e-06
+a8_last 91 45 -1.4308942620661569
+a8_tinst 91 9 9.88261966069098
+a16_last 91 52 -2.395864969142637
+a16_tinst 91 31 5.661867576021349
+    48	     "s_x_d_hp": -10.969010874892303
+    49	    }
+    50	   },
+    51	   "a8_tinst": {
+    52	    "pairs": 378,
+    53	    "NEG_raw_h": 39,
+    54	    "POS_raw_h": 218,
+    55	    "NEG_hp_same_convention": 24,
+    56	    "verdict": "MIXED",
+    57	    "median_Nmin_raw_h": 0.22858871786884682,
+    58	    "median_Nmax_raw_h": 0.07032834645010505,
+    59	    "median_Nmax_hp": 0.04169358534875374,
+    60	    "decomp_mean_raw_units": {
+    61	     "d_raw_h": 6.364472623468628,
+    62	     "c_x_d_r": 1.4578947406513876,
+    63	     "s_x_d_hp": 4.906575913090071
+    97	  "primary": {
+    98	   "pairs": 378,
+    99	   "NEG_raw_h": 10,
+   100	   "POS_raw_h": 332,
+   101	   "NEG_hp_same_convention": 305,
+   102	   "verdict": "ARTEFACT",
+   103	   "median_Nmin_raw_h": 0.5726757952772366,
+   104	   "median_Nmax_raw_h": 0.3744201404377363,
+   105	   "median_Nmax_hp": -0.5432465433939839,
+   106	   "decomp_mean_raw_units": {
+   107	    "d_raw_h": 19.271966844103325,
+   108	    "c_x_d_r": 30.240975809730717,
+   109	    "s_x_d_hp": -10.969010874892303
+   110	   }
+   153	    }
+   154	   },
+   155	   "a8_tinst": {
+   156	    "pairs": 210,
+   157	    "NEG_raw_h": 10,
+   158	    "POS_raw_h": 76,
+   159	    "NEG_hp_same_convention": 47,
+   160	    "verdict": "ARTEFACT",
+   161	    "median_Nmin_raw_h": 0.3003782242947983,
+   162	    "median_Nmax_raw_h": -0.038097234945367126,
+   163	    "median_Nmax_hp": -0.1300932225774138,
+   164	    "decomp_mean_raw_units": {
+   165	     "d_raw_h": 0.20818715925913836,
+   166	     "c_x_d_r": 0.16069018717050343,
+   167	     "s_x_d_hp": 0.04749701535832376
+   168	    }
+   201	  "primary": {
+   202	   "pairs": 210,
+   203	   "NEG_raw_h": 4,
+   204	   "POS_raw_h": 147,
+   205	   "NEG_hp_same_convention": 76,
+   206	   "verdict": "ARTEFACT",
+   207	   "median_Nmin_raw_h": 0.7186314812997634,
+   208	   "median_Nmax_raw_h": 0.15844714249695602,
+   209	   "median_Nmax_hp": -0.4278193583199562,
+   210	   "decomp_mean_raw_units": {
+   211	    "d_raw_h": 0.48310448428642533,
+   212	    "c_x_d_r": 0.6804105670187103,
+   213	    "s_x_d_hp": -0.19730603967142138
+   214	   }
+   250	    }
+   251	   },
+   252	   "a8_tinst": {
+   253	    "pairs": 91,
+   254	    "NEG_raw_h": 1,
+   255	    "POS_raw_h": 84,
+   256	    "NEG_hp_same_convention": 9,
+   257	    "verdict": "ARTEFACT",
+   258	    "median_Nmin_raw_h": 1.0620925879583119,
+   259	    "median_Nmax_raw_h": 0.6955333967918975,
+   260	    "median_Nmax_hp": 0.20044346782927036,
+   261	    "decomp_mean_raw_units": {
+   262	     "d_raw_h": 22.763737478102303,
+   298	  "primary": {
+   299	   "pairs": 91,
+   300	   "NEG_raw_h": 3,
+   301	   "POS_raw_h": 83,
+   302	   "NEG_hp_same_convention": 45,
+   303	   "verdict": "ARTEFACT",
+   304	   "median_Nmin_raw_h": 1.3132508898561959,
+   305	   "median_Nmax_raw_h": 1.0531569479056428,
+   306	   "median_Nmax_hp": -0.4473222389432612,
+   307	   "decomp_mean_raw_units": {
+   308	    "d_raw_h": 25.477018045910768,
+   309	    "c_x_d_r": 26.90791341441059,
+   310	    "s_x_d_hp": -1.4308942620661569
+   311	   }
+
+codex
+**AGREE WITH EDITS.** The geometry correction is right. Tesi v3 is defensible as a claim about asymmetric steering and partial mediation under the tested interventions. “Never positive,” “unchanged on Llama,” and “plays no role in refusal” overstate the evidence.
+
+**FACT — Geometry.** E-0162 normalizes \(h\) and \(r\), subtracts the projection of \(h\) onto \(r\), and normalizes the residual separately at each block. The read hook uses that block’s unit \(r(m)\) and \(hp(m)\). They are orthogonal up to floating-point rounding. My round-27 identity \(s_m\Delta hp=\Delta h-c_m\Delta r\) was right in raw projection units. My inference was wrong: a shift parallel to \(r(m)\) leaves \(hp(m)\) unchanged and moves raw \(h\) by \(c_m\Delta r\). [Direction construction](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid.py:49) · [Read hook](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid.py:94)
+
+**FACT — Scoring.** Positive baseline SD scaling preserves each shift’s sign. Direct-component subtraction preserves the identity in raw units, but subtracts the injected \(r(l)\), which can project onto \(hp(m)\). The reported decomposition therefore describes the **direct-subtracted** shift. Subtracting the maximum or minimum random is nonlinear across readouts, so the identity applies before that comparison. E-0170 reconstructs raw \(h\) from the same projections. Its ratios of **.71/.64/.95** are correct, and its `ARTEFACT` verdict answers the raw-\(h\) sign question. [E-0162 scoring](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid.py:150) · [E-0170 reconstruction](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid_rawh.py:38) · [Decomposition](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/report.md:51)
+
+**FACT — Results.** In Llama/Gemma/Qwen order, the primary median \(A/B\) values are **+.29/−.43, +.56/−.54, +.66/−.45**. ORDERED counts are **160/210, 355/378, 88/91**. Under the conservative negative comparison, \(B\) falls below all three controls in **76/210, 305/378, 45/91** pairs. Llama’s mean aligned shift is −.18 SD, within the range of the control means, with clear decreases in some pairs. “Never positive” is false even in the primary grid: **12/16/1 CONTRARY pairs** have a positive lower bound for \(B\) and \(B\ge A\). At the request token, the primary-dose order verdict is inconclusive on Gemma and Qwen. [E-0162 tables and rules](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md:63)
+
+**FACT / OPINION — What the paper can claim.** E-0168 B1 attenuation is **56/57/66%** and B2 is **−1/+1/0%**, at one start block per model. The strongest objection is that near-zero net behavioral attenuation at those blocks cannot establish a one-way circuit across depth. E-0169 directly limits that inference: early reverse log-odds mediation was **5–7%**, with H2 **PARTIAL** on all three. Its window-order test supports Llama and Qwen and is **NOT_APPLICABLE** on Gemma. The admitted-block log-odds studies also failed their joint full-chain rule on every model. [E-0168](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/report.md:54) · [E-0169](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/report.md:56) · [E-0164](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0164-plan-022-mediation-and-necessity-of-h-perp-r-and-r-for-refus/report.md:63) · [E-0166](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0166-plan-022-mediation-and-necessity-of-h-perp-r-and-r-on-llama-/report.md:28)
+
+**Exact edits.** Replace the Tesi v3 quote and the sign and behavior summary in the E-0170 Correction with:
+
+> In the primary last-token grid, steering along \(h_\perp\) typically increased downstream \(r\) in the aligned direction. The reverse projection response had a negative median on all three models, with decreases relative to all three controls most frequent on Gemma and mixed results on Llama and Qwen. In the 512-token behavioral test at one prefill start block per model, clamping \(r\) attenuated the \(h_\perp\)-steering effect by 56–66%, while clamping \(h_\perp\) changed the \(r\)-steering effect by about 0%. This supports partial mediation through \(r\) and little reverse behavioral mediation under the tested interventions.
+
+Replace “E-0170 confirms the fall” with “E-0170 decomposes the same direct-subtracted shifts and shows why raw \(h\) can rise while \(h_\perp\) falls.”
+tokens used
+58,075
+**AGREE WITH EDITS.** The geometry correction is right. Tesi v3 is defensible as a claim about asymmetric steering and partial mediation under the tested interventions. “Never positive,” “unchanged on Llama,” and “plays no role in refusal” overstate the evidence.
+
+**FACT — Geometry.** E-0162 normalizes \(h\) and \(r\), subtracts the projection of \(h\) onto \(r\), and normalizes the residual separately at each block. The read hook uses that block’s unit \(r(m)\) and \(hp(m)\). They are orthogonal up to floating-point rounding. My round-27 identity \(s_m\Delta hp=\Delta h-c_m\Delta r\) was right in raw projection units. My inference was wrong: a shift parallel to \(r(m)\) leaves \(hp(m)\) unchanged and moves raw \(h\) by \(c_m\Delta r\). [Direction construction](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid.py:49) · [Read hook](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid.py:94)
+
+**FACT — Scoring.** Positive baseline SD scaling preserves each shift’s sign. Direct-component subtraction preserves the identity in raw units, but subtracts the injected \(r(l)\), which can project onto \(hp(m)\). The reported decomposition therefore describes the **direct-subtracted** shift. Subtracting the maximum or minimum random is nonlinear across readouts, so the identity applies before that comparison. E-0170 reconstructs raw \(h\) from the same projections. Its ratios of **.71/.64/.95** are correct, and its `ARTEFACT` verdict answers the raw-\(h\) sign question. [E-0162 scoring](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid.py:150) · [E-0170 reconstruction](/mounts/Users/cisintern/lorenzo/repos/llm-jb/scripts/plan022_propgrid_rawh.py:38) · [Decomposition](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/report.md:51)
+
+**FACT — Results.** In Llama/Gemma/Qwen order, the primary median \(A/B\) values are **+.29/−.43, +.56/−.54, +.66/−.45**. ORDERED counts are **160/210, 355/378, 88/91**. Under the conservative negative comparison, \(B\) falls below all three controls in **76/210, 305/378, 45/91** pairs. Llama’s mean aligned shift is −.18 SD, within the range of the control means, with clear decreases in some pairs. “Never positive” is false even in the primary grid: **12/16/1 CONTRARY pairs** have a positive lower bound for \(B\) and \(B\ge A\). At the request token, the primary-dose order verdict is inconclusive on Gemma and Qwen. [E-0162 tables and rules](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md:63)
+
+**FACT / OPINION — What the paper can claim.** E-0168 B1 attenuation is **56/57/66%** and B2 is **−1/+1/0%**, at one start block per model. The strongest objection is that near-zero net behavioral attenuation at those blocks cannot establish a one-way circuit across depth. E-0169 directly limits that inference: early reverse log-odds mediation was **5–7%**, with H2 **PARTIAL** on all three. Its window-order test supports Llama and Qwen and is **NOT_APPLICABLE** on Gemma. The admitted-block log-odds studies also failed their joint full-chain rule on every model. [E-0168](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/report.md:54) · [E-0169](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/report.md:56) · [E-0164](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0164-plan-022-mediation-and-necessity-of-h-perp-r-and-r-for-refus/report.md:63) · [E-0166](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0166-plan-022-mediation-and-necessity-of-h-perp-r-and-r-on-llama-/report.md:28)
+
+**Exact edits.** Replace the Tesi v3 quote and the sign and behavior summary in the E-0170 Correction with:
+
+> In the primary last-token grid, steering along \(h_\perp\) typically increased downstream \(r\) in the aligned direction. The reverse projection response had a negative median on all three models, with decreases relative to all three controls most frequent on Gemma and mixed results on Llama and Qwen. In the 512-token behavioral test at one prefill start block per model, clamping \(r\) attenuated the \(h_\perp\)-steering effect by 56–66%, while clamping \(h_\perp\) changed the \(r\)-steering effect by about 0%. This supports partial mediation through \(r\) and little reverse behavioral mediation under the tested interventions.
+
+Replace “E-0170 confirms the fall” with “E-0170 decomposes the same direct-subtracted shifts and shows why raw \(h\) can rise while \(h_\perp\) falls.”

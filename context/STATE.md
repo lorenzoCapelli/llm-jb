@@ -1,5 +1,61 @@
 # State — 2026-11-30
 
+## Decision mechanism: SELECTION pilot — 2026-12-15
+- DECISION (Lorenzo, 2026-12-14): look for the mechanism that decides harmful vs not, beyond the linear h -> r line;
+  start with Llama only.
+- FACT (E-0207 day 1): refusal follows the selected request (crossover .59/.63), but an unselected harmful request
+  makes the selected benign request get refused .28-.42 of the time; the preregistered behaviour gate fails (G1 refusal
+  leakage, G3 spillover, G4 .104). The selection-aware harm signal appears at the instruction token at blocks 12-13,
+  and r at the last token at block 16.
+- FACT (E-0208): forced-choice comprehension 1.00 in every cell; the E-0207 G1 failure was refusal leakage.
+- Open: day-2 interchange preregistration (instruction token, blocks 12-16), not started.
+
+## Judgement-fitted harm direction h_P — 2026-12-14
+
+E-0202/E-0203: a ridge probe of the elicited harm judgement J (h_P) predicts J out of sample far better than h perp r
+(rho .52-.64 vs .19-.26), is stable (cross-half rho .52-.61) and nearly orthogonal to h perp r (cos ~.1-.16). E-0204
+(causal, 3 models, preregistered): pushing h_P moves J, r and generated refusal beyond random directions, mostly via r,
+reverse small (K1-K5 CONFIRMED x3) -- the E-0177 pattern again. h perp r moves J more per unit norm; r moves J too.
+Under jailbreak wrappers J keeps 60-70% of its harm gap, h_P only 16-34% (W1 DOES_NOT_SURVIVE). INTERPRETATION: two
+near-orthogonal harm directions both feed r; neither is "the" harm assessment. E-0205: combining them gives no
+practical gain as a reading (<= .02 on J or label); within the same harm label refusal is read by r, not by harm.
+[E-0204 report](../experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+## Construct validity of h perp r — 2026-12-14
+
+E-0194 (CPU, exploratory, dev) relates natural h perp r and r projections to the E-0160/E-0161 elicited harm judgement.
+h perp r adds a small increment beyond label, refusal and r (CV dR2 .02-.04, three models), but r tracks the judgement
+at least as much within cell x source (more on Llama and Qwen). The h perp r association is concentrated in HC prompts.
+The data do not support calling h perp r "the model's harm assessment". [E-0194 report](../experiments/E-0194-construct-validity-of-h-perp-r-layer-wise-and-incremental-as/report.md)
+
+## Experiment curation — 2026-12-10
+
+The [experiment index](../experiments/README.md) prioritizes E-0177, the current manuscript figures, the Zhao comparison and the controls that qualify the claims. Development branches and earlier baselines are listed in the working archive at their registered paths. WP-B, the E-0176 phase 3 write-up and the E-0189 wording decision remain open.
+
+## Manuscript novelty review — 2026-12-09
+
+Weng et al. provide close prior evidence on downstream restoration, including judged generations. E-0189 finds qualitatively similar coupling and asymmetric attenuation with the Zhao-recipe direction despite weaker fixed-refusal harm-label decoding on the pooled EST rows. The review recommends centering the same-protocol comparison and treating the mechanism in intact runs as an open question. [Novelty review](../reports/review-notes/novelty-audit-2026-12-09/REVIEW.md)
+
+## First manuscript review — 2026-12-08
+
+The attached Report (18) PDF overstates the mechanistic implication of P-009–P-011. The review recommends framing the result as asymmetric attenuation under the tested interventions. Pixel comparison verified that PDF Figure 3 contains the pooled E-0180 profile and Figure 5 the post hoc E-0179 test profile, both with stale captions. The WP-B human audit remains the empirical priority. [Draft review](../reports/review-notes/draft-review-2026-12-08/REVIEW.md)
+
+## Venue assessment — 2026-12-08
+
+Editorial recommendation for the current study is ACL 2027 via ARR. Main is possible and Findings is a realistic outcome. ICML is a higher-risk fit at current maturity, especially given Pan et al. (ICML 2025) on orthogonal safety directions. The review prioritizes the blinded WP-B audit and a direct novelty comparison with Zhao and Pan. [Venue review](../reports/review-notes/venue-fit-2026-12-08/REVIEW.md)
+
+## Paper readiness — 2026-12-07
+
+E-0177 confirmed the frozen C2–C5 contrasts on Llama, Gemma and Qwen. The result supports drafting around downstream coupling and asymmetric attenuation under the tested interventions. Replaying the CPU scorer from the saved inputs reproduced each model's metrics. P-008–P-011 map to F-035 and E-0177 in [CLAIMS](../paper/CLAIMS.md). [Review and draft abstract](../reports/review-notes/paper-readiness-2026-12-07/REVIEW.md).
+
+The [Results exhibits](../paper/README.md#results-exhibits) are ready for drafting. C2 uses the development AUROC profile and retains the E-0177 table for the appendix. C3 shows the held-out E-0177 forward profiles by cell, with the reverse E-0162 row as a companion. C4 and C5 share one table of point estimates for signed cell-level changes.
+
+E-0179 (2026-12-07, descriptive) reran the reverse readout (push r, read h perp r) on the E-0177 test sample, so paper Fig. 4 now uses the test split. The r push does not raise h perp r on any model; it lowers it slightly (aligned net -0.16 to -0.30 SD at the last block, alpha_r). The Qwen early drop on compliant cells replicates at alpha 8 and is about -0.6/-1.0 SD at alpha_r. The blinded human response audit (WP-B) remains open. E-0175's benign non-compliance comparison is inconclusive at matched dose. E-0176's development sweep returned `OTHER_BLOCK` in its run metrics, pending experiment closeout and the matched-dose follow-up. The reserve had historical observational exposure on Llama. The replay verifies scoring from the archived outputs and the ID/hash checks cover the reserve, E-0154 and the direction-estimation pools. Other calibration inputs remain to be checked.
+
+[PLAN-027](../research/plans/active/PLAN-027-component-path-h-to-r.md) ran on Qwen only (Lorenzo, 2026-12-07) as E-0178. The frozen verdict is LOCAL_R_SENSITIVITY_ONLY (F-036): restoring the selected module (MLP 16) lowers r by about 13% of the push shift without a detectable change in refusal, and reinserting only its r component moves both. No single early module is a bottleneck. The Llama replica was not triggered.
+
+E-0184 (2026-12-08, development, reviewer check after E-0183): re-estimating h perp r without any WildJailbreak row keeps the downstream r shift and the r-clamp attenuation beyond D on all three models (SURVIVES), with forward share .63-.74 and reverse/forward <= .08. The C3-C5 coupling is not specific to the WJB-derived direction; aggregate C2 still mixes sources and should be reported by source.
+
 ## Scope (decision, Lorenzo, 2026-11-30)
 Branch `three-model-core` keeps only what exists for Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct.
 Everything else is in the local git tag `archive/pre-three-model-core` (restore: `git checkout archive/pre-three-model-core -- <path>`). REGISTRY.csv column

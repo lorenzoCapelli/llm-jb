@@ -1,0 +1,48 @@
+experiment_id: E-0196
+title: "Codex (gpt-6.2-sol) as alternate refusal judge on a blinded prompt-level subsample of E-0177: agreement with WildGuard and C4-C5 rescored, three models, post hoc"
+status: running
+created_at: "2026-12-14T10:09:03.414832+00:00"
+parent_experiment: E-0177
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "post hoc robustness of E-0177 C4-C5 to the refusal judge: Codex gpt-6.2-sol, blinded, 100 prompts x 11 conditions per model"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "d2fa918919d0e09e5eab56238059ab8eade65c17"
+  git_dirty: true
+  code_entrypoint: "scripts/e0196_codex_judge.py"
+  command: "refusal-cells python scripts/e0196_codex_judge.py --phase sample|judge|score"
+  environment_lock: ""
+  dataset_ids: [D-0002]
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: [2028, 2027]
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "cpu + OpenAI API via codex-cli 0.177.4"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

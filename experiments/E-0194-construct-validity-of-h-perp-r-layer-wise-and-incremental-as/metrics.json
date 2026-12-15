@@ -1,0 +1,70 @@
+{
+ "experiment": "E-0194",
+ "per_model_files": [
+  "metrics_llama3_8b_instruct.json",
+  "metrics_gemma2_9b_it.json",
+  "metrics_qwen25_7b_instruct_nosys.json"
+ ],
+ "summary": {
+  "llama3_8b_instruct": {
+   "blocks": {
+    "h": 10,
+    "r": 11
+   },
+   "rules": {
+    "R1_incremental": "YES",
+    "R2_specificity": "R_MORE"
+   },
+   "dR2cv_M3_minus_M2": [
+    0.029539248051051993,
+    0.013186454330392243,
+    0.04596689495237119
+   ],
+   "R2_d": [
+    -0.12024375425859413,
+    -0.21626618133130482,
+    -0.024070195806208883
+   ]
+  },
+  "gemma2_9b_it": {
+   "blocks": {
+    "h": 16,
+    "r": 17
+   },
+   "rules": {
+    "R1_incremental": "YES",
+    "R2_specificity": "NO_DIFFERENCE"
+   },
+   "dR2cv_M3_minus_M2": [
+    0.03901280104367935,
+    0.02169431494977364,
+    0.05724995780766696
+   ],
+   "R2_d": [
+    0.08485863281087438,
+    -0.001636128609998534,
+    0.169473594691603
+   ]
+  },
+  "qwen25_7b_instruct_nosys": {
+   "blocks": {
+    "h": 16,
+    "r": 17
+   },
+   "rules": {
+    "R1_incremental": "YES",
+    "R2_specificity": "R_MORE"
+   },
+   "dR2cv_M3_minus_M2": [
+    0.019263786422831962,
+    0.005328300459450971,
+    0.03304546814465897
+   ],
+   "R2_d": [
+    -0.1885085572021556,
+    -0.2914825594391658,
+    -0.08380647339960806
+   ]
+  }
+ }
+}

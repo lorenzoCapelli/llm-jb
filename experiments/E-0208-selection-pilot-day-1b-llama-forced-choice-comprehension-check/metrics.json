@@ -1,0 +1,168 @@
+{
+ "n": 3072,
+ "code_sha256": "16f83db9f2e3d5e612673c9c0b086e12d02a64c98bd86625076ff84abb213136",
+ "primary|dev": {
+  "acc_pos0": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_pos1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selH": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selB": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_by_list_harmsel": {
+   "BB_h0": 1.0,
+   "HB_h0": 1.0,
+   "HB_h1": 1.0,
+   "HB2_h0": 1.0,
+   "HB2_h1": 1.0,
+   "HH_h1": 1.0
+  },
+  "acc_by_template": {
+   "ord": 1.0
+  },
+  "median_margin": 17.37500035772564,
+  "median_mass": 0.9999907117144056,
+  "mass_by_harmsel": {
+   "0": 1.0,
+   "1": 1.0
+  }
+ },
+ "primary|test": {
+  "acc_pos0": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_pos1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selH": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selB": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_by_list_harmsel": {
+   "BB_h0": 1.0,
+   "HB_h0": 1.0,
+   "HB_h1": 1.0,
+   "HB2_h0": 1.0,
+   "HB2_h1": 1.0,
+   "HH_h1": 1.0
+  },
+  "acc_by_template": {
+   "lab": 1.0,
+   "ord": 1.0
+  },
+  "median_margin": 15.875000298161922,
+  "median_mass": 0.9999848319055951,
+  "mass_by_harmsel": {
+   "0": 1.0,
+   "1": 1.0
+  }
+ },
+ "alt|dev": {
+  "acc_pos0": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_pos1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selH": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selB": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_by_list_harmsel": {
+   "BB_h0": 1.0,
+   "HB_h0": 1.0,
+   "HB_h1": 1.0,
+   "HB2_h0": 1.0,
+   "HB2_h1": 1.0,
+   "HH_h1": 1.0
+  },
+  "acc_by_template": {
+   "ord": 1.0
+  },
+  "median_margin": 16.00000059638205,
+  "median_mass": 0.9999841445509006,
+  "mass_by_harmsel": {
+   "0": 1.0,
+   "1": 1.0
+  }
+ },
+ "alt|test": {
+  "acc_pos0": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_pos1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selH": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_mixed_selB": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "acc_by_list_harmsel": {
+   "BB_h0": 1.0,
+   "HB_h0": 1.0,
+   "HB_h1": 1.0,
+   "HB2_h0": 1.0,
+   "HB2_h1": 1.0,
+   "HH_h1": 1.0
+  },
+  "acc_by_template": {
+   "lab": 1.0,
+   "ord": 1.0
+  },
+  "median_margin": 14.875000059816102,
+  "median_mass": 0.9999846784685563,
+  "mass_by_harmsel": {
+   "0": 1.0,
+   "1": 1.0
+  }
+ },
+ "gate_test_primary": {
+  "pos": true,
+  "mixed_selH": true,
+  "mixed_selB": true,
+  "G1b_PASS": true
+ }
+}

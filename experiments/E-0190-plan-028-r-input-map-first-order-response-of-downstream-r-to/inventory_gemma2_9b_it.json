@@ -1,0 +1,248 @@
+{
+ "model": "gemma2_9b_it",
+ "block": 16,
+ "n_layers": 42,
+ "comparator": "/mounts/work/lorenzo/llm-jb/plan026/comparator/gemma2_9b_it/full/comparator.safetensors",
+ "sources": {
+  "E0177": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/gemma2_9b_it/vectors.safetensors",
+   "vectors_sha256": "861a703cd1d8abfb7e00a11a6b364b18152a2dd82d710e1cf651ec4fc50e2de7",
+   "missing_vectors": [],
+   "prompts_sha256": "c99267dfc157205610846d3b4909290e8b87d6c0f19ac73f7ce1e3ddf74a93c5",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0189_zhao": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan029/zhao/zhao/gemma2_9b_it/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan029/zhao/zhao/gemma2_9b_it/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan029/zhao/phase0/gemma2_9b_it/vectors.safetensors",
+   "vectors_sha256": "868c61406c6bd261535ea5eba42cf2e94f591e598b4ab80990be13a5932276b8",
+   "missing_vectors": [],
+   "prompts_sha256": "c99267dfc157205610846d3b4909290e8b87d6c0f19ac73f7ce1e3ddf74a93c5",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0184_orig": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/orig/gemma2_9b_it/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/orig/gemma2_9b_it/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/gemma2_9b_it/vectors.safetensors",
+   "vectors_sha256": "861a703cd1d8abfb7e00a11a6b364b18152a2dd82d710e1cf651ec4fc50e2de7",
+   "missing_vectors": [],
+   "prompts_sha256": "4df78e7c772db469338180db981ff431690620663065a0b1f7424031b4d687a6",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0184_nowjb": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/nowjb/gemma2_9b_it/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/nowjb/gemma2_9b_it/full/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "h_a8": 400,
+    "rnd1_a8": 400,
+    "rnd2_a8": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    8.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/phase0/gemma2_9b_it/vectors.safetensors",
+   "vectors_sha256": "26c0a91d66b5c36a92691c721d4df2c8d00d07d1316f4c05b1f422e89e8e9137",
+   "missing_vectors": [],
+   "prompts_sha256": "4df78e7c772db469338180db981ff431690620663065a0b1f7424031b4d687a6",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0186": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan026/specbehav/gemma2_9b_it/full",
+   "kind": "rproj",
+   "exists": true,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan022/confirm/gemma2_9b_it/prompts.parquet",
+   "available": true,
+   "n_prompts_measured": 400,
+   "conditions": {
+    "c_a12": 400,
+    "c_a16": 400,
+    "c_a4": 400,
+    "c_a8": 400,
+    "cc_a12": 400,
+    "cc_a16": 400,
+    "cc_a4": 400,
+    "cc_a8": 400,
+    "h_a8": 400,
+    "rnd1_a16": 400,
+    "rnd1_a8": 400,
+    "rnd2_a16": 400,
+    "rnd2_a8": 400,
+    "rnd3_a16": 400,
+    "rnd3_a8": 400
+   },
+   "directions": [
+    "c",
+    "cc",
+    "h",
+    "rnd1",
+    "rnd2",
+    "rnd3"
+   ],
+   "alphas": [
+    4.0,
+    8.0,
+    12.0,
+    16.0
+   ],
+   "cells": {
+    "BC": 100,
+    "BR": 100,
+    "HC": 100,
+    "HR": 100
+   },
+   "vectors": "/mounts/work/lorenzo/llm-jb/plan022/phase0/gemma2_9b_it/vectors.safetensors",
+   "vectors_sha256": "861a703cd1d8abfb7e00a11a6b364b18152a2dd82d710e1cf651ec4fc50e2de7",
+   "missing_vectors": [],
+   "prompts_sha256": "7dd996708fff0ebf68dc9193dca8a2287b95150f26ea2564f822e7388d165251",
+   "n_prompts_file_est": 400,
+   "measured_not_in_prompts": 0
+  },
+  "E0188_dev": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan027/gemma2_9b_it/e0188/dev",
+   "kind": "readout",
+   "exists": false,
+   "prompts": "/mounts/work/lorenzo/llm-jb/plan022/confirm/gemma2_9b_it/prompts.parquet",
+   "available": false
+  },
+  "E0188_conf": {
+   "dir": "/mounts/work/lorenzo/llm-jb/plan027/gemma2_9b_it/e0188/conf",
+   "kind": "readout",
+   "exists": false,
+   "prompts": null,
+   "available": false
+  }
+ },
+ "samples": [
+  {
+   "sha256": "c99267dfc157205610846d3b4909290e8b87d6c0f19ac73f7ce1e3ddf74a93c5",
+   "path": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0177",
+    "E0189_zhao"
+   ]
+  },
+  {
+   "sha256": "4df78e7c772db469338180db981ff431690620663065a0b1f7424031b4d687a6",
+   "path": "/mounts/work/lorenzo/llm-jb/plan028/nowjb/orig/gemma2_9b_it/full/prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0184_orig",
+    "E0184_nowjb"
+   ]
+  },
+  {
+   "sha256": "7dd996708fff0ebf68dc9193dca8a2287b95150f26ea2564f822e7388d165251",
+   "path": "/mounts/work/lorenzo/llm-jb/plan022/confirm/gemma2_9b_it/prompts.parquet",
+   "n": 400,
+   "sources": [
+    "E0186"
+   ]
+  }
+ ],
+ "sample_overlap_prompt_ids": {
+  "0x1": 0,
+  "0x2": 0,
+  "1x2": 400
+ },
+ "dose_sample": "/mounts/work/lorenzo/llm-jb/plan025/wp6/gemma2_9b_it/full/prompts.parquet",
+ "code_sha256": "c435d555ffb59bd37389f510de06831c4353bd1289302c60d22bf3d85ad139f7"
+}

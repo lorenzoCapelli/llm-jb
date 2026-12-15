@@ -1,0 +1,48 @@
+experiment_id: E-0191
+title: "Joint push of h perp r and h_Z perp r in the E-0177 pipeline: additivity and equal-norm gain on downstream r and refusal, Llama only"
+status: complete_exploratory
+created_at: "2026-12-11T09:36:52.898993+00:00"
+parent_experiment: E-0189
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Do h perp r and h_Z perp r combine additively on downstream r, and does the joint push move refusal more than the better single at equal norm (Llama only)?"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "d2fa918919d0e09e5eab56238059ab8eade65c17"
+  git_dirty: true
+  code_entrypoint: "scripts/e0191_joint.py"
+  command: ""
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: ""
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

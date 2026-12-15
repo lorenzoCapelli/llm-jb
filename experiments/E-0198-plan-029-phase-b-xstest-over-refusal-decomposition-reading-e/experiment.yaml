@@ -1,0 +1,48 @@
+experiment_id: E-0198
+title: "PLAN-029 phase B: XSTest over-refusal decomposition, reading error (h perp r at t_inst) vs decision error (r) for refused safe prompts, three models, CPU"
+status: complete
+created_at: "2026-12-14T10:22:23.140790+00:00"
+parent_experiment: E-0197
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: ""
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "93c8a83dddafb1c8d12fb93425c28756fbcd1a2c"
+  git_dirty: true
+  code_entrypoint: "scripts/plan029_xstest_decomp.py"
+  command: "/mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/plan029_xstest_decomp.py"
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "cpu"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: "2026-12-14"
+  primary_metric: "AUROC refused vs answered safe XSTest prompts: h perp r (t_inst) vs r (last block)"
+  primary_value: "h .50/.35/.54; r .86/.91/.98 (Llama/Gemma/Qwen)"
+  status: complete
+  interpretation: "over-refusal mostly not a reading error; READING 4/11, 6/35, 3/10 at t=.5; Gemma DECISION 20/35"
+  decision: "pending Lorenzo review"

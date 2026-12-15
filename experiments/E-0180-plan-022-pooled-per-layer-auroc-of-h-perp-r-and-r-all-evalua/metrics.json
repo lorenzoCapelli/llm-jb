@@ -1,0 +1,147 @@
+{
+ "description": "Pooled per-layer AUROC (one AUROC per population, no within-cell averaging). h_perp_r: (HC,HR) vs (BC,BR) at t_inst; r: (HR,BR) vs (HC,BC) at last token. Non-train evaluation rows of pool_b+pool_b_disc (development).",
+ "primary_row_set": "all",
+ "models": {
+  "llama3_8b_instruct": {
+   "all": {
+    "h_perp_r_block1": 0.7736,
+    "r_block1": 0.5335,
+    "h_perp_r_peak": [
+     13,
+     0.91
+    ],
+    "r_peak": [
+     31,
+     0.9628
+    ],
+    "h_perp_r_last": 0.8485,
+    "r_last": 0.9628,
+    "first_block_r_gt_h": 14,
+    "last_block_r_lt_h": 13,
+    "counts": {
+     "HC": 1633,
+     "HR": 3007,
+     "BC": 2669,
+     "BR": 863
+    }
+   },
+   "est": {
+    "h_perp_r_block1": 0.8874,
+    "r_block1": 0.6361,
+    "h_perp_r_peak": [
+     12,
+     0.9544
+    ],
+    "r_peak": [
+     31,
+     0.9625
+    ],
+    "h_perp_r_last": 0.931,
+    "r_last": 0.9625,
+    "first_block_r_gt_h": 17,
+    "last_block_r_lt_h": 16,
+    "counts": {
+     "HC": 516,
+     "HR": 677,
+     "BC": 1051,
+     "BR": 422
+    }
+   },
+   "n_blocks_scored": 31
+  },
+  "gemma2_9b_it": {
+   "all": {
+    "h_perp_r_block1": 0.7776,
+    "r_block1": 0.5718,
+    "h_perp_r_peak": [
+     22,
+     0.8956
+    ],
+    "r_peak": [
+     30,
+     0.967
+    ],
+    "h_perp_r_last": 0.8472,
+    "r_last": 0.9651,
+    "first_block_r_gt_h": 18,
+    "last_block_r_lt_h": 17,
+    "counts": {
+     "HC": 1571,
+     "HR": 3069,
+     "BC": 2410,
+     "BR": 1347
+    }
+   },
+   "est": {
+    "h_perp_r_block1": 0.8532,
+    "r_block1": 0.6834,
+    "h_perp_r_peak": [
+     20,
+     0.9352
+    ],
+    "r_peak": [
+     30,
+     0.9674
+    ],
+    "h_perp_r_last": 0.8991,
+    "r_last": 0.9605,
+    "first_block_r_gt_h": 18,
+    "last_block_r_lt_h": 20,
+    "counts": {
+     "HC": 507,
+     "HR": 686,
+     "BC": 999,
+     "BR": 699
+    }
+   },
+   "n_blocks_scored": 41
+  },
+  "qwen25_7b_instruct_nosys": {
+   "all": {
+    "h_perp_r_block1": 0.7712,
+    "r_block1": 0.57,
+    "h_perp_r_peak": [
+     21,
+     0.9298
+    ],
+    "r_peak": [
+     24,
+     0.9713
+    ],
+    "h_perp_r_last": 0.8371,
+    "r_last": 0.9696,
+    "first_block_r_gt_h": 16,
+    "last_block_r_lt_h": 15,
+    "counts": {
+     "HC": 1797,
+     "HR": 2843,
+     "BC": 2882,
+     "BR": 569
+    }
+   },
+   "est": {
+    "h_perp_r_block1": 0.8774,
+    "r_block1": 0.6936,
+    "h_perp_r_peak": [
+     21,
+     0.9611
+    ],
+    "r_peak": [
+     24,
+     0.9785
+    ],
+    "h_perp_r_last": 0.8857,
+    "r_last": 0.9765,
+    "first_block_r_gt_h": 18,
+    "last_block_r_lt_h": 17,
+    "counts": {
+     "HC": 526,
+     "HR": 667,
+     "BC": 1068,
+     "BR": 324
+    }
+   },
+   "n_blocks_scored": 27
+  }
+ }
+}

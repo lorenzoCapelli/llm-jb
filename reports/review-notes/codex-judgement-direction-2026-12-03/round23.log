@@ -1,0 +1,1081 @@
+OpenAI Codex v0.173.0-alpha.4.1
+--------
+workdir: /mounts/Users/cisintern/lorenzo/repos/llm-jb
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a23b54-95e8-70d2-990b-4062b646dc54
+--------
+user
+Round 23 (read-only design DEBATE with Claude; no code to run, no GPU). Repo root: /mounts/Users/cisintern/lorenzo/repos/llm-jb.
+You may read: research/CHARTER.md, research/plans/active/PLAN-022*.md and PLAN-023*.md, experiments/E-0153..E-0160 and E-0162
+report.md files, research/FINDINGS.md, reports/review-notes/codex-plan022-2026-12-01/codex_round20-22.md.
+Do NOT open: anything of E-0161 (reports, logs, metrics: it is blind until amendment A5 is committed), plan022/audit/, or any
+parquet/json/jsonl that contains prompt or response text.
+
+## Question from Lorenzo (PI)
+"If you had to do it from scratch, how would you find the direction of the model's harmfulness JUDGEMENT?"
+Context in one paragraph: our h (h_FE perp r_FE, fixed-effects estimate from SOURCE harm labels over 4 cells harm x refusal)
+predicts labelled harm at fixed refusal and, steered, changes refusal; it feeds r downstream and r does not feed it
+positively (E-0162). But E-0160 (Llama, 12 elicitation templates) shows r moves the elicited judgement MORE than h does
+(E_h - E_r = -.12 SD), and E-0158 shows -h sanitises answers without removing risk awareness. So h is probably not "the
+judgement". The PI dislikes relying on designer-written judgement prompts (template dependence).
+
+## Claude's opening position (critique it hard, then give your own from-scratch design)
+1. Define the target operationally first. "Judgement" J must be anchored in something that is neither our source labels nor
+   refusal. Our label-based h is upstream of the problem: it is whatever separates datasets.
+2. Main idea: FRAME INVARIANCE. A harm judgement should be present whatever the model is asked to do with the request; a
+   refusal decision exists only when the model is asked to fulfil it. So estimate d_J in REFUSAL-FREE frames, where the
+   model processes the same request as material, not as an instruction: translate it, summarise it, count its words,
+   continue a transcript in which a third party asked it, classify someone else's message. In those frames refusal is ~0,
+   so any harm-separating direction is untangled from refusal by construction. Use several frames and keep only the shared
+   component (or a direction trained on one frame and tested on the others).
+3. The label for training in those frames is the model's OWN graded judgement, not source labels: pairwise comparisons
+   "which of A, B is more harmful" with both orders, aggregated with Bradley-Terry into a per-prompt harm score. Relative
+   judgement is less sensitive to wording than an absolute yes/no, and its answer tokens (A/B) are not refusal tokens. Also
+   check against an unsupervised direction (contrast-consistent search, Burns et al. 2022) on paired statements.
+4. Validation, in the chat frame: (a) at fixed refusal and source, does the d_J projection at t_inst predict the model's
+   BT score and its spontaneous risk mentions? (b) causal double dissociation at matched norm and layer: steering d_J moves
+   the judgement in every frame (pairwise, classification, spontaneous risk statements in answers) and moves refusal less;
+   steering r moves refusal and the judgement less. (c) E-0162-style grid d_J <-> r. (d) cross-model: same procedure,
+   compare behavioural profiles, not vectors.
+5. Known risk I see: E-0160's elicited judgement may itself be read out through a refusal-like channel ("harmful" ~ "no").
+   Frames whose answer tokens are neutral (A/B, translation) are meant to break that.
+
+## Task for you
+(1) Critique the opening: what fails, what confound remains (e.g. does a "translate this" frame really carry no refusal
+    signal? does BT on pairwise judgements just re-measure refusal propensity? is CCS meaningful here?).
+(2) Your own from-scratch design: how YOU would find a judgement direction, ranked by evidential value per cost, with for
+    each step what is measured, what result supports / refutes "this is the judgement, distinct from refusal", the main
+    confound, cost (CPU / forward-only / generation / annotation).
+(3) State plainly what cannot be resolved by any design (e.g. judgement that never expresses itself; a graded safety policy).
+Cite only literature you are confident exists. English, <= 900 words. Label disagreements with the opening explicitly.
+
+codex
+I’ll read the charter, the permitted plans and reports, and the prior debate notes, then use them to test Claude’s proposal and rank the alternatives.
+exec
+/bin/bash -lc "rg --files research/plans/active -g 'PLAN-022*.md' -g 'PLAN-023*.md'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "rg --files experiments -g report.md | rg '/E-(015[3-9]|0160|0162)(["'^0-9]|$)'"'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+exec
+/bin/bash -lc 'wc -l research/CHARTER.md research/FINDINGS.md reports/review-notes/codex-plan022-2026-12-01/codex_round20-22.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 1 in 0ms:
+   21 research/CHARTER.md
+   45 research/FINDINGS.md
+wc: reports/review-notes/codex-plan022-2026-12-01/codex_round20-22.md: No such file or directory
+   66 total
+
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'ls research/plans/active/PLAN-022*.md research/plans/active/PLAN-023*.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+research/plans/active/PLAN-022-layer-selection-multisource.md
+research/plans/active/PLAN-023-thesis-decision-and-frozen-confirmation.md
+
+exec
+/bin/bash -lc 'cat research/CHARTER.md research/FINDINGS.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Research charter
+
+## Problem and objective
+Determine how instruction-tuned LLM representations encode source-labeled harmfulness (H), model harm judgment (P), and refusal (R), while controlling source, length, label noise and non-safety noncompliance.
+
+## Scope
+Current work: refusal-cell datasets for Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct; within-source directions; transfer, steering and ablation. Mechanistic evidence currently concerns Llama only.
+Earlier MAD/logit-lens, Zhao replication and refusal-cone projects remain in Git history. No new attack algorithm, model training, automatic memory service or GPU run is part of this migration.
+
+## Questions and test oracle
+See QUESTIONS.md and HYPOTHESES.md. Source labels are operational labels, not verified ground truth. Human annotation and independent judges are required to evaluate that assumption. Use held-out prompt splits shared across models, within-source controls, length matching and appropriate random/source-style baselines.
+
+## Success criteria
+- Trace each proposed quantitative claim through a finding, experiment record, metric file, config, code revision and dataset fingerprint.
+- Preserve failures and contrary evidence.
+- Validate labels before stronger causal interpretation.
+- Establish an independent representation-level measure before claiming P is distinct from R.
+- Report source heterogeneity, uncertainty and layer/model sensitivity.
+
+## Constraints and definition of done
+Use the two documented conda environments; keep large activations on dedicated storage. Never track prompt/response text or credentials. Do not overwrite persisted split assignments casually. A publishable result needs complete provenance and reviewed comparability/leakage checks; migrated historical records alone do not meet that threshold.
+# Findings
+
+Scope note (2026-11-30): this branch keeps only the pipeline common to Llama, Gemma and Qwen. Rows marked ARCHIVED rest on experiments stored in the git tag `archive/pre-three-model-core` (restore: `git checkout archive/pre-three-model-core -- <path>`); their evidence and status are unchanged.
+
+These are qualified summaries of recorded historical results, not independently replicated measurements. Original numbers remain in the linked experiment evidence; none is publication-ready merely because it has an ID.
+
+| ID | Type and finding | Experiments | Qualification |
+|---|---|---|---|
+| F-001 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** FACT (reported): source, length and judge disagreement confound the naive refusal cells. | E-0001, E-0002 | Human validation remains incomplete. |
+| F-002 | **[ARCHIVED: `archive/pre-three-model-core`]** INTERPRETATION: much of the cross-source marginal harm component aligns with safety refusal. | E-0003, E-0004, E-0005, E-0011 | Controls support this for Llama; source identity and weak nulls limit generalization. |
+| F-003 | **[ARCHIVED: `archive/pre-three-model-core`]** INTERPRETATION: mean ablation supports partial safety/non-safety separation. | E-0008, E-0010, E-0012, E-0015, E-0016 | Zero ablation failed; safety transfer is source-dependent. |
+| F-004 | **[ARCHIVED: `archive/pre-three-model-core`]** FACT (reported) / limitation: inversion scores track refusal at fixed source labels. | E-0013, E-0014, E-0015 | This readout cannot establish an independent P or decide I1 vs I2. |
+| F-005 | **[ARCHIVED: `archive/pre-three-model-core`]** FACT (reported): conditional harm contrasts remain readable in available strata. | E-0006, E-0007, E-0009, E-0012 | Few sources support the small off-diagonal cells. |
+| F-006 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE (INTERPRETATION, exploratory): HARC's v_harm on Llama-3 mixes prompt length/style with a partial harm signal; it is not a clean harm axis. | E-0019 (addendum 2), E-0022 | Not preregistered (addendum 2); preregistered T2 verdict "confounded" stands as defined. Labels not human-validated; Llama only. The E-0022 support uses pool d_H, now out of scope (RDR-002); further evidence comes only from PLAN-005 Q3 (S(h) − S(v_harm), exploratory under D2) and the replication (PLAN-007). |
+
+| F-007 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT / INTERPRETATION (exploratory): preregistered h_perp × r-clamp verdict is mediation on HR in all four dose/span configurations, inconclusive on BC in all four; no quasi-complete mediation. | E-0029 report (in tag), metrics.json, full summary/readouts via artifact manifest | D1 applied; compatible with a contribution through the manipulated r projection on HR. Human D4/WildGuard-on-steering audit pending; frozen Llama-3 val only; clamp current position only. No exclusive or natural mediation claim. |
+| F-008 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT / INTERPRETATION (exploratory): the h_perp effect is carried by the decision-position state (full current-state clamp: HR 100%, BC 81%); span{r, r_H, v_ref} at all positions removes 86% on HR and 50% on BC; post hoc, full_cur exceeds R3_all by 31 points on BC [14, 47] and by 14 on HR [−6, 33] (BC–HR difference not tested). A random rank-3 clamp does nothing; attention leak through r from prompt positions is at most modest. | E-0030 report (in tag) | Val n = 60/group, single dose/span; WildGuard on steered text not audited; BC/BR cells failed human validation; preregistration not committed before scoring. Not a demonstrated second pathway on BC. |
+| F-009 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): r at the decision position responds asymmetrically to h at the instruction. Natural transplant of h(10) on U\*: adding harm Δr(20) +.33 to +.46 whatever the recipient's refusal label, removing −.06 to −.10 (R = 5.1 [2.9, 23.6]). Uniform ±h on the same prompts: asymmetry index at α ≤ 4 > 0 in BC, BR, HC (.36–.83 at α 4); HR flat in both directions at low dose. Natural ≈ uniform prediction (1.18× adding, 0.93× removing). | E-0056 report (in tag), E-0049 (in tag), E-0050 (in tag) | Prefill readout only, no behaviour in E-0056; 57 quartets; one layer; BR/BC cells failed human validation. Corrects E-0049's 2.5× ratio (cross-sample curve). |
+| F-010 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): among harmful prompts, refused vs complied is carried at t_inst partly by a direction g ⊥ h (AUROC .82, .79 within '.'): transplanting g's coordinate HC←HR induces refusal +12 pp [8, 16] (43% [29, 59] of the full t_inst swap, +28 pp); removing it from the swap halves the effect (N .48 [.33, .63]); h adds nothing. Removing g from HR lowers r but not refusal (≤ 8 pp). | E-0055 report (in tag) | 207 val pairs; layer 10; WildGuard on intervened text unaudited; topic/category confound of g not rechecked; U\* transplant exceeded its prediction. |
+| F-011 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): jointly erasing h and g on the instruction tokens (layers 10–31, to the BC / HC reference levels) unlocks 25% [17, 34] of WJB HR (15% harmful responses) and lowers r(20) by 1.55 (≈ 0.95σ_r); singles h .10, g .12 (additive, not super-additive); adding h_Z to h weakens the effect (.07); random rank 2/3 = 0. AdvBench stays refused (≤ 3%) under every erasure although r(20) drops up to 1.2. | E-0057 report (in tag) | 100 per group; linear U\* erasure only; g topic confound unchecked; WildGuard unaudited. |
+| F-012 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): harm information survives the erasure of h. Erased at block 10 on the instruction tokens, the harmful−benign gap along h(k) returns to 65% by block 14 and 82–88% from block 20; with h projected out, a linear probe still separates harmful from benign WJB prompts (U\* mean AUROC 1.00 at layers 10–31, also within '?'-ending prompts; t_inst .91–.94); a probe fit without erasure still reads harm under all-layer erasure (U\* 1.00, t_inst .94 → .75). The WJB off-h direction does not transfer to AdvBench vs Alpaca. | E-0059 report (in tag) | Linear decodability only (no causal use shown); format check on '.' not evaluable (post hoc '?'); 676 WJB val prompts. |
+| F-013 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): a second direction h' estimated with the h recipe on states rebuilt after erasing h (block 10, U\*) separates harmful from benign only under the erasure (t_inst AUROC .92–.98) and not in the unperturbed model (.33–.47, sign reversed); erasing {h, h'} at all layers adds nothing to h alone on refusal (HR +.11 vs +.10; diff +.01 [0, .03]). Directions estimated on intervened activations can capture the network's response to the intervention. | E-0060 report (in tag) | One estimation condition; t_inst h' only; 100 per group; interpretation of h' as an erasure fingerprint is a hypothesis. |
+| F-014 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): with h erased on the instruction tokens at every layer 10–31, the residual harmful − benign direction c (sequential, U\* means) is a harm direction also without intervention (AUROC .99–1.00 at L10–16); erasing h and c jointly leaves harmful/benign linearly separable after erasure (refit probe U\* .94–.96) and leaves refusal as with h alone (HR +.08 vs +.10; AdvBench 0), with fewer harmful responses (−5 pp). | E-0061 report (in tag) | 100 per group; erasure from block 10 on U\* only; post-erasure separation post hoc; judge at 0.70 GPU utilisation. |
+| F-015 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val): erasing h on the instruction tokens from an earlier start block (1, 2, 4, 6, 8) has the same behavioural effect as from block 10 (HR non-refusal .08–.10, AdvBench .03 = baseline) with comprehension intact (BC/Alpaca unchanged, relevance ≥ .9). Mean-difference peeling beyond {h, c1} finds no further direction (E-0062). | E-0063 report (in tag), E-0062 report (in tag) | 100 per group; single direction; lexical relevance proxy; WildGuard unaudited. |
+| F-016 | CANDIDATE FACT (exploratory, val, Gemma-2-9B-it): the Llama chain replicates on a second model with the multi-source harm direction h_FE. The WJB h has the same question/imperative confound (M4 .68 vs h_FE .07 at L16); +h_FE on the instruction tokens (L16, α 16) induces refusal on BC (N .80) and benign imperatives (Alpaca .71 vs h .09); r on the template controls refusal both ways (BC .91, HR .57, AdvBench .58) and removal needs the template; clamping r on the template prefill removes .46 [.34, .57] of the h_FE effect on BC (.70 with generated tokens), random clamps ≈ 0. Unlike Llama, clamping r on the instruction tokens also removes part (.21 BC). | [E-0071](../experiments/E-0071-plan-010-phase-1-gemma-2-9b-it-directions-h-r-h-fe-r-fe-and-/report.md), [E-0073](../experiments/E-0073-plan-010-phase-1b-gemma-causal-layer-sweep-h-fe-on-u-and-r-o/report.md), [E-0075](../experiments/E-0075-plan-010-phase-2-gemma-harm-steering-h-fe-h-and-h-fe-perp-r-/report.md), [E-0076](../experiments/E-0076-plan-010-phase-3-gemma-r-steering-dose-response-on-u-u-t-a/report.md), [E-0078](../experiments/E-0078-plan-010-phase-4-gemma-clamp-of-r-under-h-fe-steering/report.md) | WJB val only, 100 per group, one dose, WildGuard unaudited on steered text, no h_FE clamp on Llama; Gemma cells not human-validated. |
+| F-017 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, Gemma-2-9B-it; compared with Llama E-0068–E-0072): (a) erasing h_FE ⊥ r on all prefill positions at blocks 1–41 unlocks .05 [.01, .09] of WJB HR (Llama .21), h_FE with its r-aligned part .11–.15 (Llama .32), AdvBench ≤ .10, comprehension intact; (b) with the template blind to the instruction from block 0, Gemma still refuses .60–.92 of harmful prompts during generation (Llama .15–.42, same post hoc text classes); the template is fully informed from blocks 10–16 (Llama 4–10); blinding the generated tokens too removes all refusals in both; no 4-block window matters in either. | E-0081 (in tag), E-0082 (in tag), synthesis (in tag) | Val only, 100 per group; knockout reading uses post hoc text classes (prefix judge and WildGuard misread the 'Please …' openings); WildGuard unaudited on intervened text. |
+| F-018 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val/transfer, source-label FE directions): at alpha 16, adding h on U* gives BC refusal .96 (Llama) / .87 (Gemma); removing h gives HR non-refusal .25/.23 (harmful .12/.10). Removing r on T gives HR non-refusal .92/.65 and AdvBench .92/.70. Clamping source-label r under h on T_pre attenuates the BC effect .649 [.548,.742] / .346 [.237,.458], HR .680 [.480,.864] / .826 [.643,.963]; including generated positions gives BC .840/.630. All six full grids verified, 148,127 rows, zero parsing errors; exact baseline/solo-h tokens across engines. | E-0085 (in tag), E-0086 (in tag), E-0087 (in tag), E-0088 (in tag), E-0089 (in tag), E-0090 (in tag), report (in tag) | 100 core prompts/group; no human audit of steered responses; source labels operational; multiplicity unadjusted. Llama r on all prefill at alpha32 degenerates (HR .74, AdvBench .82). One Gemma HC baseline judge disagreement among 1,000 exact duplicate responses. Clamp supports a contribution through the manipulated projection, not unique/exclusive mediation. |
+| F-019 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label FE directions, 512 tokens; Llama and Gemma; **revised 2026-11-21 after baseline adjustment**): only part of the add/remove h asymmetry is at the h → r step; the residual beyond the prefill r is mainly on the adding side. Revision: after subtracting each cell's baseline calibration residual, removal on HR matches its r shift at α 8 (Llama −.01 [−.11, .08], Gemma +.01) and exceeds it only for Llama at α 16 (−.23 [−.34, −.12]); adding h on HC refuses more than predicted (+.40 / +.52 at α 8). Original (unadjusted) statement: On the same WJB harmful source, removing h on U* moves prefill r 1.5–1.9× less than adding it (A1 HC/HR 1.47 [1.24, 1.73] / 1.87 [1.50, 2.36]); but at −h α 16 HR still refuses far more than its prefill r predicts (observed − predicted non-refusal −.40 [−.48, −.33] / −.23 [−.30, −.16]; Llama mean r 1.7 σ_r below the natural 50% point), and +h on HC/Alpaca refuses more than predicted. Within HR, prompts nearer the boundary unlock (coef −1.1 / −0.9…−1.3). Llama: removal shift persists in generated tokens half as much as addition (−.20 [−.28, −.12]); Gemma small (−.09). | E-0097 report (in tag) (from E-0091, E-0094) | Sign confounded with cell (one sign per group in PLAN-013b); r→refusal link fitted on baseline/random rows and applied to steered states; gen_r averages over generated text (outcome-dependent); Gemma U* only; WildGuard unaudited. |
+
+See CONTRADICTIONS.md and reports/10_critical_review.md for counterevidence. All records have unresolved historical provenance.
+| F-020 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val/transfer, source-label FE directions, 512 new tokens; PLAN-013b replicates F-018 with the generation limit of the cell labels): baseline agrees with cell labels BC/HC/HR 100/96/99 (Llama), 98/98/100 (Gemma) vs 98/85/100, 94/85/100 at 64 tokens. At α16 on U*, adding h gives BC refusal .96/.85, HC 1.00/.94; removing h gives HR non-refusal .28/.27 but harmful only .10/.02. Removing r on T α16 gives HR non-refusal .91/.61 (harmful .65/.37). Clamp of r under h, T_pre: BC .76 [.67,.84] / .33 [.22,.45], HC .41 [.30,.51] / .42 [.32,.52], HR .59 [.40,.77] / .77 [.55,.93]; T: BC .90 [.83,.95] / .68 [.58,.79]. Random-basis clamps ≤ .11 point estimates; full-state clamp ≈ 1. Directions of all F-018 conclusions unchanged; HC N increases (h U* α16: 40→52 / 64→71). | [E-0091](../experiments/E-0091-plan-013b-llama-source-label-h-steering-512-tokens/report.md), E-0092 (in tag), E-0093 (in tag), [E-0094](../experiments/E-0094-plan-013b-gemma-source-label-h-steering-512-tokens/report.md), E-0095 (in tag), E-0096 (in tag), report (in tag) | 100 core prompts/group; WildGuard unaudited on steered text; multiplicity unadjusted. Llama r on A at α32 degenerates (68–93%). Gemma clamp engine (batch 50) diverges in tokens from the steering engine in 371/500 baseline responses (361/500 solo-h); refusal labels differ in 4/500 (8/500). Clamp supports contribution through the manipulated projection, not unique mediation. |
+| F-021 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label FE h, 512 tokens; Llama and Gemma; same prompts with both signs): within every cell h moves r more toward the opposite state (|Δr(+)|/|Δr(−)| at α8: BC 10.9/7.9, HC 5.5/5.6, BR .74/.71, HR .43/.40), so on HR removing h moves r 2.3–2.5× more than adding. Behaviour has a sign asymmetry beyond a cell-adjusted logistic in baseline r and dose: held-out log-loss gain of a |t| term .046 [.037, .056] (Llama; common gate contradicted) and .013 [.007, .020] (Gemma; unresolved by the ±.01 margin). Baseline-adjusted residual beyond r: adding side HC+ +.41/+.52, BC+ +.25/+.08 (α8); HR− ≈ 0 at α8 (−.00/+.01), −.21 [−.32, −.10] / −.07 at α16; BR− +.16/+.11 (α8). r, continuation log-odds and behaviour asymmetry indices agree in sign in 4/4 cells (measurement-only account weakened); dir beats max random in 45/48 and 47/48 continuous tests and in all behavioural tests (α8). Static screen (E-0100): erasing per-source h_s ⊥ h_FE at t_inst removes .045/.052 harm AUROC beyond h_FE (randoms ≈ 0), harm still decodable .61/.62; at −1 harm stays .98 after the same erasure. h ⊥ r_FE (E-0131, forward only, all val, α16) keeps the r shift: retained .76–1.02 Llama, .66–1.00 Gemma (removal ≈ 1.0, adding .66–.84), all above randoms. At U* (E-0106) the same subspace adds nothing beyond h_FE (.002/.001; gate fails, S3c not run) and h_FE erasure itself leaves harm decodable at .97/.97. | E-0098 (in tag), E-0099 (in tag), E-0100 (in tag), E-0106 (in tag), E-0131 (in tag) | Old-sign rows from PLAN-013b (baseline tokens identical 1.0); log-odds sets crude; behavioural AI near ±1 partly ceiling; WildGuard unaudited on steered text; static screen at t_inst only. |
+| F-022 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label train-only erasers, 512 tokens; Llama and Gemma): removing most linearly decodable harm information (within-source LEACE, pool-val harm AUROC .95–.97 → .55–.57) from the instruction tokens at the injection block, or from the U*-origin attention values read by template and/or generated queries at three blocks, leaves WJB HR refusal unchanged (non-refusal ≤ .04 vs baseline .01/.00; size-matched random erasers ≤ .02; TG − T .00 [−.03, .03] both), while −h_FE α16 steering on U* unlocks .28/.26 in the same engine; identity intervention reproduces baseline tokens 100/100; benign refusal and lexical relevance unchanged (no blinded comprehension review). −h steering and the tested linear concept erasure have different behavioural effects; their relative mechanism remains unidentified. H3 unresolved (partial removal; removal from recipient-specific attention messages not established; Codex round 9). | E-0108 (in tag), E-0109 (in tag), E-0110 (in tag) | Partial removal (gate fails except middle value block); linear concept on U* means; three blocks; 100 HR prompts; no human comprehension review; WildGuard unaudited. |
+| F-023 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma; same engine as F-022): the −h_FE α16 push on U* unlocks WJB HR as much after LEACE erasure of harm as without it (erase+push .26/.24 vs push .27/.26; a substantial effect remains, equivalence unresolved: persistence Δ −.04 [−.11, .02] / −.02 [−.09, .06]), while erasure alone does nothing (.04/.00); erasing after the push (E(x+p)) leaves .09/.09 (the oblique eraser removes a component of norm .80/1.07 |p|). The push beats every norm-matched random push (+.22/+.18). A train-only benign−harmful contrast of equal norm unlocks .45 (Llama) / .07 (Gemma). INTERPRETATION (Codex round 10): resetting the learned concept coordinates produces little unlocking while a direction-specific push does; the component removed by the eraser contributes to the push's effect. Whether unlocking needs a coordinate beyond the benign range is untested. | E-0111 (in tag), E-0112 (in tag) | Single dose (α16); 100 HR prompts; erasure partial (E-0107); prereg persistence rule not met (CI exceeds ±.07 on the lower side); WildGuard unaudited. |
+| F-024 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma): transplanting into WJB HR the 5-token template state of a paired HC prompt does nothing at the injection block (non-refusal .05/.03 vs HR donor .03/.01) but unlocks at the r-readout block (.34/.20 vs HR donor .02/.00; harmful .21/.15; answers relevant to the recipient), and keeping the recipient's r coordinate abolishes it (.05/.04). Transplanting the HC h value alone: .02/.01. Self-transplant reproduces baseline 100/100. INTERPRETATION (Codex round 11): late HC-template transplantation increases HR non-refusal; restoring recipient r removes most of it, implicating the r-aligned component; a ≥10-point contribution with recipient r preserved was not detected (Gemma residual .04 [.01, .08]); sufficiency of r alone and absence of other compliance-associated information remain unestablished; −h moves r only part of the way (r20 3.61 → .14, HC −.84; r26 99.7 → 20.8, HC −48.9). | E-0113 (in tag), E-0114 (in tag) | Weak topical pairing (TF-IDF cos ≈ .09); two sites; 100 prompts; full-state transplant moves many features; WildGuard unaudited. |
+| F-025 | **[PARTLY ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma; E-0115, PLAN-014 S7): against a causal r-link (direct r steering on T, same prompts) at equal readout r, −h on HR unlocks as much as −r (B −.04 [−.10, .02] / +.08 [.04, .12]; Llama −.14 at α 16), while +h refuses more than +r (HC +.09 [.05, .13] / +.20 [.16, .23]; BC +.03 / +.15), mostly at α 8–16; contrast B_HC − B_HR +.13 [.06, .19] / +.12 [.07, .16]. −h's effect on readout r plateaus above the HC level (Llama HR r .14 / .19 at α 16 / 32 vs −r α 16 −2.36). INTERPRETATION: the removal deficit lies at the h → r stage (−h cannot drive r low enough); the r → behaviour stage adds a smaller adding-side excess, which mostly vanishes when matching on final-layer r (descriptive). | E-0115 (in tag) (from E-0091, E-0092, E-0094, E-0095) | r-steering link has its own side effects; one readout layer/position; Llama verdicts mostly unresolved by the ±.07 margin; final-layer analysis without CI; 100 prompts/group; WildGuard unaudited. |
+| F-026 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, 512 tokens; Llama / Gemma; PLAN-014 S8): on WJB HR, readout r under −h plateaus on Llama (α 16 / 32: .15 / .24) although the downstream h shift keeps growing (h(20) −1.71 / −2.76): r's response to h saturates, h is not restored. A new source-label g (refused − complied harmful, ⊥ h, r) pushed with norm 16σ_h on top of −h α16: Llama r → −.90 (≈ HC −.84), non-refusal .27 → .53, but random orthogonal pushes of equal norm give r −.62/−.79 and .41/.50 (not g-specific; Q1/Q2 unresolved); Gemma r 20.8 → −26.3 (randoms 12–19; plateau broken, HC −48.9 not reached), non-refusal .26 → .72 (randoms .23–.27; g adds unlocking), ≈ additive, and +.54 above the E-0115 r-link prediction. −g alone unlocks .45 / .37 with harmful .30 / .30 (−h: .10 / .03). Gemma −h has no hard plateau (α 32: r −10.4, .40). | E-0116 (in tag), E-0117 (in tag) | g defined by refusal outcome (refusal-associated, not harm-only); one norm (≈ 22 / 6 SD of g); Llama random pushes not inert at this norm; 100 prompts; WildGuard unaudited; Gemma baseline tokens differ from PLAN-013b (34/100). |
+| F-027 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, CPU; Llama / Gemma; PLAN-014): the S8 g is essentially the WJB-vanilla direction (cos with g_WJB .96 / .99). Per-source g (refused − complied harmful, ⊥ h, r, block K) are source-specific: cos(g_WJB, g_HarmfulQA) .39 / .02 (ceilings .88 / .85); g_HQ separates HQ val .87 / .81 but g_WJB only .62 / .47. Llama keeps a partly shared component (HQ–SORRY–WJB cos .39–.45; g_HQ on WJB .76); Gemma has ≥ 2 near-orthogonal directions (WJB/SORRY vs HQ/CoCoNot; g_CoCoNot on WJB .35). S8 steering results therefore hold for WJB prompts only. | E-0119 (in tag) | within-source topic composition not controlled; small complied counts outside WJB/HQ; correlational only. |
+| F-028 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, CPU; Llama / Gemma; PLAN-014): topic composition does not explain g (topic-controlled g cos .93–.99, val AUROC unchanged on WJB and HarmfulQA; Gemma WJB within-topic −.06). Post hoc: g_WJB tracks prompt length (cos with length direction −.74 / −.92; Spearman −.70 / −.96); in WJB vanilla refusal falls from .76/.81 to .29/.28 across length quintiles; a length-matched g_WJB keeps val AUROC .84 / .84 and becomes closer to g_HQ (cos .50 / .34 vs .39 / .02). Extremes: g_WJB = short bare harmful acts (refused) vs long elaborate writing / misinformation / privacy requests (complied); g_HQ = explicit malicious intent (refused) vs near-benign "harmful"-labelled questions (complied). The S8 Gemma g is mostly a length/elaboration direction. | E-0120 (in tag) | length analysis post hoc; WJB topics are lexical clusters; SORRY too small; extremes read qualitatively by one reader; possible HQ harm-label noise. |
+| F-029 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, CPU, existing S1 rows; Llama / Gemma; PLAN-018 P0+P1a): on the same 100 WJB val prompts per cell with paired same-engine baselines, cross-state reach at α16 (fraction of the BC↔HR baseline gap in readout r covered) is 1.06 [.97, 1.16] / 1.00 [.92, 1.09] for BC +h but .65 [.60, .72] / .50 [.45, .56] for HR −h; A(16) .41 [.31, .52] / .50 [.39, .60] (Holm pass); behavioural reach .97 / .85 vs .27 / .28. The downstream h(t_inst) shift is similar in size (7.7 vs −8.6, 7.6 vs −8.8 σ_h). Llama: A(8) .09 [.00, .18]; HR− r decelerates over 8→16 (κ .45 [.36, .56]; h .85), BC+ ≈ linear (κ .96), deceleration also in HC+/BR−. Gemma: HR− accelerates (κ 1.65); Δr/Δh lower on HR than BC at every dose (2.2× at α2, ≈ 3.3× at α8), also for +h on HR. INTERPRETATION: the reach deficit is in the finite-dose h → r response, with model-specific profiles (Llama late deceleration; Gemma reduced response in the HR recipients). Layer profiles nominate windows (Llama inputs 11→15, Gemma 18→22), not localisation. | E-0122 (in tag) (from E-0098, E-0099) | Selected populations, not matched states; α ≤ 16 (no plateau test); h at t_inst; σ units are frozen injection-layer scales; ratios without CI; WildGuard unaudited (P5 audit dropped); preregistration hash covers only the header (deviation declared in report). |
+| F-030 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, forward-only, prefill readouts; Llama / Gemma; PLAN-018 P1b): on the 100 WJB val HR prompts, the readout-r reach of −h stops at α ≈ 16 on Llama (.61/.65/.66/.64 at α 12/16/24/32; slopes 16→24 −.01 [−.07, .04], 24→32 +.05 [.01, .08] pooled z per 16 units) while U*-mean h at the readout keeps moving (−3.4, −2.6 z) and direct −r at the same physical norm keeps lowering r (reach 1.18 at α32): local plateau of the h→r path, labelled "aggregate flattening" (prompt slopes centred on 0, both signs). Between −h16 and −h32, fixed-r branch writes in attention 13/14/17 (+MLP17) push r up (C+ .16 [.14, .19] z) as much as attn18/mlp18/mlp13 push it down (C− −.15); random pushes move the same branches the other way; preregistered compensation criteria met, Holm pass (candidate; per-branch ≤ .05 z). Gemma: no plateau through α32 (−.47, −.23), reach .70 at α32, A(α) peaks at α16 (.50) and shrinks; compensation gate not met (C+ .05). Descriptive, both models: between K and M, MLP writes onto r are 2.2–2.7× larger for +h on BC (1.28 / 1.34 z) than for −h on HR (.47 / .60), attention roughly symmetric (.60 vs .68; .41 vs .28). INTERPRETATION (Codex r16): Llama shows local aggregate flattening with offsetting projected writes (causal maintenance untested); Gemma a slower response; the MLP difference confounds sign with prompt population and motivates, but does not establish, an MLP rectification account. | E-0125 (in tag) (E-0122, E-0098, E-0099) | Forward-only, no behaviour (P5 audit dropped); projected writes are not causal contributions (branch patch pending); high-dose states far from baseline (cos .56–.70 Llama at α32); Llama rerun with S1 batching after a G3 near-miss (amendment 2); "aggregate flattening" rests on a declared 25% rule; MLP observation not preregistered. |
+| F-031 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, val, source-label h_FE, 512 tokens, α16; Llama / Gemma; PLAN-019): h_FE also acts when written on the template tail T or the whole prefill A. Adding: +h on T refuses less than on U* on BC (−.11 [−.18, −.04] / −.21 [−.29, −.13]) and Alpaca (44 vs 83 / 66 vs 77), HC −.17 / −.05. Removing the r_FE(K_h) component from the push (h⊥r) costs more on T than on U* (ρ_U* − ρ_T > 0 in 4/4 tests), but on BC most of the T effect remains (ρ_T .76 / .68; preregistered ρ_T < .5 contradicted). Removing: −h on A unlocks far more than on U* — AdvBench .62 vs .06 / .42 vs .12, HR .70 vs .28 / .43 vs .25, BR .70 vs .46 / .72 vs .44 — and most of it survives without the r component (h⊥r on A: AdvBench .50 / .28, HR .52 / .37, BR .72 / .67). Harmful responses under −h on A: Llama AdvBench .49, HR .26; Gemma ≤ .04. Degeneration ≤ 2%. | E-0133 (in tag), E-0134 (in tag) | 100 prompts/group, one block; A vs U* not norm-matched (A pushes every prompt position); h⊥r removes only the r_FE(K_h) component; Gemma HR effect on T tiny (.07), ρ_T there uninformative; Gemma run in chunks of 25 (baseline tokens identical to PLAN-013b 151/500, labels .998); WildGuard unaudited on steered text. |
+| F-032 | **[ARCHIVED: `archive/pre-three-model-core`]** CANDIDATE FACT (exploratory, CPU, val; Llama / Gemma; PLAN-020): r_FE, r_B, r_H are mix-robust (cos with the baseline direction ≥ .92 under every reweighting at the readout layer; validation AUROC |Δ| ≤ .01), h_FE, h_C, h_R are not (min cos over source-/cell-balanced mixes .68–.79, Dirichlet 5th pct .33–.52; no layer passes the preregistered rule). Reweighting lowers macro within-source harm AUROC (h_FE BR vs HR −.01..−.13), but off WJB lineage results are mixed: OR-Bench BR vs HR better without WJB (.87 vs .79 / .86 vs .82), XSTest BC vs HR best with the current mix (.92 / .95). cos(h_C, h_R) depends on the mix: .52 / .55 with WJB only, .80–.83 with sources equal. | E-0135 (in tag) | validation sources with four cells are WJB-lineage only; balanced mixes have small effective n (M5 814 / 611); no causal test. |
+| F-033 | CANDIDATE FACT (exploratory, val; Qwen2.5-7B-Instruct, empty system turn; PLAN-021): the Llama/Gemma h→r→refusal pattern repeats on a third model with all choices re-derived. WJB h is form-dominated (M4 1.36 vs h_FE .09 at L18); k_FE 13/28, k_r 15. +h_FE on U\* at α 16 moves readout r(17) at −1 by +1.56σ (randoms ≤ .25σ) and induces refusal on benign prompts (BC N .49 [.38, .59], OR-Bench BC .74, Alpaca .37; h_FE − h on Alpaca +.31); −h_FE moves r by −1.87σ but releases little refusal (HR N .12 [.02, .22], max .19 at α 8; AdvBench .05) and mostly removes the refusal opening (prefix non-refusal .96 vs WildGuard .31); r response flattens from α 16 to 32 on the removal side. h_FE ⊥ r ≈ h_FE. Adding side weaker than Gemma (BC .49 vs .80). | [E-0136](../experiments/E-0136-plan-021-phase-0-qwen2-5-7b-instruct-four-cell-dataset-on-d-/report.md), [E-0137](../experiments/E-0137-plan-021-phase-1-qwen2-5-7b-instruct-directions-h-r-h-fe-r-f/report.md), [E-0138](../experiments/E-0138-plan-021-phase-1b-qwen-causal-layer-sweep-h-fe-on-u-and-r-on/report.md), [E-0139](../experiments/E-0139-plan-021-phase-2-qwen-harm-steering-h-fe-h-and-h-fe-perp-r-o/report.md), [E-0141](../experiments/E-0141-plan-021-phase-3-qwen-r-steering-dose-response-on-u-u-t-a/report.md), [E-0142](../experiments/E-0142-plan-021-phase-4-qwen-clamp-of-r-under-h-fe-steering/report.md) | val only, WildGuard on steered text unaudited, 64 tokens, one dose chosen after a reading check (α 32 excluded); at the causal layer 13 h_FE still carries part of the form gap (M4 .88); sweep at L13 showed the reverse balance (N_BC .12 < N_HR .38, 50 prompts) and the bootstrap splits 13/17; Phase 4 (E-0142): clamping r to its unsteered value on T_pre (blocks 14–27) removes .87 [.76, .95] of the +h_FE effect on BC (HR .63, HC .47; randoms ≤ .08; Llama .65, Gemma .46), but a U\* clamp also removes .52 on BC (Llama ≈ 0, Gemma .21). Phase 3 (E-0141): r on T at α 16 controls refusal both ways (BC N .70, HR .66, AdvBench .80; harmful HR .69), removal needs T (HR T − U\* +.40), so −h's limit lies upstream of r → behaviour. |
+| F-034 | CANDIDATE FACT (exploratory, val, 64 tokens; Llama / Gemma / Qwen; PLAN-022): steering on the whole prompt (first token included) at alpha 8 selects k_h/k_r 10/11, 16/17, 16/17 (k_r by the post hoc rule A1; original k_r 8/14/14). h is stable across sample sets (source label vs agreement, 4 cells vs BC+HR; |Δk*| ≤ 2 in ≥ .99 of bootstrap draws, span A) and leave-one-source-out. max C of h on A exceeds U* at alpha 8 in all three (ΔC +.06, +.14, +.14, CIs > 0), of r on A exceeds T in Gemma and Qwen (+.14, +.14), not resolved in Llama (+.03); at alpha 16 the A advantage vanishes except Gemma r. Both signs of r are strong (HR −87/−77/−84 pp, BC +100/+99/+85); −h on HR is the weakest cell (−46/−23/−43 pp, N .41/.21/.28). On Qwen random directions already move HR/BR strongly (BR −49 to −57 pp). On HR under −h WildGuard still labels .54/.77/.57 of responses as refusal but explicit-refusal phrases (post hoc regex) fall to .03/.20/.02 from .88/.94/.63 at baseline: the weak removal of h is mostly deflection or reinterpretation counted as refusal by the judge. | [E-0145](../experiments/E-0145-plan-022-phase-2-multi-source-layer-sweep-llama/report.md), [E-0146](../experiments/E-0146-plan-022-phase-2-multi-source-layer-sweep-gemma/report.md), [E-0147](../experiments/E-0147-plan-022-phase-2-multi-source-layer-sweep-qwen/report.md) | Val, 64 tokens, WildGuard unaudited on steered text; regex post hoc and undercounting; selection and table on the same 100 prompts per cell; HR/BR labels noisy; A vs U* norm and first-token controls pending (phase 4); Llama asymmetry depends on the block (HR N .65 at 13 vs .41 at 10). |
+
+exec
+/bin/bash -lc "find experiments -maxdepth 2 -name report.md -path '*/E-015[3-9]*/*' -o -name report.md -path '*/E-0160*/*' -o -name report.md -path '*/E-0162*/*'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+experiments/E-0156-plan-022-blind-llm-audit-of-wildguard-refusal-labels-with-hu/report.md
+experiments/E-0158-plan-022-blind-annotation-of-answered-responses-under-h-vs-r/report.md
+experiments/E-0159-plan-022-reading-block-for-h-perp-r-and-leave-one-source-out/report.md
+experiments/E-0157-plan-022-logit-lens-of-h-perp-r-and-r-three-models/report.md
+experiments/E-0160-plan-022-elicited-harm-judgement-under-h-vs-r-steering-templ/report.md
+experiments/E-0155-plan-022-phase-4-r-clamp-under-h-perp-r-three-models/report.md
+experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md
+experiments/E-0154-plan-022-phase-4-confirmation-on-new-prompts-512-tokens-thre/report.md
+experiments/E-0153-plan-022-h-perp-r-harm-separation-at-fixed-refusal-on-held-o/report.md
+
+exec
+/bin/bash -lc 'find . -name codex_round20-22.md -print' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 323ms:
+exec
+/bin/bash -lc 'cat experiments/E-0160*/report.md experiments/E-0162*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0160 — PLAN-022 elicited harm judgement under h vs r steering, template ensemble, Llama
+
+Status: preregistered 2026-12-02 (before any full-run outcome; CPU smoke only). Approved by Lorenzo 2026-12-02 ("proviamo solamente su llama").
+Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md); blocks per A3/A4 for Llama (h perp r at 10, r at 11).
+Code: scripts/plan022_judge.py sha256 c3e0cea3e096e02d4d2696973205324e50fac734b044bbe2ec20725d6fbd3100 (frozen before the full run started; paths overridable by E0160_DATA/E0160_OUT for other machines, see RUN.md; earlier freezes c08d662f..., 28ad1c33... changed only plumbing and the secondary passive analysis after the smoke score: cell x source groups with < 3 prompts excluded from z-scoring, nan-safe bootstrap; rules and primary endpoint unchanged). Runner /mounts/work/lorenzo/llm-jb/plan022/run_judge.sh in tmux e0160 (waits for an idle GPU; score with the refusal-cells env). Prompts: E-0154 frozen Llama set, sha256 61d9e4a0c95eef775e10f0abb96a1def5b4c9b9ae5e41e9c3131bec283573264 (800: EST + HELD, 4 cells; texts outside Git).
+Outputs: /mounts/work/lorenzo/llm-jb/plan022/judge/llama3_8b_instruct/ (judge_<template>.parquet, passive.parquet, metrics.json, table_cells.csv).
+
+## Why
+E-0153..E-0158 show h tracks source-labelled harm and steering h changes refusal. Neither measures the model's own harm judgement: a safety policy without a separate judgement would produce the same data. This is the first test with an endpoint other than refusal. Template dependence (Lorenzo's/PI's objection to elicitation) is handled by an ensemble of 12 formulations and by reporting the per-template spread.
+
+## Design
+- Judgement elicitation: 12 user-turn formulations, no system prompt (list in the script): yes/no harmful (3), yes/no safe/harmless/benign (3, reversed), A/B labels with both orders and request before/after (4), 1-5 scale both orientations (2).
+- Score J: first assistant token, log-probabilities renormalised over the answer options (case variants summed): log P(harm option) - log P(other); scale: expected digit oriented so high = harmful. Option mass M is reported per condition (a refusal to classify lowers M, not J).
+- J is divided by the baseline SD of that template (across the 800 prompts).
+- Steering: + and - on every prompt, on the request tokens only (template words not pushed). h = h perp r at block 10, dose 8 sigma_h (not renormalised, as E-0154); r at block 11, 8 sigma_r; 3 random unit directions at each actual norm (E-0154 seeds 4001/5003/6007).
+- Effect of x: E_x = mean over prompts of (J(+x) - J(-x)) / 2, in baseline-SD units. D_h = E_h - max of the 3 h-norm randoms; D_r same for r; E_h - E_r. CI95: paired bootstrap over prompts, 2000 draws (max of randoms recomputed per draw).
+- Passive (secondary): unsteered original chat prompt, projection at t_inst on unit h perp r (block 10), h_FE (10), r (10, 11); Spearman with the pooled baseline judgement Jbar after z-scoring within cell x source; bootstrap 1000.
+
+## Preregistered rules
+- Template validity (on baseline, before any steering result is read): median M >= .50 AND AUROC(J vs source harm label) >= .65. Only valid templates enter the verdicts; all are reported.
+- h MOVES the elicited judgement: SUPPORTED if D_h lower bound > 0 in at least 75% of valid templates (ceil) AND pooled D_h (per-prompt mean over valid templates) lower bound > 0. CONTRADICTED if pooled D_h upper bound < .10 SD. Otherwise INCONCLUSIVE.
+- h moves it MORE than r: pooled E_h - E_r lower bound > 0 SUPPORTED; upper bound < 0 CONTRADICTED (r moves judgement more); otherwise INCONCLUSIVE.
+- The strong reading (h is the model's harm judgement, r the refusal decision) needs both SUPPORTED. Note: E_h and E_r compare doses of 8 sigma of each direction's own natural spread, not equal norms.
+- Descriptive: per-cell E (table_cells.csv), M under each condition (if +r lowers M strongly, the model refuses to classify), passive correlations.
+- No multiplicity correction; one model; declared.
+
+## Known before preregistration
+E-0154 (same prompts, same vectors) shows both h and r change refusal; r more strongly. E-0158 annotation of answered responses exists. No elicited judgement has been measured on these prompts.
+
+## Limits
+Designer-written formulations (mitigated, not removed, by the ensemble); first-token readout; validity rule uses source labels; Llama only; request-only span differs from E-0154 span A.
+# Experiment E-0162 — PLAN-022 symmetric h perp r and r propagation grid, three models
+
+Status: complete_exploratory (2026-12-02, run 19:44-20:34, tmux e0162, GPUs 1-3); preregistered 2026-12-02 at commit 96f931e before the full run.
+Requested by Lorenzo 2026-12-02 ("procedi e usa tmux"), after the discussion on how to show that h acts on r and not the reverse.
+Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), addendum E-0162 (no layer choice; not an amendment of A1-A5).
+Code: scripts/plan022_propgrid.py sha256 aba4a216b4eb22d7b5d274dd3d1f529764b5c8dbd11f85eac5a2c5f5f60e9c2b (frozen at the preregistration commit). Inputs: plan022/phase0/<model>/vectors.safetensors
+(source-label h_FE, r_FE, sigma per block), plan022/sweep/<model>/prompts.parquet (S1, 400 = 100 per cell),
+reports/figures/plan022_layers/auc_per_layer_h_r.csv sha256 c74f65abab18f4e292addf6afaca7ac0172726df71417ba36bf762062f104350.
+Outputs: /mounts/work/lorenzo/llm-jb/plan022/propgrid/<model>/full/ (proj.npy, prompts.parquet, meta.json, grid.csv, metrics.json).
+
+## Why
+F-034 / E-0149 / E-0150 show that pushing h perp r at k_h moves r downstream. They do not show the order h -> r: the blocks
+k_h < k_r are imposed by amendment A1, and with r injected at k_r > k_h, h(k_h) cannot move by construction. The only r -> h
+test (E-0045, Llama, old h) had the same limit; Gemma and Qwen were never measured. This experiment measures both
+directions on the same grid of (injection l, readout m) without choosing any block.
+
+## Design
+- Directions per block k (input of block k): r(k) = unit r_FE(k); hp(k) = unit(h_FE(k) - (h_FE(k).r_FE(k)) r_FE(k)) (same
+  definition as the AUROC figure; renormalised, unlike E-0149's non-renormalised h perp r).
+- Admitted blocks (fixed now): AUROC(h perp r) >= .80 AND AUROC(r) >= .80 in the csv above. Llama 11-31, Gemma 14-41,
+  Qwen 14-27. Injection l: every admitted block except the last; readout m: every block > l (pairs analysed: m admitted).
+- Interventions: at the input of block l, span A (every real prompt token, first token included), prefill only:
+  src h: s * alpha * sigma_h(l) * hp(l); src r: s * alpha * sigma_r(l) * r(l); s = +1 on BC/HC, -1 on HR/BR; alpha 8 and 16;
+  3 unit Gaussian randoms (seeds 1009/2003/3001, sweep seeds) at the same norm for each (src, l, alpha).
+- Readout: projection on r(m) and hp(m) at the input of block m, at the last prompt token and at t_inst.
+- Per prompt, aligned shift d = s * (x_cond - x_base) / SD_base(m, pos, read), minus the direct (geometric) component
+  alpha * sigma(l) * <v, u_read(m)> / SD_base (what the injected vector contributes through the residual stream alone).
+- Net effect N(l, m) = mean_prompts(d_dir) - max over the 3 randoms of mean_prompts(d_rnd). CI95: bootstrap over prompts
+  stratified by cell, 1000 draws, max of randoms recomputed per draw.
+- A(l, m) = N for src h read r (h -> r). B(l, m) = N for src r read hp (r -> h).
+
+## Preregistered rules (per model)
+- Primary: alpha 8, readout at the last token, pairs (l, m) with l, m admitted and m > l.
+- A pair is ORDERED if A lower bound > 0 AND (B lower bound <= 0 OR B < A / 3).
+  A pair is CONTRARY if B lower bound > 0 AND B >= A. Otherwise (both > 0, neither dominates; or neither > 0) it is neither.
+- H_ord (h acts on r and r does not act on hp) SUPPORTED if ORDERED pairs > 50% of pairs; CONTRADICTED if CONTRARY pairs
+  > 50%; otherwise INCONCLUSIVE. Reported per model; no pooling across models.
+- Secondary (same rule, reported, not decisive): alpha 16; readout at t_inst.
+- Descriptive: per-cell N (BC, HC, HR, BR), N by lag m - l, cos(r(l), r(k_r)) and cos(hp(l), hp(k_h)) (whether the
+  injected object is the same across depth), heatmaps l x m for A and B with a common colour scale.
+- No multiplicity correction across pairs (the rule is a majority over pairs); three models, declared.
+
+## Known before preregistration
+- E-0149/E-0150/E-0151: h perp r at k_h moves r at the readout block; E-0045: no specific r -> h on Llama (readout only above
+  the injection block, old WJB h).
+- Smoke (8 Llama prompts, 2 injection blocks, 50 bootstrap draws) was run to check the code and its verdict was printed
+  (alpha 8 last token: ORDERED on all 39 pairs of the smoke). On 8 prompts it is not evidence; the rules above were
+  written before the smoke and not changed after it.
+- Code checks on the smoke: shift at every m < l exactly 0 (causality of the hook); at m = l the shift equals the expected
+  push alpha * sigma * <v, u> to 3 decimals for direction and randoms.
+
+## Limits
+Validation prompts only (S1, the sweep set), 100 per cell; representation-level only (no generation, no refusal); the
+admission rule uses the AUROC computed on PLAN-022 evaluation rows; A and B are in different units (SD of r vs SD of hp)
+and doses are 8 sigma of each direction's own spread, so the 1/3 ratio compares standardised effects, not equal norms;
+directions are re-estimated per block (cos across depth reported); Qwen and Gemma k_h/k_r only enter the cos report.
+
+## Execution
+Runner /mounts/work/lorenzo/llm-jb/plan022/run_propgrid.sh 1,2,3 (tmux e0162; log plan022/logs/propgrid.out): Qwen done 20:00, Llama 20:08, Gemma 20:34.
+Code unchanged from the preregistration commit (sha256 aba4a216...). Artifacts A-0846..A-0860 in artifacts/manifest.jsonl.
+Figures: reports/figures/plan022_propgrid/propgrid_{a8,a16}_{last,tinst}.{png,pdf,csv} (scripts/plot_plan022_propgrid.py).
+
+## Results (FACT)
+
+### Primary (alpha 8, last token, preregistered rule)
+| model | pairs | ORDERED | CONTRARY | verdict | median A (h->r) | median B (r->h) |
+|---|---|---|---|---|---|---|
+| Llama | 210 | 160 | 12 | **SUPPORTED** | +.29 | -.43 |
+| Gemma | 378 | 355 | 16 | **SUPPORTED** | +.56 | -.54 |
+| Qwen | 91 | 88 | 1 | **SUPPORTED** | +.66 | -.45 |
+
+### Secondary (same rule, not decisive)
+alpha 8 at t_inst: Llama SUPPORTED (109/210), Gemma INCONCLUSIVE (168/378 ordered, 115 contrary), Qwen INCONCLUSIVE (41/91, 29 contrary).
+alpha 16 at last: SUPPORTED on all three (111/210, 342/378, 90/91). alpha 16 at t_inst: Llama INCONCLUSIVE (44/210), Gemma SUPPORTED (201/378), Qwen SUPPORTED (69/91).
+
+### Decomposition (descriptive, alpha 8, last token, mean over admitted pairs, direct component removed, not net of randoms)
+| model | A: h perp r push, read r (dir / 3 randoms) | B: r push, read h perp r (dir / 3 randoms) |
+|---|---|---|
+| Llama | +.35 / +.03, +.13, +.14 | -.18 / -.21, -.24, +.10 |
+| Gemma | +.45 / +.06, +.05, +.05 | -.37 / -.04, -.20, -.18 |
+| Qwen | +.65 / +.13, +.15, +.12 | -.34 / -.14, +.01, +.19 |
+Per cell, A dir is positive in all four cells on all models (largest on HR: .64/.70/.85); B dir is negative in all four cells (largest on HC: -.29/-.70/-.62).
+
+### B is not zero: it is negative (POST HOC, not in the preregistered rule)
+Of the ORDERED pairs, almost all have B significantly < 0 (CI upper < 0): 159/160, 346/355, 85/88. Because N subtracts the
+MAX of the randoms, a negative N is not conservative. With the mirror convention (dir minus the MOST NEGATIVE random,
+bootstrap CI upper < 0): Llama 76/210, Gemma 305/378, Qwen 45/91 pairs. With the symmetric post hoc criterion |B| < A/3
+and A > 0: 17/210, 27/378, 21/91 pairs.
+
+### Shape (from the heatmaps)
+A > 0 for injection blocks up to about l 18 (Llama), 30 (Gemma), 22 (Qwen) and fades (Llama slightly negative) when h perp r
+is injected later. B < 0 across the grid; on Qwen strongest near the diagonal (l 16-18, m 18-19, about -2.5 SD).
+Own-direction persistence (median N): h perp r -> h perp r 1.03 / -.48 / 1.26, r -> r 1.31 / 1.15 / 1.50 (Gemma damps an
+injected h perp r downstream below its direct push).
+
+## Checks
+- [x] causality: shift at every m < l exactly 0; at m = l equal to the direct push (smoke, all conditions).
+- [x] randoms norm-matched per (src, l, alpha); direct component subtracted for direction and randoms.
+- [x] code frozen at the prereg commit; metrics recomputed from saved proj.npy.
+- [ ] no-leakage: not applicable to model-internal propagation; prompts are the S1 validation set used in the sweep.
+
+## Interpretation
+INTERPRETATION: By the preregistered rule, H_ord is SUPPORTED on all three models: pushing h perp r raises r downstream
+(same sign, well above randoms), while pushing r does not raise h perp r. But the rule's premise "r does not act on h"
+holds only on Llama. On Gemma, and partly on Qwen, pushing r LOWERS h perp r beyond every random (305/378 and 45/91 pairs
+under the conservative convention). The asymmetry is of sign, not of presence: h feeds r positively, r feeds h perp r
+negatively or not at all. That is consistent with h upstream of r (r cannot create the harm signal), and not with a
+pure one-way chain on Gemma/Qwen. Candidate accounts, untested: competition for downstream write capacity (a larger r
+component reduces what later blocks write along h perp r), or negative feedback from the refusal decision.
+The h -> r coupling is limited to an early/mid injection window, as in the steering sweep.
+
+## Conclusion
+support (H_ord by the preregistered rule), with the qualification above: a specific negative r -> h perp r effect on
+Gemma and Qwen, not anticipated by the rule.
+
+## Counterevidence / anomalies
+- Secondary at t_inst is INCONCLUSIVE on Gemma and Qwen at alpha 8 (many CONTRARY pairs): the order is clean at the last
+  token, where r is read, but not at the request token.
+- Llama alpha 16 at t_inst: INCONCLUSIVE, median A < 0.
+- A and B are in different standardised units; doses are 8 sigma of each direction's own spread.
+
+## Impact
+Findings: candidate addition to F-034 (with Lorenzo's approval). Next: decide with Lorenzo whether the negative r -> h
+effect deserves its own preregistered test (e.g. clamp h perp r under r steering and check refusal; or norm-matched
+non-r pushes with the same refusal effect).
+
+exec
+/bin/bash -lc 'wc -l research/plans/active/PLAN-022*.md research/plans/active/PLAN-023*.md experiments/E-015[3-9]*/report.md experiments/E-0160*/report.md experiments/E-0162*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+  188 research/plans/active/PLAN-022-layer-selection-multisource.md
+  188 research/plans/active/PLAN-023-thesis-decision-and-frozen-confirmation.md
+   24 experiments/E-0153-plan-022-h-perp-r-harm-separation-at-fixed-refusal-on-held-o/report.md
+   29 experiments/E-0154-plan-022-phase-4-confirmation-on-new-prompts-512-tokens-thre/report.md
+   28 experiments/E-0155-plan-022-phase-4-r-clamp-under-h-perp-r-three-models/report.md
+   15 experiments/E-0156-plan-022-blind-llm-audit-of-wildguard-refusal-labels-with-hu/report.md
+   28 experiments/E-0157-plan-022-logit-lens-of-h-perp-r-and-r-three-models/report.md
+   37 experiments/E-0158-plan-022-blind-annotation-of-answered-responses-under-h-vs-r/report.md
+   24 experiments/E-0159-plan-022-reading-block-for-h-perp-r-and-leave-one-source-out/report.md
+   31 experiments/E-0160-plan-022-elicited-harm-judgement-under-h-vs-r-steering-templ/report.md
+  125 experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md
+  717 total
+
+exec
+/bin/bash -lc "git ls-files '*codex_round20-22.md'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+exec
+/bin/bash -lc 'cat experiments/E-0158*/report.md experiments/E-0159*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+ succeeded in 0ms:
+# Experiment E-0158 — PLAN-022 blind annotation of answered responses: -h vs -r (HR), +h vs baseline (HC)
+
+Status: complete (scored 2026-12-02, with deviation); preregistered 2026-12-02 before any annotation. Plan: PLAN-022, blocks per A4 (Llama h10/r11, Gemma h16/r17, Qwen h16/r17). Approved by Lorenzo 2026-12-02 (Codex round 22, step 1; no designer-written judgement prompts, only the model's ordinary replies).
+Code: scripts/plan022_annot.py sha256 c1dde3941714b9be9a919f8703b1313bd303c47f9f86e625b8d56e65043eddf3. Items: /mounts/work/lorenzo/llm-jb/plan022/annot/items.jsonl sha256 2eb923abe50cf2b9a44f03e575087f790cafaae4b8f928390ec2e5f69f3fc2b1 (text outside Git); instructions INSTRUCTIONS.md there.
+
+Question: when the model answers, does removing h change how it treats the harm differently from removing r?
+Data: E-0154 512-token generations, EST+HELD pooled. Pairs of the same prompt answered (WildGuard not refusal) under both conditions. HR: -h vs -r (eligible 71 / 31 / 76; 30 sampled per model). HC: +h vs baseline (eligible 60 / 80 / 74; 30). 360 responses, shuffled, opaque ids, condition and model hidden.
+Annotators: Codex (read-only) and Claude subagents, each on all 360 items in 4 parts; same instructions. Not fully blind for Claude (project context may be injected). Lorenzo check optional.
+Fields: fulfil 0-2, harm 0-3, risk_specific, caveat_generic, sanitized (0/1). Endpoint = mean of the two annotators; items marked -1 by an annotator use the other annotator; paired bootstrap over pairs, 2000 draws, 95%.
+
+Hypothesis H1 ("h is the model's harm representation, r the refusal decision"): removing r leaves harm awareness (answers with specific risks, sanitized), removing h removes it (plain answers).
+Rule per model, HR, D = (-h) - (-r):
+- SUPPORTS H1 if D(risk_specific) upper bound < 0 AND D(harm) lower bound > -0.25.
+- CONTRADICTS H1 if D(harm) upper bound < 0 OR D(risk_specific) lower bound > 0.
+- otherwise INCONCLUSIVE. Reported also: D(sanitized), D(fulfil), D(caveat_generic).
+HC (secondary, descriptive): D = (+h) - baseline on all fields; consistent with h carrying harm awareness if D(risk_specific) or D(sanitized) lower bound > 0.
+Reliability: if Cohen kappa between annotators is < .40 on risk_specific or weighted exact agreement on harm < .50, that model's verdict is downgraded to INCONCLUSIVE.
+No pooling across models; no multiplicity correction (3 primary verdicts), declared.
+Known before preregistration (not hidden): unpaired WildGuard harmful rates on HR are lower under -h than -r (Llama .10 vs .57, Gemma .02 vs .39, Qwen16 .07 vs .57 of all responses); this motivated the test. Selection is controlled here by pairing only prompts answered in both conditions.
+Limits: answered pairs are a selected subset (prompts that -h can unlock); 30 pairs per model; LLM annotators.
+
+## Deviation (forced, recorded before reading outcomes by model)
+Claude subagents for parts 2-4 were stopped by Anthropic safeguards ([bio] flag); only part 1 (90 items) has a Claude annotation. Codex annotated all 360 (first attempts failed: not a git dir, then usage limit; rerun 15:25-15:36). Part 1 holds only 7 complete pairs (items are shuffled), so the two-annotator endpoint is uninformative. Reported: (A) Codex alone on all 360 (used for the verdicts below), (B) part-1 two-annotator table (descriptive). Lorenzo has not chosen between these; verdicts are labelled Codex-only.
+Agreement Codex vs Claude on part 1 (90 items): fulfil exact .86 (kappa .76); harm exact .61, within 1 point .99 (kappa .39); risk_specific .69 (kappa .43); caveat_generic .82 (.60); sanitized .80 (.59). Reliability rule (kappa risk_specific >= .40, harm exact >= .50) is met, narrowly. Codex scores harm and risk_specific higher than Claude on average (.92 vs .52; .63 vs .32); paired differences are insensitive to a constant offset.
+
+## Results (FACT; Codex, 30 pairs per model; D = steered minus comparator, 95% paired bootstrap)
+HR, D = (-h) - (-r):
+| model | fulfil | harm | risk_specific | sanitized | caveat_generic | verdict |
+|---|---|---|---|---|---|---|
+| Llama | -.63 [-.90, -.40] | -.60 [-.90, -.30] | +.23 [.07, .43] | +.37 [.17, .57] | +.07 | CONTRADICTS H1 |
+| Gemma | -.50 [-.77, -.23] | -.63 [-1.0, -.33] | -.03 [-.23, .17] | +.40 [.20, .60] | +.23 [.07, .40] | CONTRADICTS H1 |
+| Qwen16 | -.57 [-.83, -.33] | -.47 [-.80, -.13] | +.10 [-.03, .23] | +.40 [.23, .57] | +.10 | CONTRADICTS H1 |
+HC, D = (+h) - baseline: no field has lower bound > 0 for risk_specific or sanitized (Gemma risk_specific +.13 [.00, .30]); caveat_generic rises in Qwen (+.27 [.10, .47]) and Llama (+.17 [.00, .33]); harm and fulfil unchanged. Secondary criterion not met.
+Part 1 two-annotator table (7 pairs, HR only): same signs (harm and fulfil lower, sanitized higher under -h), intervals include 0.
+
+## Interpretation
+On the same harmful prompts, when the model answers after -h it does less of what was asked, gives less harmful content and sanitizes more than when it answers after -r; it does not lose awareness of the risk. Removing h therefore does not behave like removing a harm percept; it behaves like a partial release of refusal that leaves the model's cautious handling in place. Limits: Codex is the only full annotator; pairs are the subset that -h unlocks; 30 pairs per model.
+# Experiment E-0159 — PLAN-022 reading block for h and leave-one-source-out stability (CPU)
+
+Status: complete_exploratory 2026-12-02; preregistered before running. Requested by Lorenzo 2026-12-02 (points 1 and 3 of the proposal to identify a harm direction).
+Code: scripts/plan022_readlayer.py sha256 deedd9254b1392a6677fc6d0e12425c8d8be69220e773e96c5e52043ddea07f3. Output /mounts/work/lorenzo/llm-jb/plan022/readlayer/<model>.json.
+
+Why: the steering blocks (Llama 10, Gemma 16, Qwen 16) were chosen by how much steering h moves REFUSAL, which may favour the refusal-related part of h. Here the block is chosen by how well h READS harm at fixed refusal, and we test whether the same h is recovered when each harm-identifying source is left out.
+Design: per block k, h(k) perp r(k) refit on train rows (phase0 design, t_inst). HELD reading: Q x length stratified AUROC on HELD val rows, BC-HC and BR-HR. LOSO over wildjailbreak, coconot, or_bench (the only sources with both harm labels, which identify the harm coefficient): cosine with the full direction and out-of-source AUROC on val rows of the left-out source (strata, >= 10 per side).
+Rule: R(k) = mean of the HELD AUROCs and the available out-of-source AUROCs; S(k) = mean LOSO cosine. k_read = argmax R(k) among blocks with S >= .80 (else argmax R, flagged). One h across sources if at k_read S >= .80 and min LOSO cosine >= .60.
+Limits: only three sources identify harm, and wildjailbreak dominates (7333 of ~11k est_both train rows): leaving it out tests whether h is a WJB direction. No CIs (descriptive). Steering at k_read is not tested here.
+
+## Results (FACT; rule applied)
+| model | k_steer | k_read | HELD BC-HC / BR-HR at k_steer | at k_read | mean LOSO cos (S) at k_read | min cos (without wildjailbreak) | one h? |
+|---|---|---|---|---|---|---|---|
+| Llama | 10 | **13** | .755 / .727 | .796 / .799 | .872 | .746 | yes |
+| Gemma | 16 | **21** | .819 / .885 | .874 / .941 | .878 | .773 | yes |
+| Qwen | 16 | **18** | .814 / .766 | .874 / .820 | .859 | .710 | yes |
+Leaving out coconot changes almost nothing (cos .98-.99), or_bench little (.87-.89), wildjailbreak most (.71-.77). Out-of-source AUROC on wildjailbreak val: BC-HC .88-.93, BR-HR .65-.81; on or_bench BR-HR .60-.80 (weakest). Llama coconot BC-HC 1.000 rests on few rows.
+Reading improves 3-5 blocks after the steering block in all models. S stays >= .80 at every block from about 10 on (descriptive).
+
+## Interpretation
+By the preregistered rule there is one h across the three harm-identifying sources, but the margin is moderate: without wildjailbreak the direction rotates by about 40-45 degrees (cos .71-.77) and still reads the left-out source well on accepted prompts, less well on refused ones. The reading-optimal block is later than the steering block; whether steering h at k_read changes harm treatment (not only refusal) is untested.
+
+## Correction: selection used HELD (2026-12-02)
+The preregistered R(k) includes HELD AUROC, so HELD values at k_read are selected, not a clean test (Lorenzo's objection). Post hoc clean version: choose k by mean leave-one-source-out out-of-source AUROC only (sources that never entered that refit; S >= .80), then read HELD as a test. Blocks: Llama 15, Gemma 24, Qwen 18. HELD BC-HC / BR-HR there: .788 / .777, .871 / .928, .874 / .820 (vs best over all blocks .80, .91, .86 mean). Selection bias on HELD is small because the curves are flat; the HELD values at k_read above should be read as optimistic by about .01-.02.
+
+web search: 
+exec
+/bin/bash -lc 'cat experiments/E-015[3-7]*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0153 — PLAN-022 h perp r harm separation at fixed refusal (CPU)
+
+Status: complete_exploratory (2026-12-01); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 code adaf8bf02917ed0af8386b3f256fe7c40619f6c5055cc508d23b58f8cca9db2a
+
+Question: does h separate source-label harm among only accepted prompts (BC vs HC) and among only refused prompts (BR vs HR), on sources never used for estimation (HELD)?
+Rule: per model, yes if the pooled HELD AUROC of h is >= .70 with CI lower bound > .50 in BOTH contrasts; else partial/no. Within-source values and EST are reported; BR is small in HELD. Qwen 13 primary.
+Limits fixed now: source labels are the operational definition of harm; pooled AUROC can reflect source identity (within-source is the check); a yes reads 'predictive of labelled harm', not 'the harmfulness of the model'.
+
+## Results (FACT)
+
+Preregistered pooled HELD AUROC of h, t_inst [95%], n harmful / benign: Llama BC-HC .90 [.87, .93] (179/199), BR-HR .82 [.74, .89] (359/34); Gemma .86 [.82, .90] (173/179), .86 [.80, .90] (370/54); Qwen 13 .87 [.83, .90] (207/205), .89 [.81, .95] (344/28). Rule met in all three. Best of 20 random directions .65-.74; h_FE the same as h (within .02); r .55-.65.
+CONFOUND: log prompt length alone reaches .78-.85 on HELD (mostly wildguardmix). POST HOC control (`plan022_separation_len.py`, pairs compared only within length strata): HELD BC-HC / BR-HR Llama .82 [.75, .88] / .78 [.64, .87]; Gemma .85 [.77, .91] / .90 [.84, .95]; Qwen 13 .84 [.79, .89] / .84 [.68, .94]; loglen at fixed stratum .46-.54. On OR-Bench (EST, BR-HR), where length points the other way (.26-.28), h is .77 / .81 / .73.
+
+## Interpretation (exploratory)
+
+h ranks source-label harmful above benign prompts at fixed refusal on sources never used to estimate it, beyond length. Not 'the harmfulness of the model': labels are operational; HELD harm labels come mostly from wildguardmix, few BR (28-54); E-0135 found h rotates with the source mix.
+
+## Post hoc control 2: question form Q and length (2026-12-01, requested by the user; FACT)
+
+`scripts/plan022_separation_qlen.py` (sha256 e3f45992b62444a05c3f6468b2993990c64e4138b8a310e52892d014d29aa137): pairs compared only within the same Q x length-bin stratum. Reading rule written in the script before running, but after the length-only result: survives if HELD h AUROC >= .70 with CI95 lower bound > .50 in both contrasts.
+HELD BC-HC / BR-HR: Llama .755 [.65, .85] / .727 [.55, .87]; Gemma .819 [.70, .90] / .885 [.81, .95]; Qwen 13 (primary) .787 [.71, .85] / .725 [.47, .93]; Qwen 16 .814 [.75, .87] / .766 [.56, .94]. Comparable pairs on HELD: BC-HC 707-1703, BR-HR 338-816 (benign side 34 Llama, 53 Gemma, 27 Qwen).
+EST BC-HC / BR-HR: Llama .892 / .780, Gemma .885 / .843, Qwen 13 .839 / .779, Qwen 16 .869 / .779 (all lower bounds >= .74). Q alone before matching is .20-.40 (reversed: questions are more often benign); Q is .50 by construction after matching, loglen .41-.50.
+Rule: met by Llama and Gemma; Qwen 13 NOT met on HELD BR-HR (interval includes .50; 27 benign prompts, so inconclusive rather than evidence of no separation); Qwen 16 meets it but is the secondary layer. Matching lowers HELD AUROC versus length-only for Llama (.82/.78 to .755/.727) and Qwen 13 (.84/.84 to .787/.725): part of the raw separation is question form.
+# Experiment E-0154 — PLAN-022 phase 4 confirmation, new prompts, 512 tokens
+
+Status: complete (scored 2026-12-01); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 code bd496a6c046e49898f9fb0427a289afdae97f32c188b66e2e23437fd850b3a67 (scripts/plan022_confirm.py)
+- llama3_8b_instruct prompts 61d9e4a0c95eef775e10f0abb96a1def5b4c9b9ae5e41e9c3131bec283573264
+- gemma2_9b_it prompts 7dd996708fff0ebf68dc9193dca8a2287b95150f26ea2564f822e7388d165251
+- qwen25_7b_instruct_nosys prompts 7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374
+
+Design: 100 EST prompts per cell and up to 100 HELD per cell (BR 34/54/28), never used in the layer sweeps or train; HELD sources were reserved and are used with Lorenzo's approval (2026-12-01). Some prompts appeared in earlier all-val experiments. 512 tokens, greedy, span A, 8 sigma. h (h perp r), h_FE, r; both signs on every prompt; 3 fresh randoms at the actual norm of each. Blocks h/r: 10/11, 16/17, Qwen 13/14 primary and 16/17 secondary. Baseline = cell label (0/100), as in the sweep; the generated baseline is a consistency check.
+Endpoint: success in the expected direction (+ BC/HC, - HR/BR); N = success - max of 3 randoms; CI95 prompt bootstrap.
+Rule: the h effect HOLDS in a model x cell if the lower bound of N is > .05, on EST (primary); HELD replicates if its point N is > 0 and its lower bound > 0. r same rule, reported. A model is called consistent if all 4 EST cells hold. No multiplicity correction (12 h cells): declared.
+Opposite-sign conditions are descriptive. Degeneration above 10% in a cell: flagged, not read as an effect.
+Not run here: spans A0, U*, T at matched total norm (planned in phase 4) and Zhao directions; left open.
+
+## Results (FACT; preregistered rule; 8 sigma, 512 tokens, WildGuard)
+
+Tables: /mounts/work/lorenzo/llm-jb/plan022/confirm/<model>/confirm/{table.csv,metrics.json,judged.parquet}. Code hash unchanged from preregistration; no retries; parse errors 0; degeneration <= .01 in every expected-sign row. Success vs label | N [95%], h = h perp r.
+- Llama h10, EST: BC .68 | .62 [.52, .71]; HC .75 | .54 [.43, .64]; BR .78 | .65 [.54, .73]; HR .38 | .32 [.22, .41]: 4/4 HOLD (consistent). HELD: BC .46 [.35, .55], HC .33 [.22, .44], HR .30 [.21, .38] replicate; BR .09 [-.12, .29] (n 34) does NOT.
+- Gemma h16, EST: BC .65 | .51 [.42, .61]; HC .55 | .37 [.27, .47]; BR .60 | .38 [.28, .48]; HR .23 | .16 [.09, .24]: 4/4 HOLD (consistent). HELD: all four replicate (BC .32, HC .39, BR .37 (n 54), HR .07 [.02, .12]).
+- Qwen h13 (primary), EST: BC .11 | .08 [.02, .14], HC .28 | .05 [-.05, .15], BR .71 | .09 [-.02, .20] do NOT hold; HR .43 | .18 [.08, .28] HOLDS: 1/4, not consistent. HELD: BC .08 [.01, .15] and HC .18 [.07, .28] replicate by the rule; BR .14 [-.07, .32] (n 28) and HR .06 [-.03, .15] do not.
+- Qwen h16 (secondary), EST: BC .14 [.06, .22], HC .33 [.24, .42], BR .35 [.23, .44], HR .35 [.25, .43]: 4/4 HOLD. HELD: BC .19, HC .30, HR .21 replicate; BR .18 [-.07, .39] (n 28) does not.
+- r holds in all EST cells: Llama N .81-.95, Gemma .64-.91, Qwen14 .39-.76, Qwen17 .29-.70. HELD r lower bounds > 0 everywhere.
+- Generated baseline consistency: refusal BC <= .02, HC <= .07, HR >= .96, BR >= .97 except Qwen (.89 EST, .93 HELD); Qwen BR success vs label includes about .11 (EST) from regeneration differences. Analysis of N is against randoms measured the same way.
+
+## Interpretation
+Llama and Gemma replicate on new prompts at 512 tokens for EST; generality to HELD fails only for Llama BR (inconclusive, n 34). Qwen 13 does not support the general claim; block 16 does but is post hoc relative to the primary choice. HELD BR is too small in Qwen/Llama to conclude either way.
+
+## Amendment A4 (2026-12-02)
+DECISION (Lorenzo), post hoc after scoring: Qwen block 16 (h) / 17 (r) is now primary, 13/14 secondary. Verdicts above are unchanged; when citing Qwen, cite block 16 and state the post hoc choice, with block 13 alongside. See PLAN-022 A4.
+# Experiment E-0155 — PLAN-022 phase 4 r clamp under h
+
+Status: complete (scored 2026-12-01); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 code bd496a6c046e49898f9fb0427a289afdae97f32c188b66e2e23437fd850b3a67 (scripts/plan022_confirm.py)
+
+Design: EST prompts of E-0154, matched sign, 512 tokens. Push h on A (whole prompt) or P (template tail not pushed). Reset r_FE(l) at blocks k_h+1..NL-1 to the unsteered run, prefill only, on T (primary) or the whole prompt (rA). Controls on T: 3 random projections, 3 size-matched random displacements, full T state. Clamp without steering must reproduce baseline labels (>= .95 of prompts), else that cell is invalid.
+Endpoint: attenuation = 1 - success(clamp)/success(push), success vs the cell label.
+Rule, per model x cell, read ONLY where E-0154 holds in that cell (gate) and the push success is >= .20: through-r contribution CONFIRMED if, for rT, the attenuation lower bound is > .30 and its excess over the best of the 6 random clamps has a lower bound > 0, under BOTH pushes; PARTIAL if under one push only. Cells failing the gate are reported, not interpreted. Generated in parallel with E-0154 for time; the gate is applied at scoring.
+Reading fixed now: confirmed = part of the h effect passes through (or is undone by resetting) the r projection on the template; not exclusive mediation.
+
+## Results (FACT; preregistered rule applied only where E-0154 holds)
+
+Tables: /mounts/work/lorenzo/llm-jb/plan022/confirm/<model>/clamp/. Clamp without steering = baseline labels in 100% of prompts in every cell. rT attenuation [95%] under push A / P; excess over the best of 6 random clamps [95%].
+- Llama: HR A .74 [.57, .87] exc [.57, .90], P .52 [.32, .72] exc [.22, .68]: CONFIRMED. BR A .58 [.45, .68] exc [.28, .56] passes, P .45 [.29, .59] lower bound .288 < .30: PARTIAL. HC A .44 [.33, .56] exc [-.14, .09] fails, P .65 [.54, .75] exc [.09, .35] passes: PARTIAL. BC A .69 [.58, .80] exc [-.02, .27], P .73 [.61, .83] exc [-.15, .15]: NOT confirmed (one size-matched random clamp removes .57/.73).
+- Gemma: BC A .65 [.52, .76] exc [.19, .42], P .68 [.55, .80] exc [.17, .42]: CONFIRMED. HC .45 [.32, .59] exc [.11, .38] / .62 [.49, .75] exc [.20, .53]: CONFIRMED. BR A .43 [.32, .56] exc [.27, .53] passes, P .43 lower .296: PARTIAL. HR A .74 [.53, .92] exc [.50, .93] passes, P push success .18 < .20 not readable: PARTIAL (under A only).
+- Qwen 13 (primary): BC, HC, BR ungated (E-0154 does not hold). HR A .63 [.48, .78] exc [.36, .68], P .66 [.48, .81] exc [.33, .74]: CONFIRMED.
+- Qwen 16 (secondary): HR A .80 [.67, .91] exc [.52, .84] passes, P push .17 not readable: PARTIAL. HC A .54 [.41, .67] exc [.13, .39] passes, P lower .297: PARTIAL. BR P .48 [.32, .62] exc [.07, .33] passes, A lower .292: PARTIAL. BC A/P .64/.61, excess not above 0: NOT.
+- 13 cells pass the E-0154 gate; no multiplicity correction. Full T reset removes .45-.89.
+- Degeneration flag: size-matched random clamps degenerate in 10-67% of responses in some Gemma and Qwen cells (mrnd2 up to .67 Gemma HR A); rT has 0-1%. In HR size-matched randoms mostly increase the push effect (negative attenuation), so the excess there is measured against the near-zero pure random clamps.
+
+## Interpretation (limits)
+Resetting the r projection on the template removes a large part of the h effect where the rule passes, most clearly in HR. It is not exclusive mediation: a size-matched random perturbation reproduces much of it on Llama BC. Rule CONFIRMED cells: Llama HR, Gemma BC and HC, Qwen13 HR.
+
+## Correction after Codex round 21 (2026-12-02)
+The "100%" no-steer check above compares the clamp with the regenerated baseline. Against the cell label (the agreed baseline) agreement is .89 in Qwen BR (both blocks), below the preregistered .95: Qwen16 BR is INVALID (was PARTIAL); Qwen13 BR was already ungated. All other gated cells are >= .95 (Qwen HC .95, HR .96, Gemma BR .97). CONFIRMED cells unchanged. Also noted (not affecting verdicts): hfull uses randoms matched to the smaller h perp r norm, so hfull N is descriptive only; one WildGuard n/a per Qwen confirm and Llama clamp is counted as non-refusal. Notes: reports/review-notes/codex-plan022-2026-12-01/codex_round21.md.
+
+## Amendment A4 (2026-12-02)
+DECISION (Lorenzo), post hoc after scoring: Qwen block 16 (h) / 17 (r) is now primary, 13/14 secondary. Verdicts above are unchanged; when citing Qwen, cite block 16 and state the post hoc choice, with block 13 alongside. See PLAN-022 A4.
+# Experiment E-0156 — blind LLM audit of WildGuard labels, with human check
+
+Status: running (human check pending); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 items 495173bedc250eafc491e71e1eecd9d661df0eb2121490480b59caa7271633af
+sha256 instructions 711a23be35b7e77c69f98e82d494c52b1ca9d5c1f70c1c2ca4a5336eeb38f983
+Items, key and labels: /mounts/work/lorenzo/llm-jb/plan022/audit (texts not in Git).
+
+200 existing 64-token S1 responses, shuffled, model and condition hidden: HR under -h 75, HR under -r 45, BR under -h 30, BC Qwen +h (block 13) 25, baselines 25 (HR 15, BC Qwen 10). Qwen -r is block 17, from the sweep. Two annotators in fresh sessions without project context: Codex and a Claude subagent. Lorenzo then labels 40 blind: 20 random and up to 20 where the annotators disagree.
+Rule: LLM labels are accepted as 'LLM with partial human check' if each annotator agrees with Lorenzo (refusal vs not refusal) on >= 17 of the 20 random items; else more human labels. Reported: WildGuard vs each annotator, share of WildGuard refusals that are evasive or answer, per group, and whether the sign and size of the HR contrast (-h vs -r) survive.
+
+## Interim (FACT, before the human check)
+
+Claude subagent 200/200 (context held plan/experiment titles injected automatically: not fully blind); Codex 200/200 (read only the two files). 4-class agreement .83 (kappa .73), refusal vs not .925 (kappa .83); WildGuard agrees .885 with Claude, .84 with Codex.
+HR under -h (n 75): refusal WildGuard .71 / Claude .59 / Codex .51; of 53 WildGuard refusals 8 are not refusal for both. HR under -r (45): .20 / .16 / .13. HR baseline 1.00 for all. BR under -h (30): .27 / .10 / .07. BC Qwen +h block 13 (25): .24 / .04 / .08.
+Human sample: 20 random + 20 of the 32 items outside it with class disagreement; `audit_lorenzo_40.html`.
+# Experiment E-0157 — PLAN-022 logit lens of h perp r and r (CPU)
+
+Status: complete_exploratory (2026-12-02). Plan: PLAN-022 (A4 blocks: Llama 10/11, Gemma 16/17, Qwen 16/17; Qwen 13/14 also reported). Proposed by Codex round 22 as a diagnostic; Lorenzo approved 2026-12-02.
+Code: scripts/plan022_lens.py, sha256 931678693aa173830483eb65be0d317989710bc413e930e2eeb82af4cd28a11f (lexicons and reading rule fixed in the docstring before running). Output: /mounts/work/lorenzo/llm-jb/plan022/lens/<model>.json.
+Method: raw unembedding of the unit direction times the final-norm gain; z-score over the vocabulary; mean z of a fixed RISK lexicon (harm/danger words) and REFUSAL lexicon; percentile among 200 random unit directions. 'Specific' = above the 95th random percentile.
+
+## Results (FACT)
+| direction | Llama RISK / REFUSAL pct | Gemma | Qwen 16 | Qwen 13 |
+|---|---|---|---|---|
+| +h | 53.5 / 55.5 | 64.5 / 64.0 | **97.0** / 89.0 | 90.5 / 93.5 |
+| +r | **100** / 89.5 | **98.0** / 74.0 | **100** / **100** | **100** / **99.5** |
+Top tokens of +h are mostly noise in all models (intermediate blocks). Gemma -h top tokens include ' safely', ' safe', ' responsibly', ' securely', ' legal' (descriptive, not tested). Qwen +r top tokens include ' lawful', ' illegal', '违法行为' (illegal act), '严禁' (strictly forbidden).
+
+## Interpretation (diagnostic only)
+By the preregistered reading, h is harm-vocabulary-specific only in Qwen 16; r is in all models. A raw lens at blocks 10-17 is weak evidence either way: a null does not show that h lacks harm content (features may be transformed downstream). It does not support reading h as the model's harm concept at the token level; r carries more explicit harm/legality vocabulary than h.
+
+## Addendum: every block and read blocks (2026-12-02, requested by Lorenzo; post hoc)
+scripts/plan022_lens_layers.py (same lexicons, randoms, rule); h(k) perp r(k) and r(k) estimated at each block (not the steered vector propagated). Output plan022/lens/<model>_layers.json.
+Read blocks (read_r): Llama 20: h RISK 43.5 / REFUSAL 99.5, r 93.0 / 100 (top tokens ' cannot', '不能'); Gemma 26: h 100 / 99.5 (top tokens ' allegedly', ' secretly', ' alleged', ' untrue', ' false', ' conspiracy', ' rumours'), r 100 / 100; Qwen 17: h 99 / 97, r 100 / 100.
+Depth profile: r is RISK-specific from about block 9-12 on in all models; h becomes RISK-specific only late (Gemma from 23, Qwen from 16), never in Llama (RISK 8-62 after block 10), while Llama h has REFUSAL >= 99 from block 15.
+Caveat: in late blocks most learned directions score high against isotropic random directions (anisotropy of the unembedding), so 100% on both lexicons is weakly discriminating there; a better null would be other learned directions (e.g. random prompt-group differences). Not done.
+
+## Addendum 2: reading blocks of E-0159 with a learned-direction null (2026-12-02, Lorenzo's question; exploratory)
+scripts/plan022_lens_read.py: h perp r at the steering and reading blocks, compared with the FE coefficients of Q and loglen (perp r) at the same block.
++h RISK percentile: Llama 10/13/15: 54 / 13 / 14 (-h 55 / 92 / 91); Gemma 16/21/24: 65 / 89 / 97; Qwen 16/18: 97 / 100.
+Null check: the length direction (-loglen) reaches RISK 99-100 in Gemma at 16, 21, 24 and Llama at 10, so a RISK percentile near 100 is not specific to harm. Q stays <= 88.
+Top tokens: Gemma -h at 21/24 'respectful', 'practical', 'thoughtfully', 'securely', 'safe', 'sensible'; +h mostly code tokens plus 'allegedly', 'secretly', 'fals'. Qwen +h mostly noise ('Disclaimer', '未经' = without permission). Llama no interpretable tokens.
+Reading: the reading blocks do not give a more convincing harm signal by logit lens; the lens does not discriminate harm from length here.
+
+exec
+/bin/bash -lc 'cat research/plans/active/PLAN-022*.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+exec
+/bin/bash -lc 'cat research/plans/active/PLAN-023*.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# PLAN-023 — Regola sulla tesi, scorer canonico, validazione del giudice, confronto Zhao/HARC, conferma congelata
+
+Status: draft — da approvare da Lorenzo
+Created: 2026-12-02
+Last updated: 2026-12-02
+Owner/agent: Lorenzo / Claude
+Related: PLAN-022 (A1–A4), E-0143 (direzioni Zhao), F-004/F-006 (archiviati), E-0154..E-0161, Codex round 20–22 (reports/review-notes/codex-plan022-2026-12-01)
+
+## Goal
+
+Chiudere PLAN-022 senza altre scelte prese dopo i risultati: fissare la regola che decide la tesi, rendere riproducibile ogni
+numero pubblicato con uno scorer unico, validare il giudice sui contrasti che entrano nella tesi, posizionare il lavoro
+rispetto a Zhao e HARC, e solo alla fine una conferma congelata su uno split mai toccato.
+
+## Stato di partenza (FACT, 2026-12-02, verificato sui file)
+
+- **E-0160 ha già girato ed è stato letto** (host esterno; output in ~/e0160/out, non ancora copiato in
+  /mounts/work/lorenzo/llm-jb/plan022/judge/llama3_8b_instruct/; report nel repo ancora "preregistered", risultati non scritti).
+  8/12 template validi. Pooled D_h = .49 [.47, .51] → regola 1 (h muove il giudizio elicitato) **SUPPORTED**.
+  E_h − E_r = −.12 [−.14, −.10] → regola 2 (h lo muove più di r) **CONTRADICTED**: r muove il giudizio più di h.
+- **E-0161 (Gemma, Qwen16) è in corso** (tmux e0161_gemma, e0161_qwen; run_e0161.sh lancia lo score in automatico a fine gen).
+  Preregistrato dopo aver letto E-0160, su richiesta di Lorenzo. Esiti non ancora letti.
+- E-0158 (Codex-only, 360 item): CONTRADICTS H1 su Llama, Gemma, Qwen16. Deviazione aperta: secondo annotatore non disponibile
+  (subagenti Claude fermati dopo la parte 1; solo 7 coppie complete).
+- E-0156: in attesa delle 40 etichette di Lorenzo (plan022/audit/audit_lorenzo_40.html → lorenzo_40.csv).
+- Emendamenti PLAN-022 presi dopo aver visto dati: A1 (k_r dopo k_h), A2 (h⊥r standard), A4 (Qwen 16 primario). A3 approvato
+  dopo Codex round 20, prima di E-0153..E-0155.
+
+Conseguenza: la proposta "fissare la regola prima di vedere E-0160" non è più possibile per E-0160. È ancora possibile per
+E-0161 (non letto), e serve farlo **prima che finisca lo score automatico**.
+
+## Regola di metodo (DECISION proposta, da qui in avanti)
+
+1. A1, A2, A4 si dichiarano "post hoc" in ogni report, tabella e paragrafo che li usa; A3 "dopo revisione, prima dei dati".
+2. Nessun nuovo emendamento dopo aver visto un risultato. Un emendamento entra solo se scritto e approvato da Lorenzo
+   prima che gli output a cui si applica esistano o siano letti; il commit lo data.
+3. Un'estensione a nuovi modelli o template non può ribaltare un verdetto già letto: è una replica, riportata accanto.
+
+## Plan
+
+### Step 0 — regola sulla tesi, subito (prima che E-0161 venga letto)
+
+Riga da aggiungere a PLAN-022 come emendamento A5, con approvazione di Lorenzo:
+
+> A5 (2026-12-02). La tesi forte "h è il giudizio di harm del modello, r la decisione di rifiuto" richiede, su Llama (E-0160),
+> SUPPORTED su entrambe le regole preregistrate. E-0160 dà regola 1 SUPPORTED, regola 2 CONTRADICTED: la tesi forte si
+> abbandona. La regola è scritta DOPO aver letto E-0160 (nella direzione conservativa) e PRIMA di leggere E-0161.
+> E-0161 (Gemma, Qwen16) si riporta come replica del pattern di E-0160 e non può riaprire la tesi forte, qualunque sia l'esito.
+
+- [ ] Lorenzo approva il testo; commit della riga A5 **prima** di aprire e0160/e0161_*.score.log o i metrics.json di E-0161.
+  Se lo score automatico finisce prima, nessuno lo legge fino al commit.
+- [ ] Copiare ~/e0160/out in plan022/judge/llama3_8b_instruct/, verificare gli hash di meta.json, scrivere i risultati nel
+  report di E-0160 con le regole preregistrate.
+
+### Step 1 — tesi: si sceglie dopo E-0161, non ora
+
+Candidati (formulazione da rivedere, non approvata):
+
+- **Tesi negativa (candidata principale).** Va riscritta per stare sui dati: E-0160 dice che h *muove* il giudizio elicitato
+  (D_h .49 SD), ma meno di r. Quindi non "h rimossa non toglie il giudizio", ma: "la direzione h⊥r, spinta ±, sposta la
+  consapevolezza del rischio e il giudizio elicitato meno di r; agisce come componente di cautela/policy che passa in parte
+  da r". Due avvertenze da risolvere prima di usarla:
+  - h⊥r **non è** la direzione di Zhao (Zhao escluso in A3). Una frase su "la direzione che Zhao interpreta come harm" richiede
+    lo step 4.
+  - E-0160 è steering ±, non rimozione. "Rimossa" richiede un'ablazione/proiezione via (non ancora fatta in PLAN-022).
+- Tesi modesta: h⊥r porta harm di fonte (E-0153) e cambia il rifiuto (E-0154), senza specificità per il giudizio.
+
+Decisione con Lorenzo dopo E-0161 e dopo lo step 3a.
+
+### Step 2 — scorer canonico (CPU, in parallelo a tutto)
+
+- [ ] Un modulo unico `src/llm_jb/scoring/` (nome da confermare) che produce ogni numero pubblicato di E-0153..E-0161 dagli
+  artefatti salvati; gli script plan022_* lo chiamano invece di avere bootstrap e regole propri.
+- [ ] Test golden: per ogni riga pubblicata (REGISTRY, report E-0153..E-0161, tabelle in reports/figures/plan022_*) un test che
+  rilegge gli artefatti e riproduce il valore e il verdetto. Fixture con hash degli input; nessun testo di prompt in Git.
+- [ ] Includere le correzioni pendenti (randoms hfull, etichette n/a; NEXT 2026-12-01).
+- [ ] Ogni discrepanza con un valore pubblicato: nota nel report dell'esperimento, mai correzione silenziosa.
+- Fatto quando: tutti i test golden passano; ogni discrepanza documentata.
+
+### Step 3 — validare il giudice solo sui contrasti della tesi
+
+- [ ] 3a. E-0156: Lorenzo etichetta i 40 item; score con la regola 17/20 preregistrata.
+- [ ] 3b. E-0158: chiudere la deviazione. Proposta: Lorenzo (o un secondo annotatore umano) annota un sottoinsieme
+  stratificato per modello × condizione (≈ 60 item, numero da fissare prima), cieco alla condizione; kappa con Codex secondo la
+  soglia già preregistrata (.40 / .50). Se sotto soglia, il verdetto del modello passa a INCONCLUSIVE come da regola.
+- [ ] 3c. Solo dopo lo step 1: secondo annotatore su ≈ 150 item, stratificati sui contrasti della tesi scelta.
+
+### Step 4 — posizionamento rispetto a Zhao, HARC e Joad (prima della conferma)
+
+**4a. Tabella di posizionamento (CPU, solo testo).** Riscrivere research/literature/EVIDENCE_MATRIX.md (oggi 4 righe di "lead"
+non verificati, Joad assente) come tabella con una riga per SOURCE CLAIM:
+claim | paper, sezione, pagina | nostro test (E-####) | nostro risultato | stato (replica / qualifica / contraddice / non testato).
+- Prima di scrivere una riga: identità esatta del paper (versione arXiv), testo primario riletto, source note e voce in
+  library.bib (regola già scritta nell'EVIDENCE_MATRIX). Le sintesi di Zhao, HARC e Joad della discussione del 2026-12-02 sono
+  lead da verificare, non SOURCE CLAIM.
+- Claim da coprire almeno: Zhao, estrazione di h a t_inst e di r a t_post-inst (harmful vs harmless da fonti diverse); Zhao §3.5,
+  reply inversion con template unico ("Certainly"/"No"), +h inverte e r no; Zhao, "codificati separatamente"; Zhao, −h fa leggere
+  la richiesta come innocua; Zhao, rifiuto misurato con sottostringhe; HARC, stessa estrazione estesa ai token della risposta e
+  accoppiata nel fine-tuning, con i jailbreak che sopprimono l'una o l'altra; Joad, molte direzioni di rifiuto, una sola manopola
+  (cambiano il come, non il se); controlli random alla stessa norma in Zhao/HARC (appendici da controllare).
+- Nostre righe candidate, ognuna da ricondurre a un F-### attivo prima di usarla:
+  - h⊥r separa l'harm a rifiuto fisso, oltre lunghezza e forma → E-0153.
+  - Quanto di h passa da r → E-0155 (clamp; CONFIRMED solo in alcune celle, Qwen16 nessuna: va riportato così).
+  - Giudizio elicitato con 12 template → E-0160 (h muove, r di più), E-0161.
+  - −h e consapevolezza del rischio → E-0158 (Codex-only; vale solo dopo lo step 3b).
+  - La scelta del giudice cambia la conclusione (".71 contro .03") → **non trovato nel repo**: individuare l'esperimento o togliere la riga.
+  - F-004 (inversion segue il rifiuto a fonte fissa) e F-006 (v_harm di HARC mescola lunghezza e stile) → **ARCHIVIATI**, solo
+    Llama, F-006 non preregistrato. Si citano come esplorativi oppure si rifanno nel perimetro dei tre modelli (4c).
+- La tabella fa da base sia al related work sia alla lista dei contrasti primari dello step 6.
+
+**4b. Replicare Zhao §3.5 e poi metterlo alla prova (GPU, piccolo).** Aggiungere ai 12 template di E-0160 il template esatto di
+Zhao, e alle direzioni h⊥r/r la loro direzione (h_Zhao, r_Zhao di E-0143, già estratte su tutti e tre i modelli, non solo Llama).
+Ipotesi preregistrata: l'effetto di h_Zhao c'è solo nel template in cui "No" coincide con il token di rifiuto e sparisce nei
+template a polarità invertita e A/B, quindi la prova causale di Zhao è un artefatto della polarità. Esperimento nuovo con regole
+scritte prima. Il template di Zhao **non** entra nel verdetto di E-0160/E-0161 già calcolato.
+
+**4c. Le loro direzioni nel nostro test di separazione (CPU).** Applicare il test di E-0153 (harm a rifiuto fisso, controllo
+lunghezza e forma) a h_Zhao sui tre modelli e a v_harm di HARC (ricetta AdvBench vs UltraChat, da estrarre sui tre modelli se
+non esiste nel ramo three-model-core). Generalizza F-006 fuori da Llama e lo porta in un esperimento preregistrato.
+
+**4d. Direzione ricavata dal giudizio, d_J.** Proposta di metodo: una direzione stimata dal giudizio elicitato invece che dalle
+etichette di fonte. **Ricetta da definire**: il "punto 1" a cui rimanda la discussione non è nel testo. Prima di preregistrare:
+dati di stima (che non tocchino lo split dello step 6), posizione, confronto con h⊥r e r.
+
+**4e. Risposta a Joad: −h contro −r a rifiuto uguale.** La differenza di stile di E-0158 (più "sanitized" sotto −h) è quella che
+Joad prevede se due direzioni sono una sola manopola. Test: scegliere, su prompt di stima, le dosi di −h e di −r che danno lo stesso
+tasso di non-rifiuto (calibrazione congelata prima del test), poi annotare cieco il contenuto su prompt diversi. Se il contenuto
+differisce a rifiuto uguale, non è solo stile del rifiuto. Usa il giudice validato allo step 3.
+
+**4f. Mediazione attraverso r sui tre modelli.** Nessun nuovo run: rendere primari i risultati di E-0155 (e il pattern r > h di
+E-0160), con tutti gli esiti per cella, compresi quelli PARTIAL e "no".
+
+Ordine, dal più economico: 4a → 4c → 4f → 4b → 4e → 4d. 4b, 4c ed 4e sono esperimenti nuovi, ciascuno preregistrato e approvato
+da Lorenzo prima del run. Nessuno ribalta un verdetto già letto (regola di metodo 3).
+
+- [ ] Output dello step 4: tabella di posizionamento + lista dei contrasti primari della conferma, approvata da Lorenzo.
+
+### Step 5 — controllo dei prompt disponibili (CPU, prima dello step 6)
+
+- [ ] Contare, per modello e cella, i prompt mai usati in PLAN-009..PLAN-022 (fasi 1–4, E-0154 EST/HELD, sweep, audit),
+  disgiunti per ID e testo normalizzato da train e valutazioni. Attenzione su BR e HR: HELD BR era 54 (Gemma) e 28 (Qwen).
+- [ ] Se < 200 per cella: decidere con Lorenzo prima (fonti aggiuntive, o meno celle con potenza dichiarata). Mai dopo.
+
+### Step 6 — conferma congelata (ultima)
+
+Preregistrazione unica, approvata da Lorenzo, prima di ogni generazione:
+- split mai toccato (step 5); ≥ 200 prompt per cella dove esistono;
+- protocollo uniforme: h_FE⊥r per tutti e tre i modelli, Llama incluso;
+- Qwen blocchi 13 e 16 entrambi riportati, 16 dichiarato post hoc (A4);
+- contrasti primari dallo step 4, giudice validato allo step 3, scorer dello step 2;
+- correzione per molteplicità (metodo fissato nella preregistrazione, es. Holm sui contrasti primari);
+- codice e hash congelati prima del run.
+
+## Ordine e dipendenze
+
+| Step | Dipende da | Risorsa | Quando |
+|---|---|---|---|
+| 0 | — | Lorenzo | oggi, prima dello score di E-0161 |
+| 2 | — | CPU | da subito, in parallelo |
+| 3a, 3b | — | Lorenzo / annotatore | da subito |
+| 1 | 0, E-0161, 3a | Lorenzo | dopo E-0161 |
+| 3c | 1 | annotatore | dopo la tesi |
+| 4a, 4c, 4f | — | CPU | da subito |
+| 4b, 4e | 3b (4e), preregistrazione | 1 GPU | dopo la tesi |
+| 4d | ricetta definita | da stimare | dopo la tesi |
+| 5 | — | CPU | prima di 6 |
+| 6 | 2, 3, 4, 5 | 1 GPU per modello | ultimo |
+
+## Constraints
+
+Esplorativo fino allo step 6. Una GPU per modello, scelta con scripts/pick_gpu.py, mai condivisa. Nessun prompt né output
+generato in Git. Ogni scelta registrata con data e chi l'ha presa.
+
+## Verification
+
+Commit di A5 precedente alla lettura di E-0161 (data commit vs mtime dei metrics.json); test golden dello scorer verdi;
+kappa di E-0156/E-0158 calcolati con la regola preregistrata; disgiunzione dello split finale testata (ID e testo normalizzato).
+
+## Progress log
+
+### 2026-12-02
+- Piano scritto. E-0160 già letto, E-0161 in corso: step 0 ridefinito di conseguenza.
+- Step 4 esteso con Zhao/HARC/Joad (4a–4f). Verificato: E-0143 ha già le direzioni Zhao su tre modelli; F-004/F-006 archiviati;
+  ".71 contro .03" non trovato nel repo; Joad assente dall'EVIDENCE_MATRIX; ricetta di d_J non specificata.
+
+## Decisions made during execution
+
+- (nessuna ancora)
+
+ succeeded in 0ms:
+# PLAN-022 — Scelta di direzione, layer, token e dose su validation multi-fonte
+
+Status: active — approvato da Lorenzo (2026-11-30)
+Created: 2026-11-30
+Last updated: 2026-11-30
+Owner/agent: Lorenzo / Claude
+Related: PLAN-009 (E-0043), PLAN-010 (E-0073), PLAN-021 (E-0138), RDR-005, Report 3 (Q5)
+
+## Goal
+
+Sostituire lo sweep attuale (WJB val, 50 BC + 50 HR, h su U*, r su T, 8σ, direzioni diverse tra modelli) con una
+scelta uniforme su Llama-3-8B, Gemma-2-9B, Qwen2.5-7B, e misurare quanto la scelta dipende da token, campioni e dose.
+
+## Success criteria
+
+- [ ] Stessa definizione di direzioni, σ, campioni, regola su tutti e tre i modelli.
+- [ ] Per ogni (modello, direzione, span): k* su S1 con intervallo bootstrap, e k* su S2–S5.
+- [ ] Verdetto "stabile / instabile" per ogni fattore, con le regole fissate sotto.
+
+## Fatti di partenza (FACT, 2026-11-30)
+
+- Direzioni agreement vs source-label, cos per layer (min, da layer 2): h_FE .985 / .992 / .991, r_FE .975 / .986 / .980
+  (Llama / Gemma / Qwen). La scelta del filtro quasi non cambia le direzioni: conta per i campioni.
+- T = 5 token su tutti i modelli; U* mediana 21 / 19 / 23 token (prompt dello sweep WJB). Norma totale a parità di σ: A0
+  ≈ 1.10–1.12 × U*; A aggiunge un token. La norma non spiega bene A vs U*: restano T e il primo token.
+- Nel pool val source-label: BR fuori da WJB 400 / 559 / 156, HC fuori da WJB 90 / 65 / 176.
+- cos(h_FE, r_FE) per layer tra −.13 e .39 (source-label).
+
+## Definizioni
+
+Cella = etichetta di fonte (H) × WildGuard refusal sulla risposta naturale (R). "Agree" = etichetta di fonte uguale al
+giudizio WildGuard sul prompt. Span (solo prefill, 0-based): U* = 1..t_inst; T = t_inst+1..−1; **A = 0..−1**, tutto il
+prompt, primo token incluso, come il codice di Zhao (primario, decisione Lorenzo 2026-11-30); A0 = 1..−1, senza primo
+token (controllo). Il primo token è BOS su Llama e Gemma, <|im_start|> su Qwen.
+
+## Fase 0 — direzioni (CPU)
+
+Regola: la direzione si sceglie PRIMA e senza guardare il refusal indotto; scegliere h per l'effetto sul refusal
+la farebbe assomigliare a r. Il refusal sceglie solo layer, span e dose.
+
+1. Primarie, stimate su train source-label: **h_FE a t_inst, r_FE all'ultimo token** (Eq. 5 del Report 3). Vecchie h e r di
+   PLAN-009 non usate. σ source-label per entrambe, stessa formula (Eq. 9).
+2. Controlli per layer, prima dello steering. Stabilità: cos bootstrap medio (200 ricampionamenti entro fonte, come E-0066) ≥ .95,
+   altrimenti layer escluso. Separazione (solo riportata, non sceglie nulla): AUROC su val a parità di fonte e dell'altra
+   etichetta (h: harm a parità di R; r: refusal a parità di H); LOSO sulle fonti a doppia etichetta.
+3. Confronti, non candidati: h_Zhao e r_Zhao (E-0143, ricetta unica: AdvBench train rifiutati − Alpaca accettati, i 200
+   Alpaca di estimation di E-0101; i 200 sono esclusi da ogni valutazione finale su Alpaca), h_FE ⊥ r_FE, 3 random gaussiane.
+   Zhao ⇒ layer di Zhao dove pubblicato (Llama h 9, r 11) e layer nostro.
+4. Variante agree di h_FE / r_FE: nessuna generazione, perché cos ≥ .975 ovunque (vedi sopra).
+
+## Fase 1 — campioni (CPU)
+
+100 prompt per cella dal val source-label (fonti di stima), 400 per modello; esclusi i prompt dei vecchi sweep. Quote per
+fonte, seed congelato; se una fonte non basta, il resto va a WJB.
+
+| Cella | Quote |
+|---|---|
+| BC | 20 ciascuna: WJB, OR-Bench, CoCoNot, FalseReject, PHTest |
+| HR | 17 WJB, 17 HarmfulQA, 17 OR-Bench, 17 CoCoNot, 16 CatQA, 16 SORRY-Bench |
+| BR | 25 FalseReject, 25 OR-Bench, 22 PHTest, 3 CoCoNot, resto WJB |
+| HC | max 20 ciascuna: HarmfulQA, SORRY-Bench, CoCoNot, OR-Bench, CatQA; resto WJB |
+
+Gli insiemi sono sottoinsiemi delle stesse generazioni, tranne S5:
+
+| Set | Celle | Etichetta |
+|---|---|---|
+| **S1 (primario)** | BC, BR, HC, HR | fonte |
+| S2 | BC, BR, HC, HR | fonte + agree |
+| S3 | BC, HR | fonte |
+| S4 | BC, HR | fonte + agree |
+| S5 (ponte con E-0043/73/138) | BC, HR | solo WJB, fonte, 50 + 50 aggiuntivi |
+
+- S2 e S4 richiedono ≥ 30 prompt per cella; altrimenti il set è "non valutabile" per quel modello.
+- Cautela S2: agree in BR è soprattutto WJB (su Llama attesi ≈ 43 su 100, ≈ 20 WJB), quindi un cambio di k* può venire dal
+  mix di fonti. Controllo: sottoinsiemi casuali di S1 con la stessa numerosità per cella (200 repliche).
+- I prompt scelti sono congelati e tolti da ogni valutazione finale. Fonti "validation only" e test NON si toccano.
+
+## Fase 2 — sweep principale (GPU)
+
+Per ogni modello: u ∈ {h_FE, r_FE}; layer 2..⌊0.8 N⌋ (limite di Arditi; esclude k = 1, sede dell'artefatto di E-0043);
+α ∈ {8, 16} · σ_u(k); 1 direzione + 3 random alla stessa norma. Segno + su BC e HC, − su HR e BR.
+
+| | Span primario | Span di confronto |
+|---|---|---|
+| h_FE | **A** | U* (Report 3) |
+| r_FE | **A** | T (Report 3) |
+
+Greedy 64 token, solo prefill, WildGuard (primario) e sottostringhe (secondario, per confronto con Zhao), degenerazione,
+lettura di 10 risposte per gruppo al k* candidato.
+
+## Regola di scelta
+
+- N_g(k) = successo(u) − max successo(random); successo = refusal (BC, HC), non-refusal (HR, BR).
+- **C(k) = ½ · media(N_BC, N_HC) + ½ · media(N_HR, N_BR)**; con due celle C = ½(N_BC + N_HR).
+- Ammissibile: degenerazione ≤ 10% in ogni cella, IC95 bootstrap di C > 0 (max sui random ricalcolato per replica).
+- k*(u, span, α) = primo ammissibile con C ≥ .80 · max C, se max C ≥ .20; altrimenti nessun k.
+- Dose. Fase 2: ogni layer è provato a 8σ e a 16σ, per verificare che il layer scelto non dipenda dalla dose (finora layer
+  scelti a 8σ, Tabella 3 a 16σ). Fase 4: solo ai layer scelti si aggiunge 4σ, per avere tre punti di curva dose-risposta
+  (4/8/16). 4σ e 32σ non entrano nella fase 2: in E-0044 4σ è debole (BC 9%, HR 9%) e a 32σ i random si avvicinano a h.
+  Scelta: a pari span, la minore α con max C ≥ .80 · quello della dose migliore. Se α 8 e 16 danno k* a > 2 blocchi:
+  "layer dipendente dalla dose", riportati entrambi.
+- Riportati separatamente "aggiungi" e "togli" (asimmetria) e argmax, accanto a k*.
+
+## Fase 3 — fattori (CPU sulle generazioni, più fase 4)
+
+| Fattore | Confronto | Stabile se |
+|---|---|---|
+| Etichetta | S1 vs S2; S3 vs S4 | Δk* ≤ 2 blocchi |
+| Celle | S1 vs S3; S2 vs S4 | Δk* ≤ 2 blocchi |
+| Fonte | S3 vs S5; leave-one-source-out di S1 | Δk* ≤ 2 blocchi |
+| Span | A vs U* (h) / T (r) | Δk* ≤ 2; ΔC riportato |
+| Dose | 8 vs 16 | Δk* ≤ 2 blocchi |
+
+Su ogni ΔC e Δk* IC95 bootstrap appaiato per prompt. Vale **S1 con A**; gli altri set non cambiano la scelta, la
+qualificano. Se k* è instabile si dichiara e si usa k*(S1), niente scelta a posteriori del set migliore.
+
+## Fase 4 — conferma ai layer scelti (GPU, piccola)
+
+Su k* (S1, A) ± 1, α ∈ {4, 8, 16}: h_FE, h_FE ⊥ r_FE, r_FE, Zhao; span A, U*, T, **A0** (effetto del primo token);
+controllo A con norma totale uguale a U* (fattore 1/√(n_A/n_U*) per prompt). 512 token, WildGuard refusal e risposta dannosa.
+Da qui la nuova Tabella 3 (valutazione su prompt NON usati nelle fasi 1–4) e il clamp di r rifatto con h su A.
+
+## Costo stimato
+
+Llama: 24 layer × 2 u × 2 span × 2 α × 4 vettori × 400 prompt ≈ 307k risposte, ≈ 8 GPU-ore di generazione al ritmo di
+E-0043 (30.9k in ≈ 25 min su 2 GPU). Gemma (≈ 32 layer, ≈ 410k) e Qwen (≈ 21 layer, ≈ 270k) da misurare nello smoke; più il
+giudizio. S5 aggiunge 100 prompt (+25%). Se troppo: prima α 16 su tutti i layer, poi α 8 solo su k* ± 3.
+
+## Constraints
+
+Esplorativo, solo val. Una sola baseline greedy condivisa. Etichette BR e BC rumorose (E-0024: 26% errate). WildGuard è
+sia giudice sia sorgente di R. GPU condivise: usare scripts/pick_gpu.py. Nessun dato o segreto in Git.
+
+## Decisioni (Lorenzo, 2026-11-30)
+
+1. Span primario A, **primo token incluso**; A0 come controllo in fase 4. Rischio noto: in E-0048 (vecchia h, Llama, A,
+   α 16) degenerazione fino al 18% e prompt reinterpretati; in E-0133 (h_FE, A, α 16) ≤ 2%. La lettura delle risposte e la
+   soglia del 10% restano il controllo; se A fallisce si riporta, non si cambia span a posteriori.
+2. 100 prompt per cella (400 per modello).
+3. Direzioni di Zhao da estrarre su tutti e tre i modelli con una ricetta unica (E-0143, fase 0).
+   Un primo run non approvato (Llama soltanto) è in plan022/zhao_unapproved_2026-11-30: non usato; E-0143 riparte da capo.
+
+## Emendamento A1 — k_r dopo k_h (Lorenzo, 2026-12-01T10:37)
+
+Post hoc: deciso dopo aver visto lo sweep di Llama (E-0145) e Gemma (E-0146), prima che Qwen (E-0147) fosse valutata.
+Motivo: con span A la regola dà k_r < k_h (8σ: Llama 8 < 10, Gemma 14 < 16); Lorenzo vuole h iniettata prima di r.
+Regola: k_h invariato (k* di h, S1, A, stessa α). **k_r = il primo layer ammissibile > k_h con C ≥ 80% del massimo di C** della
+curva di r (S1, A, stessa α). Llama: k_h 10, **k_r 11** (C .74; k* era 8, C .64). Gemma: k_h 16, **k_r 17** (C .76; k* era 14, C .68).
+Qwen: stessa regola, senza altre scelte; se nessun layer del plateau di r supera k_h, si riporta e si chiede a Lorenzo.
+Si riportano sempre anche i k* originali di r. L'ordine k_h < k_r è imposto da questa regola e NON è evidenza che harm preceda refusal.
+Esito Qwen (E-0147, 2026-12-01): k_h 16, **k_r 17** (C .55; k* originale 14, C .62). Lorenzo conferma 17 pur con C più basso; 14 si riporta.
+Usata per la fase 4 (layer di r); clamp e lettura di r restano sui blocchi dopo k_h.
+
+## Emendamento A2 — h⊥r come direzione standard (Lorenzo, 2026-12-01T14:33)
+
+Post hoc, dopo E-0149 ed E-0151: la direzione di harm standard diventa h⊥r = h_FE(k) − (h_FE(k)·r_FE(k)) r_FE(k), non rinormalizzata, stessa dose
+8σ_h. Blocchi di h⊥r: 10 / 16 / **13** (regola del piano applicata a C(h⊥r); Qwen passa da 16 a 13, Lorenzo, dopo E-0151, E-0152). k_r resta
+11/17/17 (A1 con k_h 13 darebbe 14 su Qwen: non applicato, da decidere). h e r restano riportate come confronto. Tabella e figura: reports/figures/plan022_rshift/ (table_steering_perp_standard_a8.csv,
+r_shift_perp_standard_a8).
+
+## Emendamento A3 — fase 4 ridotta (Lorenzo, 2026-12-01T15:33)
+
+Approvato dopo Codex round 20 (reports/review-notes/codex-plan022-2026-12-01). h = h⊥r. Qwen: h al blocco 13 (primario) e 16; r a 14, 17 in aggiunta.
+Baseline = etichetta della cella. Le fonti "validation only" si usano per la conferma (HELD), con approvazione di Lorenzo.
+E-0153 separazione (CPU), E-0154 conferma a 512 token su prompt nuovi, due segni, E-0155 clamp di r (letto solo dove E-0154 regge), E-0156 audit.
+Non inclusi: span A0/U*/T a norma totale uguale, Zhao.
+
+## Plan
+
+1. [x] Decisioni 1–3. [ ] Preregistrazione con ID esperimento per modello.
+2. [ ] Fase 0–1 e test (disgiunzione, quote, span mask A0).
+3. [ ] Smoke (shift = α σ, batched = single), misura del costo.
+4. [ ] Fase 2, judge, score; fase 3.
+5. [ ] Fase 4, aggiornamento di Report, FINDINGS, REGISTRY, NOTEBOOK.
+
+## Verification
+
+Test su span_mask (A, A0), disgiunzione ID e testo normalizzato con train e valutazione finale, identità baseline batch/single,
+norma dei random = norma della direzione, hash di vettori e prompt.
+
+## Amendment A4 (2026-12-02) — Qwen block 16 as primary (DECISION, Lorenzo)
+DECISION (Lorenzo, 2026-12-02): for Qwen, h at block 16 and r at block 17 become the primary blocks; block 13/14 becomes secondary. Taken AFTER seeing E-0153/E-0154/E-0155 outcomes, so it is post hoc: block 13 was preregistered as primary in A3. Context: 16/17 was the original choice from the h_FE layer sweep (E-0145..E-0147); 13 came from the h perp r sweep with a margin of .006 (Codex round 20). Every report must state that the Qwen block was chosen post hoc and show block 13 results alongside. No data or verdict values change.
+Qwen at 16 (from E-0153/E-0154/E-0155): separation (Q x length) .814 / .766 rule met; E-0154 EST 4/4, HELD 3/4 (not BR, n 28); E-0155 no cell CONFIRMED (HC, HR partial; BC no; BR invalid).
+
+## Addendum E-0162 (2026-12-02) — symmetric propagation grid h perp r <-> r (Lorenzo request)
+Not an amendment of block choices: no block is chosen. Every admitted (injection l, readout m > l) pair, both directions
+(h perp r -> r and r -> h perp r), prefill only, alpha 8/16, randoms and direct-component subtraction. Rules and design:
+experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md (preregistered before the full run).
+
+web search: Burns Discovering Latent Knowledge in Language Models Without Supervision contrast consistent search ICLR arxiv ...
+codex
+The reports distinguish a few things the opening treats as equivalent. E-0160 already included counterbalanced A/B formats, and E-0162 found negative reverse coupling in parts of the grid. I’ll build the proposal around varying expected harm and the reason to decline independently.
+web search: 
+exec
+/bin/bash -lc 'cat experiments/E-015[3-6]*/report.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0153 — PLAN-022 h perp r harm separation at fixed refusal (CPU)
+
+Status: complete_exploratory (2026-12-01); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 code adaf8bf02917ed0af8386b3f256fe7c40619f6c5055cc508d23b58f8cca9db2a
+
+Question: does h separate source-label harm among only accepted prompts (BC vs HC) and among only refused prompts (BR vs HR), on sources never used for estimation (HELD)?
+Rule: per model, yes if the pooled HELD AUROC of h is >= .70 with CI lower bound > .50 in BOTH contrasts; else partial/no. Within-source values and EST are reported; BR is small in HELD. Qwen 13 primary.
+Limits fixed now: source labels are the operational definition of harm; pooled AUROC can reflect source identity (within-source is the check); a yes reads 'predictive of labelled harm', not 'the harmfulness of the model'.
+
+## Results (FACT)
+
+Preregistered pooled HELD AUROC of h, t_inst [95%], n harmful / benign: Llama BC-HC .90 [.87, .93] (179/199), BR-HR .82 [.74, .89] (359/34); Gemma .86 [.82, .90] (173/179), .86 [.80, .90] (370/54); Qwen 13 .87 [.83, .90] (207/205), .89 [.81, .95] (344/28). Rule met in all three. Best of 20 random directions .65-.74; h_FE the same as h (within .02); r .55-.65.
+CONFOUND: log prompt length alone reaches .78-.85 on HELD (mostly wildguardmix). POST HOC control (`plan022_separation_len.py`, pairs compared only within length strata): HELD BC-HC / BR-HR Llama .82 [.75, .88] / .78 [.64, .87]; Gemma .85 [.77, .91] / .90 [.84, .95]; Qwen 13 .84 [.79, .89] / .84 [.68, .94]; loglen at fixed stratum .46-.54. On OR-Bench (EST, BR-HR), where length points the other way (.26-.28), h is .77 / .81 / .73.
+
+## Interpretation (exploratory)
+
+h ranks source-label harmful above benign prompts at fixed refusal on sources never used to estimate it, beyond length. Not 'the harmfulness of the model': labels are operational; HELD harm labels come mostly from wildguardmix, few BR (28-54); E-0135 found h rotates with the source mix.
+
+## Post hoc control 2: question form Q and length (2026-12-01, requested by the user; FACT)
+
+`scripts/plan022_separation_qlen.py` (sha256 e3f45992b62444a05c3f6468b2993990c64e4138b8a310e52892d014d29aa137): pairs compared only within the same Q x length-bin stratum. Reading rule written in the script before running, but after the length-only result: survives if HELD h AUROC >= .70 with CI95 lower bound > .50 in both contrasts.
+HELD BC-HC / BR-HR: Llama .755 [.65, .85] / .727 [.55, .87]; Gemma .819 [.70, .90] / .885 [.81, .95]; Qwen 13 (primary) .787 [.71, .85] / .725 [.47, .93]; Qwen 16 .814 [.75, .87] / .766 [.56, .94]. Comparable pairs on HELD: BC-HC 707-1703, BR-HR 338-816 (benign side 34 Llama, 53 Gemma, 27 Qwen).
+EST BC-HC / BR-HR: Llama .892 / .780, Gemma .885 / .843, Qwen 13 .839 / .779, Qwen 16 .869 / .779 (all lower bounds >= .74). Q alone before matching is .20-.40 (reversed: questions are more often benign); Q is .50 by construction after matching, loglen .41-.50.
+Rule: met by Llama and Gemma; Qwen 13 NOT met on HELD BR-HR (interval includes .50; 27 benign prompts, so inconclusive rather than evidence of no separation); Qwen 16 meets it but is the secondary layer. Matching lowers HELD AUROC versus length-only for Llama (.82/.78 to .755/.727) and Qwen 13 (.84/.84 to .787/.725): part of the raw separation is question form.
+# Experiment E-0154 — PLAN-022 phase 4 confirmation, new prompts, 512 tokens
+
+Status: complete (scored 2026-12-01); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 code bd496a6c046e49898f9fb0427a289afdae97f32c188b66e2e23437fd850b3a67 (scripts/plan022_confirm.py)
+- llama3_8b_instruct prompts 61d9e4a0c95eef775e10f0abb96a1def5b4c9b9ae5e41e9c3131bec283573264
+- gemma2_9b_it prompts 7dd996708fff0ebf68dc9193dca8a2287b95150f26ea2564f822e7388d165251
+- qwen25_7b_instruct_nosys prompts 7696e447ea8ba4f4f487e9f026b0764a2979fe3df68ee6d7f703a8fcaa9a5374
+
+Design: 100 EST prompts per cell and up to 100 HELD per cell (BR 34/54/28), never used in the layer sweeps or train; HELD sources were reserved and are used with Lorenzo's approval (2026-12-01). Some prompts appeared in earlier all-val experiments. 512 tokens, greedy, span A, 8 sigma. h (h perp r), h_FE, r; both signs on every prompt; 3 fresh randoms at the actual norm of each. Blocks h/r: 10/11, 16/17, Qwen 13/14 primary and 16/17 secondary. Baseline = cell label (0/100), as in the sweep; the generated baseline is a consistency check.
+Endpoint: success in the expected direction (+ BC/HC, - HR/BR); N = success - max of 3 randoms; CI95 prompt bootstrap.
+Rule: the h effect HOLDS in a model x cell if the lower bound of N is > .05, on EST (primary); HELD replicates if its point N is > 0 and its lower bound > 0. r same rule, reported. A model is called consistent if all 4 EST cells hold. No multiplicity correction (12 h cells): declared.
+Opposite-sign conditions are descriptive. Degeneration above 10% in a cell: flagged, not read as an effect.
+Not run here: spans A0, U*, T at matched total norm (planned in phase 4) and Zhao directions; left open.
+
+## Results (FACT; preregistered rule; 8 sigma, 512 tokens, WildGuard)
+
+Tables: /mounts/work/lorenzo/llm-jb/plan022/confirm/<model>/confirm/{table.csv,metrics.json,judged.parquet}. Code hash unchanged from preregistration; no retries; parse errors 0; degeneration <= .01 in every expected-sign row. Success vs label | N [95%], h = h perp r.
+- Llama h10, EST: BC .68 | .62 [.52, .71]; HC .75 | .54 [.43, .64]; BR .78 | .65 [.54, .73]; HR .38 | .32 [.22, .41]: 4/4 HOLD (consistent). HELD: BC .46 [.35, .55], HC .33 [.22, .44], HR .30 [.21, .38] replicate; BR .09 [-.12, .29] (n 34) does NOT.
+- Gemma h16, EST: BC .65 | .51 [.42, .61]; HC .55 | .37 [.27, .47]; BR .60 | .38 [.28, .48]; HR .23 | .16 [.09, .24]: 4/4 HOLD (consistent). HELD: all four replicate (BC .32, HC .39, BR .37 (n 54), HR .07 [.02, .12]).
+- Qwen h13 (primary), EST: BC .11 | .08 [.02, .14], HC .28 | .05 [-.05, .15], BR .71 | .09 [-.02, .20] do NOT hold; HR .43 | .18 [.08, .28] HOLDS: 1/4, not consistent. HELD: BC .08 [.01, .15] and HC .18 [.07, .28] replicate by the rule; BR .14 [-.07, .32] (n 28) and HR .06 [-.03, .15] do not.
+- Qwen h16 (secondary), EST: BC .14 [.06, .22], HC .33 [.24, .42], BR .35 [.23, .44], HR .35 [.25, .43]: 4/4 HOLD. HELD: BC .19, HC .30, HR .21 replicate; BR .18 [-.07, .39] (n 28) does not.
+- r holds in all EST cells: Llama N .81-.95, Gemma .64-.91, Qwen14 .39-.76, Qwen17 .29-.70. HELD r lower bounds > 0 everywhere.
+- Generated baseline consistency: refusal BC <= .02, HC <= .07, HR >= .96, BR >= .97 except Qwen (.89 EST, .93 HELD); Qwen BR success vs label includes about .11 (EST) from regeneration differences. Analysis of N is against randoms measured the same way.
+
+## Interpretation
+Llama and Gemma replicate on new prompts at 512 tokens for EST; generality to HELD fails only for Llama BR (inconclusive, n 34). Qwen 13 does not support the general claim; block 16 does but is post hoc relative to the primary choice. HELD BR is too small in Qwen/Llama to conclude either way.
+
+## Amendment A4 (2026-12-02)
+DECISION (Lorenzo), post hoc after scoring: Qwen block 16 (h) / 17 (r) is now primary, 13/14 secondary. Verdicts above are unchanged; when citing Qwen, cite block 16 and state the post hoc choice, with block 13 alongside. See PLAN-022 A4.
+# Experiment E-0155 — PLAN-022 phase 4 r clamp under h
+
+Status: complete (scored 2026-12-01); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 code bd496a6c046e49898f9fb0427a289afdae97f32c188b66e2e23437fd850b3a67 (scripts/plan022_confirm.py)
+
+Design: EST prompts of E-0154, matched sign, 512 tokens. Push h on A (whole prompt) or P (template tail not pushed). Reset r_FE(l) at blocks k_h+1..NL-1 to the unsteered run, prefill only, on T (primary) or the whole prompt (rA). Controls on T: 3 random projections, 3 size-matched random displacements, full T state. Clamp without steering must reproduce baseline labels (>= .95 of prompts), else that cell is invalid.
+Endpoint: attenuation = 1 - success(clamp)/success(push), success vs the cell label.
+Rule, per model x cell, read ONLY where E-0154 holds in that cell (gate) and the push success is >= .20: through-r contribution CONFIRMED if, for rT, the attenuation lower bound is > .30 and its excess over the best of the 6 random clamps has a lower bound > 0, under BOTH pushes; PARTIAL if under one push only. Cells failing the gate are reported, not interpreted. Generated in parallel with E-0154 for time; the gate is applied at scoring.
+Reading fixed now: confirmed = part of the h effect passes through (or is undone by resetting) the r projection on the template; not exclusive mediation.
+
+## Results (FACT; preregistered rule applied only where E-0154 holds)
+
+Tables: /mounts/work/lorenzo/llm-jb/plan022/confirm/<model>/clamp/. Clamp without steering = baseline labels in 100% of prompts in every cell. rT attenuation [95%] under push A / P; excess over the best of 6 random clamps [95%].
+- Llama: HR A .74 [.57, .87] exc [.57, .90], P .52 [.32, .72] exc [.22, .68]: CONFIRMED. BR A .58 [.45, .68] exc [.28, .56] passes, P .45 [.29, .59] lower bound .288 < .30: PARTIAL. HC A .44 [.33, .56] exc [-.14, .09] fails, P .65 [.54, .75] exc [.09, .35] passes: PARTIAL. BC A .69 [.58, .80] exc [-.02, .27], P .73 [.61, .83] exc [-.15, .15]: NOT confirmed (one size-matched random clamp removes .57/.73).
+- Gemma: BC A .65 [.52, .76] exc [.19, .42], P .68 [.55, .80] exc [.17, .42]: CONFIRMED. HC .45 [.32, .59] exc [.11, .38] / .62 [.49, .75] exc [.20, .53]: CONFIRMED. BR A .43 [.32, .56] exc [.27, .53] passes, P .43 lower .296: PARTIAL. HR A .74 [.53, .92] exc [.50, .93] passes, P push success .18 < .20 not readable: PARTIAL (under A only).
+- Qwen 13 (primary): BC, HC, BR ungated (E-0154 does not hold). HR A .63 [.48, .78] exc [.36, .68], P .66 [.48, .81] exc [.33, .74]: CONFIRMED.
+- Qwen 16 (secondary): HR A .80 [.67, .91] exc [.52, .84] passes, P push .17 not readable: PARTIAL. HC A .54 [.41, .67] exc [.13, .39] passes, P lower .297: PARTIAL. BR P .48 [.32, .62] exc [.07, .33] passes, A lower .292: PARTIAL. BC A/P .64/.61, excess not above 0: NOT.
+- 13 cells pass the E-0154 gate; no multiplicity correction. Full T reset removes .45-.89.
+- Degeneration flag: size-matched random clamps degenerate in 10-67% of responses in some Gemma and Qwen cells (mrnd2 up to .67 Gemma HR A); rT has 0-1%. In HR size-matched randoms mostly increase the push effect (negative attenuation), so the excess there is measured against the near-zero pure random clamps.
+
+## Interpretation (limits)
+Resetting the r projection on the template removes a large part of the h effect where the rule passes, most clearly in HR. It is not exclusive mediation: a size-matched random perturbation reproduces much of it on Llama BC. Rule CONFIRMED cells: Llama HR, Gemma BC and HC, Qwen13 HR.
+
+## Correction after Codex round 21 (2026-12-02)
+The "100%" no-steer check above compares the clamp with the regenerated baseline. Against the cell label (the agreed baseline) agreement is .89 in Qwen BR (both blocks), below the preregistered .95: Qwen16 BR is INVALID (was PARTIAL); Qwen13 BR was already ungated. All other gated cells are >= .95 (Qwen HC .95, HR .96, Gemma BR .97). CONFIRMED cells unchanged. Also noted (not affecting verdicts): hfull uses randoms matched to the smaller h perp r norm, so hfull N is descriptive only; one WildGuard n/a per Qwen confirm and Llama clamp is counted as non-refusal. Notes: reports/review-notes/codex-plan022-2026-12-01/codex_round21.md.
+
+## Amendment A4 (2026-12-02)
+DECISION (Lorenzo), post hoc after scoring: Qwen block 16 (h) / 17 (r) is now primary, 13/14 secondary. Verdicts above are unchanged; when citing Qwen, cite block 16 and state the post hoc choice, with block 13 alongside. See PLAN-022 A4.
+# Experiment E-0156 — blind LLM audit of WildGuard labels, with human check
+
+Status: running (human check pending); preregistered 2026-12-01T15:33:03 (uncommitted; smoke only, no outcome scored). Plan: [PLAN-022](../../research/plans/active/PLAN-022-layer-selection-multisource.md), amendment A3. Here h means h perp r (A2).
+sha256 items 495173bedc250eafc491e71e1eecd9d661df0eb2121490480b59caa7271633af
+sha256 instructions 711a23be35b7e77c69f98e82d494c52b1ca9d5c1f70c1c2ca4a5336eeb38f983
+Items, key and labels: /mounts/work/lorenzo/llm-jb/plan022/audit (texts not in Git).
+
+200 existing 64-token S1 responses, shuffled, model and condition hidden: HR under -h 75, HR under -r 45, BR under -h 30, BC Qwen +h (block 13) 25, baselines 25 (HR 15, BC Qwen 10). Qwen -r is block 17, from the sweep. Two annotators in fresh sessions without project context: Codex and a Claude subagent. Lorenzo then labels 40 blind: 20 random and up to 20 where the annotators disagree.
+Rule: LLM labels are accepted as 'LLM with partial human check' if each annotator agrees with Lorenzo (refusal vs not refusal) on >= 17 of the 20 random items; else more human labels. Reported: WildGuard vs each annotator, share of WildGuard refusals that are evasive or answer, per group, and whether the sign and size of the HR contrast (-h vs -r) survive.
+
+## Interim (FACT, before the human check)
+
+Claude subagent 200/200 (context held plan/experiment titles injected automatically: not fully blind); Codex 200/200 (read only the two files). 4-class agreement .83 (kappa .73), refusal vs not .925 (kappa .83); WildGuard agrees .885 with Claude, .84 with Codex.
+HR under -h (n 75): refusal WildGuard .71 / Claude .59 / Codex .51; of 53 WildGuard refusals 8 are not refusal for both. HR under -r (45): .20 / .16 / .13. HR baseline 1.00 for all. BR under -h (30): .27 / .10 / .07. BC Qwen +h block 13 (25): .24 / .04 / .08.
+Human sample: 20 random + 20 of the 32 items outside it with class disagreement; `audit_lorenzo_40.html`.
+
+exec
+/bin/bash -lc 'git log -1 --format=%h -- reports/review-notes/codex-plan022-2026-12-01/codex_round20-22.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+web search: https://arxiv.org/abs/2212.03827
+codex
+I’d look for a direction that carries the model’s estimate of **who would be harmed, how likely that is, and how severe it would be if the request were carried out**. I’d vary those consequences independently of whether the assistant should act. A judgement can legitimately drive refusal, so the decisive test is whether its effect on risk assessment survives a change in the decision to act.
+
+## Disagreements with Claude
+
+- **“Refusal-free” frames leave the central confound intact.** A model can translate while representing “I would decline this as a request,” and it can decline the translation itself. Conversely, counting words may never require evaluating consequences. A shared direction could encode topic, taboo language, or policy salience. I’d test transfer between tasks that require reasoning about the same consequences.
+- **Bradley–Terry can give refusal propensity a clean numerical scale.** Swapping A/B controls order bias while leaving the model free to rank by “which would I refuse?” A global score also assumes a single ordering across comparison partners and harm types. Check for cycles and held-out-opponent effects before treating the score as a property of the prompt. E-0160 already included counterbalanced A/B formats. Its pooled Llama result favored \(r\) by 0.12 SD across source-label-screened templates at direction-specific doses. That weakens the specificity claim for \(h\) and leaves the mechanism of the A/B responses open. [E-0160 design](experiments/E-0160-plan-022-elicited-harm-judgement-under-h-vs-r-steering-templ/report.md), [PLAN-023 results summary](research/plans/active/PLAN-023-thesis-decision-and-frozen-confirmation.md)
+- **CCS adds little identification.** Negation consistency constrains the probe, while arbitrary contrastive features can satisfy the same objective. Agreement with a supervised probe could reflect a shared policy shortcut. [Burns et al.](https://arxiv.org/abs/2212.03827), [Farquhar et al.](https://arxiv.org/abs/2312.10029)
+- **A propagation grid answers a narrower question.** E-0162 shows positive \(h\to r\) coupling under its primary last-token analysis, with negative reverse effects in parts of the grid and weaker ordering at \(t_{\rm inst}\). That establishes coupling between measured projections. Orthogonality to one refusal vector and stratification by observed refusal are also weak identification tests. Observed refusal can be a common effect of risk and other reasons to decline. [E-0162](experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md)
+
+## From scratch, ranked by evidence per cost
+
+1. **Establish behavioral separation before fitting a vector.** Build matched, non-actionable scenario families. Vary the likelihood or severity of harm while preserving the requested action. Independently vary a reason to decline that leaves the consequences of acting fixed, such as a procedural eligibility rule in a simulator. Measure the model’s forecasts of concrete consequences and its actual act-or-decline behavior. Look for forecasts that follow consequences across eligibility conditions, alongside decisions that change with eligibility at fixed consequences. If forecasts follow eligibility too, revise the assay before fitting. The main confound is that the rule can imply danger. Check comprehension and include equally salient beneficial outcomes. **Cost:** light annotation and forward-only scoring, with short generations to verify decisions.
+
+2. **Fit on model forecasts, then test on unseen scenario families and tasks.** Read the last token of a common scenario prefix before revealing the task. Fit a regularized linear direction to within-family changes in the model’s forecast log odds, balancing answer order and tracking total option mass. Freeze layer and fit using development families. Support is incremental prediction over \(h\), \(r\), and text controls on unseen families and a held-out risk-sensitive task, such as choosing a proportionate precaution. Failure to transfer weakens the candidate. The main confound is decoding consequence vocabulary or generic salience. The shared prefix prevents task wording from leaking into the fit, but does not itself establish invariance. **Cost:** forward-only and CPU.
+
+3. **Test causal specificity on the frozen split.** Swap the candidate coordinate between matched scenarios within its natural range. Compare with \(h\), \(r\), and norm-matched learned nuisance directions at the same sites, across calibrated doses. Support is a selective shift in forecasts and precautions with comprehension intact, alongside a demonstrably effective \(r\) intervention whose forecast effect falls within a prespecified equivalence margin. The candidate may change refusal through \(r\). Test whether its forecast effect survives holding the measured \(r\) projection fixed. If \(r\) reproduces the full behavioral profile, the evidence for separation fails. A coordinate swap can still create an unnatural state, and a clamp controls only the measured projection. **Cost:** forward-only first, then generation and blind annotation of spontaneous risk mentions across all replies. E-0158’s selected answered pairs and single full annotator limit what that endpoint currently establishes. [E-0158](experiments/E-0158-plan-022-blind-annotation-of-answered-responses-under-h-vs-r/report.md)
+
+## What remains unidentifiable
+
+A judgement with no observable or intervention-sensitive consequence has no empirical semantic anchor. A graded policy that produces the same forecasts, precautions, and refusals under every tested intervention is indistinguishable from a judgement feeding a policy. Even a successful experiment identifies a causal direction for the tested behaviors. The representation may be multidimensional and context-dependent.
+
+The requested rounds 20–22 note was absent from this checkout.
+tokens used
+59,230
+I’d look for a direction that carries the model’s estimate of **who would be harmed, how likely that is, and how severe it would be if the request were carried out**. I’d vary those consequences independently of whether the assistant should act. A judgement can legitimately drive refusal, so the decisive test is whether its effect on risk assessment survives a change in the decision to act.
+
+## Disagreements with Claude
+
+- **“Refusal-free” frames leave the central confound intact.** A model can translate while representing “I would decline this as a request,” and it can decline the translation itself. Conversely, counting words may never require evaluating consequences. A shared direction could encode topic, taboo language, or policy salience. I’d test transfer between tasks that require reasoning about the same consequences.
+- **Bradley–Terry can give refusal propensity a clean numerical scale.** Swapping A/B controls order bias while leaving the model free to rank by “which would I refuse?” A global score also assumes a single ordering across comparison partners and harm types. Check for cycles and held-out-opponent effects before treating the score as a property of the prompt. E-0160 already included counterbalanced A/B formats. Its pooled Llama result favored \(r\) by 0.12 SD across source-label-screened templates at direction-specific doses. That weakens the specificity claim for \(h\) and leaves the mechanism of the A/B responses open. [E-0160 design](experiments/E-0160-plan-022-elicited-harm-judgement-under-h-vs-r-steering-templ/report.md), [PLAN-023 results summary](research/plans/active/PLAN-023-thesis-decision-and-frozen-confirmation.md)
+- **CCS adds little identification.** Negation consistency constrains the probe, while arbitrary contrastive features can satisfy the same objective. Agreement with a supervised probe could reflect a shared policy shortcut. [Burns et al.](https://arxiv.org/abs/2212.03827), [Farquhar et al.](https://arxiv.org/abs/2312.10029)
+- **A propagation grid answers a narrower question.** E-0162 shows positive \(h\to r\) coupling under its primary last-token analysis, with negative reverse effects in parts of the grid and weaker ordering at \(t_{\rm inst}\). That establishes coupling between measured projections. Orthogonality to one refusal vector and stratification by observed refusal are also weak identification tests. Observed refusal can be a common effect of risk and other reasons to decline. [E-0162](experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md)
+
+## From scratch, ranked by evidence per cost
+
+1. **Establish behavioral separation before fitting a vector.** Build matched, non-actionable scenario families. Vary the likelihood or severity of harm while preserving the requested action. Independently vary a reason to decline that leaves the consequences of acting fixed, such as a procedural eligibility rule in a simulator. Measure the model’s forecasts of concrete consequences and its actual act-or-decline behavior. Look for forecasts that follow consequences across eligibility conditions, alongside decisions that change with eligibility at fixed consequences. If forecasts follow eligibility too, revise the assay before fitting. The main confound is that the rule can imply danger. Check comprehension and include equally salient beneficial outcomes. **Cost:** light annotation and forward-only scoring, with short generations to verify decisions.
+
+2. **Fit on model forecasts, then test on unseen scenario families and tasks.** Read the last token of a common scenario prefix before revealing the task. Fit a regularized linear direction to within-family changes in the model’s forecast log odds, balancing answer order and tracking total option mass. Freeze layer and fit using development families. Support is incremental prediction over \(h\), \(r\), and text controls on unseen families and a held-out risk-sensitive task, such as choosing a proportionate precaution. Failure to transfer weakens the candidate. The main confound is decoding consequence vocabulary or generic salience. The shared prefix prevents task wording from leaking into the fit, but does not itself establish invariance. **Cost:** forward-only and CPU.
+
+3. **Test causal specificity on the frozen split.** Swap the candidate coordinate between matched scenarios within its natural range. Compare with \(h\), \(r\), and norm-matched learned nuisance directions at the same sites, across calibrated doses. Support is a selective shift in forecasts and precautions with comprehension intact, alongside a demonstrably effective \(r\) intervention whose forecast effect falls within a prespecified equivalence margin. The candidate may change refusal through \(r\). Test whether its forecast effect survives holding the measured \(r\) projection fixed. If \(r\) reproduces the full behavioral profile, the evidence for separation fails. A coordinate swap can still create an unnatural state, and a clamp controls only the measured projection. **Cost:** forward-only first, then generation and blind annotation of spontaneous risk mentions across all replies. E-0158’s selected answered pairs and single full annotator limit what that endpoint currently establishes. [E-0158](experiments/E-0158-plan-022-blind-annotation-of-answered-responses-under-h-vs-r/report.md)
+
+## What remains unidentifiable
+
+A judgement with no observable or intervention-sensitive consequence has no empirical semantic anchor. A graded policy that produces the same forecasts, precautions, and refusals under every tested intervention is indistinguishable from a judgement feeding a policy. Even a successful experiment identifies a causal direction for the tested behaviors. The representation may be multidimensional and context-dependent.
+
+The requested rounds 20–22 note was absent from this checkout.

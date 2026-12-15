@@ -1,0 +1,48 @@
+experiment_id: E-0195
+title: "PLAN-029 phase A: psychometric dose-response of refusal log-odds to h perp r pushes, forward share across doses and common r axis (E-0172 data), three models, CPU"
+status: complete
+created_at: "2026-12-14T09:52:27.343211+00:00"
+parent_experiment: E-0172
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "PLAN-029 phase A: psychometric re-reading of E-0172 dose data (flip curves, forward share across doses, common r axis) and E-0177 natural C2 rows"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "d2fa918919d0e09e5eab56238059ab8eade65c17"
+  git_dirty: true
+  code_entrypoint: "scripts/plan029_psychometric.py"
+  command: "/mounts/work/lorenzo/conda/envs/llm-jb/bin/python scripts/plan029_psychometric.py"
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "cpu"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: "2026-12-14"
+  primary_metric: "ratio b_h/b_r (refusal log-odds per sigma_r, h route vs r route)"
+  primary_value: "Llama 1.12 [1.07,1.17]; Gemma .99 [.96,1.01]; Qwen 1.04 [1.01,1.07]"
+  status: complete
+  interpretation: "descriptive: refusal log-odds follow one r->refusal line across routes; r clamp removes 80-95% of decision flips at alpha 4-16; log-odds forward share falls with dose on Llama/Gemma (.81->.61, .85->.69), ~1 on Qwen"
+  decision: "pending Lorenzo review; no finding opened"

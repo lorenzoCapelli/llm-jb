@@ -1,0 +1,30 @@
+## 1. What “unidirectional” requires
+
+**Interpretation.** Define the claim over specified checkpoints, layer windows, token positions, doses and prompt families. Show that manipulating \(h_\perp\) changes downstream \(r\), that manipulating \(r\) changes actual refusal, and that an early \(r\) reset selectively attenuates the \(h_\perp\)-induced refusal effect against matched controls. For literal directionality, a symmetric \(r\) intervention must put the reverse effect inside a prespecified, practically negligible interval in both signs. Use prompt-family confidence intervals on untouched data. A partial pathway requires \(r\) to carry some of the induced effect. A claim about the sole natural pathway additionally requires selective ablation and rescue during ordinary inference.
+
+**Verified facts.** In Llama/Gemma/Qwen order, E-0162’s primary last-token grid gives median forward effects of +.29/+.56/+.66 SD and reverse effects of −.43/−.54/−.45 SD. Reverse decreases beat all three controls in 76/210, 305/378 and 45/91 pairs. The 12/16/1 CONTRARY pairs have positive reverse effects with a positive lower bound and \(B\ge A\). E-0170 reconstructs raw \(h\) from the same projections. Raw \(h\) rose above every control in 147/210, 332/378 and 83/91 pairs because its shared \(r\) component outweighed the decrease in \(h_\perp\). The report’s correction withdraws the original artefact interpretation. [E-0162](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0162-plan-022-symmetric-h-perp-r-and-r-propagation-grid-three-mod/report.md:63) · [E-0170](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0170-plan-022-post-hoc-fixed-raw-h-fe-readout-of-the-e-0162-r-pus/report.md:49)
+
+**Interpretation.** A negative reverse effect is reverse causation on the measured coordinate. “\(r\) leaves \(h\) unchanged” and “\(r\) never raises \(h_\perp\)” are contradicted. “One-way for refusal” is defensible only as scoped behavioural equivalence. Today, say **“little reverse behavioural mediation at the tested start blocks.”** The near-zero estimates do not establish equivalence, and the early-block result measures prefix odds.
+
+## 2. Gap table
+
+W = workshop, M = literal main-conference claim. Costs use documented workloads. Untimed CPU and GPU jobs need a pilot for day estimates.
+
+| Requirement | Status and verified evidence | What closes it | Cost and critical path |
+|---|---|---|---|
+| Harm construct | **PARTIAL.** Qwen’s primary form/length-matched refused-stratum AUROC was .725 [.47,.93]. [E-0153](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0153-plan-022-h-perp-r-harm-separation-at-fixed-refusal-on-held-o/report.md:19) | WP6 matched prediction. WP-C learned comparator if claiming harm specificity. | CPU for scoring, GPU for comparator, independent harm labels for broader semantics. **W/M** |
+| Forward causal effects | **MET** under tested interventions. E-0162 forward effects above. Direct \(r\) pushes shift judged refusal by .94/.87/.76 on the aligned scale. [E-0168](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0168-plan-022-behavioural-check-at-512-tokens-of-mediation-revers/report.md:51) | WP6 confirms on fresh families. | E-0162 grid used ≈0.06 GPU-days, derived from reported finish times. **W/M** |
+| Forward mediation | **PARTIAL.** E-0168 clamp attenuates 56/57/66%. In Llama BC, an E-0155 random clamp attenuates .73 under the template push. [E-0155](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0155-plan-022-phase-4-r-clamp-under-h-perp-r-three-models/report.md:11) | WP-B/WP6. Early reset, reset-alone and displacement/output-matched controls. Blindly distinguish refusal, deflection, fulfilment and malformed replies. | E-0168 reference workload is 18,000 generations. WP-B specifies 40 audit labels plus a targeted sample of unfixed size. **W/M** |
+| Reverse equivalence | **CONTRADICTED** for literal absence on the measured coordinates. **PARTIAL** for negligible behavioural mediation. E-0168 gives −1/+1/0% at blocks 11/16/16. Early prefix odds give 7/5/7%, H2 PARTIAL throughout. [E-0169](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0169-plan-022-early-blocks-and-windowed-necessity-profile-of-h-pe/report.md:56) | New symmetric equivalence test with independently fitted harm readout and early-block blinded generations. A persistent reverse effect defeats the literal claim. | GPU pilot plus blinded labels. **M** |
+| Natural necessity and scope | **PARTIAL.** E-0168 mean ablation of \(h_\perp\) reduces refusal 8–11 pp, below criterion. E-0162 request-token ordering at 8σ is inconclusive on Gemma/Qwen. | WP6 low-dose, equal-norm confirmation. For a natural mechanism, add request-only and matched donor ablation/rescue across depth and checkpoints. | GPU pilot plus shared behavioural labels. **M**, with bounded WP6 scope for **W** |
+| Fresh confirmation and provenance | **MISSING.** E-0168 used 400 validation prompts. The claim ledger stops at P-007. [Claim ledger](/mounts/Users/cisintern/lorenzo/repos/llm-jb/paper/CLAIMS.md) | WP-S → WP6, with WP-R/WP7 evidence linkage. | CPU inventory and audit, shared WP6 GPU runs. **W/M** |
+
+## 3. Distance
+
+**Planning estimate, conditional on GPU access.** Workshop: **2–4 weeks** if WP-S finds enough untouched families and the targeted labels and frozen contrasts agree. Literal main-conference headline: **no credible completion date**. A **4–12 week** programme could test a scoped asymmetry claim. The likeliest failure is reverse equivalence on Gemma, where decreases already beat every control in 305/378 pairs. [PLAN-024](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/plans/active/PLAN-024-publication-closeout.md)
+
+## 4. Recommended headline
+
+**Steering a harm-predictive direction orthogonal to refusal recruits a downstream refusal direction.**
+
+After WP-B/WP6 confirm: “Across three checkpoints, restoring the downstream refusal direction partially attenuated steering-induced refusal, while restoring the harm-predictive direction had little effect on refusal induced by direct refusal steering at the tested blocks.”

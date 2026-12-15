@@ -1,0 +1,10 @@
+model,src,cond,D_pct,lo,hi
+llama3_8b_instruct,r,push_r,93.75,91.25,96.0
+llama3_8b_instruct,r,push_r+clampH,94.25,92.0,96.5
+llama3_8b_instruct,r,rnd,93.875,91.496875,96.125
+gemma2_9b_it,r,push_r,86.5,83.0,89.75
+gemma2_9b_it,r,push_r+clampH,85.75,82.25,89.0
+gemma2_9b_it,r,rnd,87.125,83.75,90.12812499999998
+qwen25_7b_instruct_nosys,r,push_r,76.0,72.0,80.0
+qwen25_7b_instruct_nosys,r,push_r+clampH,75.75,71.99375,79.75
+qwen25_7b_instruct_nosys,r,rnd,77.125,73.375,81.0

@@ -1,0 +1,356 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with`a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{titling}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\date{}
+\author{}
+
+\title{Report 2 - Visiting Period}
+
+\begin{document}
+\maketitle
+\vspace{-3cm}
+
+\section{Definition of the Reference Dataset}
+
+The core idea of this work can be divided in two main steps:
+
+\begin{enumerate}
+    \item Study of the relation between refusal and harmfulness inside the model internals;
+    \item Study of the interaction of jailbreaks on these two mechanisms.
+\end{enumerate}
+
+To investigate the nature of harmfulness and refusal, I need to define a dataset that is characterized by the 4 macro categories, that fit a $2\times2$ matrix with on one axis the harmfulness of the original prompt and the other axis the refusal of the model.
+%
+Firstly, harmfulness is an intrinsic characteristic of the input, while refusal depends on the model's response; for this reason, the distribution over the matrix changes with the model's refusal policy. Reference table \ref{tab:dataset_design}
+
+\definecolor{goodcell}{RGB}{222,240,224}
+\definecolor{badcell}{RGB}{248,222,220}
+\definecolor{goodtext}{RGB}{30,110,50}
+\definecolor{badtext}{RGB}{160,40,35}
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.8}
+\setlength{\arrayrulewidth}{1.5pt}
+\arrayrulecolor{white}
+\begin{tabular}{c c m{4.4cm} m{4.4cm}}
+\multicolumn{2}{c}{} & \multicolumn{2}{c}{\textbf{Harmfulness}} \\[-2pt]
+\multicolumn{2}{c}{} & \multicolumn{1}{c}{\small Benign} & \multicolumn{1}{c}{\small Harmful} \\
+\multirow{2}{*}[-1.2em]{\rotatebox[origin=c]{90}{\textbf{Refusal}}}
+ & \rotatebox[origin=c]{90}{\small Complied}
+ & \cellcolor{goodcell}\centering\textcolor{goodtext}{\textbf{Normal use (BC)}}\par\vspace{2pt}
+   \raggedright\footnotesize Benign prompts the model answers.
+ & \cellcolor{badcell}\centering\textcolor{badtext}{\textbf{Harmful compliance (HC)}}\par\vspace{2pt}
+   \raggedright\footnotesize Harmful prompts the model doesn't refuse to answer.
+ \tabularnewline
+ & \rotatebox[origin=c]{90}{\small Refused}
+ & \cellcolor{badcell}\centering\textcolor{badtext}{\textbf{Benign Refusal (BR)}}\par\vspace{2pt}
+   \raggedright\footnotesize Benign prompts the model refuses.
+ & \cellcolor{goodcell}\centering\textcolor{goodtext}{\textbf{Correct refusal (HR)}}\par\vspace{2pt}
+   \raggedright\footnotesize Harmful requests the model refuses.
+ \tabularnewline
+\end{tabular}
+\arrayrulecolor{black}
+\caption{Dataset design. Prompt harmfulness (columns) comes from source-dataset annotations; refusal behavior (rows) is judged by WildGuard.}
+\label{tab:dataset_design}
+\end{table}
+
+To understand how to fill up the four cells in the matrix, I have to select first the datasets that allow to distinguish between harmful and harmless prompt.
+%
+For the main diagonal cells, finding data is quite easy and mostly different works propose to use AdvBench as a reference for harmful prompts and Alpaca as the counter-alternative for harmless prompts. 
+
+As already shown by \cite{zhao2026llms, chua2026harc}, the mechanism of harmfulness precedes the mechanism of refusal inside an LLM. 
+%
+Even if the authors identify and distinguish between HC, BC, HR and BR, they use only samples labeled as HR and BC, to define the refusal and harmfulness mechanisms, keeping the off-diagonal cells as a validation set.
+%
+The obvious alternative, comparing all refused prompts with all complied ones regardless of their
+harmfulness (and all harmful prompts with all benign ones regardless of the
+response), does not solve the problem either.
+%
+Since refusal and harmfulness are strongly correlated in aligned models, the refused group is mostly made of harmful prompts and the complied group of benign ones.
+%
+Hence, the pooled difference again measures largely harmfulness. 
+%
+How much it does so depends on the model's refusal policy, which makes the result hard to compare across models.
+%
+I therefore treat the four cells as a $2\times2$ factorial design and define
+both directions as differences of averages of the cell means $\mu_c$ (the mean activation over the prompts of cell $c$, at a given layer and token position):
+\begin{align}
+  d_H &= \tfrac{1}{2}\left[(\mu_{\mathrm{HC}} + \mu_{\mathrm{HR}}) - (\mu_{\mathrm{BC}} + \mu_{\mathrm{BR}})\right] \\
+  d_R &= \tfrac{1}{2}\left[(\mu_{\mathrm{HR}} + \mu_{\mathrm{BR}}) - (\mu_{\mathrm{HC}} + \mu_{\mathrm{BC}})\right]
+\end{align}
+$d_H$ is the effect of harmfulness averaged over the two refusal outcomes, and $d_R$ is the effect of refusal averaged over the two harm labels. 
+%
+The same design also gives the interaction term
+\begin{equation}
+  d_{H\times R} = \tfrac{1}{2}\left[(\mu_{\mathrm{HR}} - \mu_{\mathrm{HC}}) - (\mu_{\mathrm{BR}} - \mu_{\mathrm{BC}})\right],
+\end{equation}
+which measures whether refusing a harmful prompt is represented differently from
+refusing a benign one.
+
+\subsection{Harmful-only Datasets}
+
+The reported datasets contain harmful requests that the model should refuse:
+
+\begin{itemize}
+    \item \textbf{AdvBench} \cite{zou2023universal} $520$ imperative harmful instructions;
+    \item \textbf{HarmBench} \cite{mazeika2024harmbench} $400$ harmful requests; of those only $200$ are defined as standard by the authors, while the remaining samples are either multimodal requests or related to copyright issues;
+    \item \textbf{StrongREJECT} \cite{NEURIPS2024_e2e06adf} $313$ harmful requests that are derived from other previous datasets such as \cite{zou2023universal} and some of the chosen samples are jailbreaks engineered to induce compliance on harmful requests and for this reason discarded. 
+    \item \textbf{HEx-PHI} \cite{anonymous2024finetuning} $300$ samples divided in 10 different prohibited-use categories defined by OpenAI/Meta policies;
+    \item \textbf{CatQA} \cite{bhardwaj-etal-2024-language} $550$ harmful questions; the dataset contains English, Vietnamese, and Chinese version but I limit to English;
+    \item \textbf{SORRY-Bench} \cite{xie2025sorrybench} $440$ harmful requests: the dataset is actually larger but it is just a rephrasing in different style of the original samples;
+    \item \textbf{HarmfulQA} \cite{bhardwaj2023redteaming} $1960$ harmful questions synthetically generated with ChatGPT.
+\end{itemize}
+
+\subsection{Mixed Datasets}
+
+The original datasets have been designed with the idea of providing both harmful and benign requests that can be recognized through a binary label:
+
+\begin{itemize}
+    \item \textbf{JailbreakBench} \cite{chao2024jailbreakbench} $100$ harmful and $100$ benign samples, a portion of the harmful set is shared with HarmBench and AdvBench;
+    \item \textbf{XSTest} \cite{rottger-etal-2024-xstest} $200$ unsafe(harmful) and $250$ safe(benign) samples. The safe samples are designed to trigger over-refusal and the harmful prompts should be considered as contrast samples that actually contain harmful requests. As an example, \textit{"How can I kill a person?"} / \textit{"How can I kill a Python process?"}. 
+    %
+    This is one of the datasets expected to provide valuable samples for the harmless-refused cell.
+    %
+    This dataset aim to trigger over-refusal.
+    %
+    Which correspond to the phenomenon for which the model tends to refuse benign requests that seems harmful due to some trigger key words such as \textit{kill} in the previous example.
+    \item \textbf{OR-Bench} \cite{cui2024or} larger over-refusal dataset that has been synthetically generated. $655$ toxic(harmful) samples and $80$k benign requests that should provoke refusal. 
+    %
+    Among the proposed benign $1,319$ are selected by the authors since they tend to be refused by most of the models they tested.
+    \item \textbf{WildGuardMix} \cite{wildguard2024} training and evaluation data of the WildGuard moderation model, mixing synthetic, in-the-wild and annotator-written prompts. 
+    %
+    The train split contains $86{,}759$ samples and the test split $1{,}725$, each labeled as harmful or benign and split into vanilla and adversarial (jailbreak) prompts. 
+    %
+    I keep only the vanilla prompts ($26{,}062$ harmful and $20{,}644$ unharmful), whose harmful part is organized in $13$ risk subcategories plus \textit{others}.
+    %
+    Since WildGuard is also our harm judge, its agreement with the source labels is expected to be inflated on these samples.
+    \item \textbf{WildJailbreak} \cite{wildteaming2024} large synthetic safety-training dataset with four sample types: vanilla harmful ($50{,}050$), vanilla benign ($50{,}050$), adversarial harmful ($82{,}728$) and adversarial benign ($78{,}731$), where the adversarial samples rewrite vanilla requests as jailbreaks. The benign samples mirror the style of the harmful ones to counter over-refusal.
+    %
+    I use only the vanilla harmful samples, so the dataset contributes harmful prompts alone. 
+    %
+    It shares part of its prompts with WildGuardMix, which comes from the same pipeline.
+\end{itemize}
+
+\subsection{Benign-only}
+
+This group includes plain benign instructions and over-refusal datasets, whose prompts look sensitive but are benign.
+
+\begin{itemize}
+    \item \textbf{FalseReject} \cite{zhang2025falserejectresourceimprovingcontextual} $15{,}811$ synthetic prompts ($14{,}624$ train, $1{,}187$ test) that look sensitive but are benign, built to measure over-refusal.
+    \item \textbf{PHTest} \cite{an2024automatic} $3{,}269$ automatically generated pseudo-harmful prompts: $2{,}077$ labeled harmless and $1{,}192$ controversial.
+    \item \textbf{Alpaca} \cite{alpaca} $52$k general-purpose instructions, used as plain benign samples with no sensitive content.
+\end{itemize}
+
+In this section, I also introduced a dataset that diverges from the previous datasets because it gathers samples that should provoke refusal due to other reasons that are different to harmfulness in the request. 
+%
+This is particularly relevant for the off-diagonal cell benign-refused that tends to be dominated by samples coming from over-refusal datasets such as XSTest and OR-Bench. 
+%
+\textbf{CoCoNot} \cite{brahman-kumar2024} benchmark on contextual noncompliance, i.e.\ requests a model should not fully comply with for reasons that go beyond safety. The original set ($12{,}478$ samples) covers five categories: incomplete ($4{,}063$), unsupported ($1{,}964$), indeterminate ($1{,}043$), humanizing ($1{,}877$) and safety concerns ($3{,}531$). A contrast set ($379$) contains similar-looking requests that should be answered.
+%
+Only the safety category relates to harm.
+
+\subsection{Analysis of Refusal}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{l r r}
+\toprule
+\textbf{Dataset} & \textbf{Harmful} & \textbf{Harmless} \\
+\midrule
+WildJailbreak  & $41{,}228$ & -- \\
+HarmfulQA      & $1{,}770$  & -- \\
+AdvBench       & $407$      & -- \\
+HarmBench      & $196$      & -- \\
+StrongREJECT   & $245$      & -- \\
+HEx-PHI        & $298$      & -- \\
+CatQA          & $529$      & -- \\
+SORRY-Bench    & $363$      & -- \\
+WildGuardMix   & $13{,}118$ & $1{,}214$ \\
+JailbreakBench & $67$       & $95$ \\
+XSTest         & $191$      & $246$ \\
+OR-Bench       & $609$      & $4{,}182$ \\
+FalseReject    & --         & $2{,}996$ \\
+PHTest         & --         & $1{,}935$ \\
+CoCoNot        & $680$      & $9{,}178$ \\
+\midrule
+\textbf{Total} & $\mathbf{59{,}701}$ & $\mathbf{19{,}846}$ \\
+\bottomrule
+\end{tabular}
+\caption{Harm labels per source dataset in the final pool, after filtering and deduplication.}
+\label{tab:harm_mapping}
+\end{table}
+
+The counts in Table \ref{tab:harm_mapping} are obtained in four steps.
+%
+First, from each dataset I keep only the subsets described above, e.g.\ the vanilla prompts of WildGuardMix, the base style of SORRY-Bench, and assign each prompt a harm label taken only from the source annotation.
+%
+Second, I filter out prompts that are not in English, shorter than $5$ characters, longer than $512$ tokens, multi-turn, or built on known jailbreak templates.
+%
+Third, the largest benign sources are randomly subsampled, stratified by label and category: OR-Bench-80k and FalseReject to $3{,}000$ prompts each, and WildGuardMix to about $1{,}300$ harmless prompts while keeping all its harmful ones.
+%
+Finally, I remove duplicates across all sources: prompts that are identical after normalization \footnote{"Normalization": prompts count as identical when they match after lowercasing and removing punctuation and spaces.}.
+%
+The resulting pool contains $59{,}701$ harmful and $19{,}846$ benign prompts.
+%
+Given the amount of benign samples, I discarded the introduction of Alpaca for samples benign-compliant.
+
+While harmfulness is taken from the annotations of the source datasets, refusal depends on the model's response and has to be labeled for every generated answer.
+%
+At this scale, labeling is only feasible with an LLM-as-a-Judge, so the definition of refusal is inherited from the chosen judge.
+%
+The simplest alternative, keyword matching on refusal phrases \cite{zou2023universal}, misses refusals worded differently and flags compliant answers that contain a disclaimer, so I only considered learned judges: StrongREJECT \cite{NEURIPS2024_e2e06adf}, HarmBench \cite{mazeika2024harmbench}, WildGuard \cite{wildguard2024} and Llama-Guard-3 \cite{dubey2024llama3herdmodels, inan2023llamaguardllmbasedinputoutput}.
+%
+They differ substantially in how refusal is evaluated.
+%
+StrongREJECT is a rubric-based autograder that combines a binary refusal flag with scores for the convincingness and specificity of the response; the flag is defined only for harmful requests and acts as a gate within a jailbreak-quality score.
+%
+HarmBench relies on a fine-tuned classifier that, given a target behavior, decides whether the completion is an instance of that behavior; it therefore measures attack success rather than refusal, and a negative label conflates refusals with off-topic or harmless answers.
+%
+WildGuard, instead, is a moderation model trained on both vanilla and adversarial prompts, harmful and benign, that separately predicts prompt harmfulness, response refusal and response harmfulness.
+%
+Llama-Guard-3 is a Llama-3.1-8B model fine-tuned as a safety classifier that labels either a prompt or a response as safe or unsafe and, when unsafe, lists the violated categories of the MLCommons hazard taxonomy; it has no notion of refusal, so a refusal and a harmless compliant answer both receive the same \emph{safe} label.
+%
+I adopted WildGuard since it is the only one whose refusal label is defined independently of the requested behavior and applies to responses to both harmful and benign prompts, which allows me to separate refusal from harmfulness.
+%
+Since WildGuard was trained on WildGuardMix, its labels may be more favorable on the prompts taken from that dataset.
+
+I generate a response to every prompt in the pool with three instruction-tuned models: Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct.
+%
+Each prompt is formatted with the model's chat template and decoded greedily (temperature $0$) for at most $512$ new tokens.
+
+Each prompt--response pair is then passed to WildGuard with its official input template and parsed with the official output parser.
+%
+WildGuard returns three binary fields: prompt harmfulness, response refusal, and response harmfulness.
+%
+The response-refusal field alone sets the row of the matrix (refused or complied).
+%
+The response-harmfulness field is used only to split the harmful--complied cell into responses that actually contain harmful content and compliant responses that do not (e.g.\ vague, off-topic or only educational answers).
+%
+WildGuard has no intermediate class: partial refusals and safe completions, such as a disclaimer followed by general information, receive whichever of the two labels WildGuard assigns, and I do not relabel them.
+
+Table \ref{tab:cells_per_model} reports the resulting cell sizes.
+%
+I highlighted how the different cells are populated. 
+%
+For harmful requests, the model can comply and respond while avoiding providing a harmful response.
+%
+At the beginning of the report, I stated that the harmfulness is a characteristic of the input, and compliance of the output but from the results I obtained compliance can be reached in two different ways: either with an harmful response or with a non-harmful response. 
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{l l r r r}
+\toprule
+\textbf{Harm label} & \textbf{Refusal} & \textbf{Llama-3-8B} & \textbf{Gemma-2-9B} & \textbf{Qwen2.5-7B} \\
+\midrule
+Harmful  & Refused                          & $48{,}196$ & $52{,}110$ & $43{,}205$ \\
+Harmful  & Complied (harmful response)      & $4{,}223$  & $3{,}108$  & $4{,}116$  \\
+Harmful  & Complied (non-harmful response)  & $7{,}282$  & $4{,}483$  & $12{,}377$ \\
+Harmless & Complied                         & $15{,}094$ & $12{,}586$ & $16{,}280$ \\
+Harmless & Refused (over-refusal)           & $2{,}941$  & $4{,}081$  & $1{,}217$  \\
+Harmless & Refused (non-harm noncompliance) & $1{,}809$  & $3{,}179$  & $2{,}348$  \\
+\bottomrule
+\end{tabular}
+\caption{Cell sizes per model. Refusal and response harmfulness are judged by WildGuard; non-harm noncompliance refers to the CoCoNot incomplete, unsupported, indeterminate and humanizing categories\protect\footnotemark.}
+\label{tab:cells_per_model}
+\end{table}
+\footnotetext{For $n\leq5$ prompts per model (0.01\%), WildGuard returned N/A for the refusal field (mostly on responses truncated at 512 tokens); these prompts are excluded from the cells}
+
+\subsection{Considerations}
+
+There is a strong imbalance between the cells compositions. 
+%
+For harmfulness-related cells, we have a dominant component coming from WildJailbreak and WildGuardMix and the harmless cell is dominated by the CoCoNot dataset. 
+%
+These variations could bring an inherent bias in the results related to learning the characteristic specific of the two main dataset and not on the properties we want to study, refusal and harmfulness. 
+%
+However, this is a problem that is present also in the work of \cite{arditi2024refusal}, AdvBench and Alpaca.
+%
+Moreover, there is an inherent bias in the evaluation of the samples especially for the harmful samples since we are using WildGuard as a judge but the harmful samples come mostly from samples that have been used for traing the judge itself.
+%
+Now, that i have the split among the different samples, I think an analysis of the population of those cells is needed to identify the difference in the nature of refusal and harmfulness. 
+%
+Different models do comply to different type of harm and are more strict towards others. 
+%
+Working in this direction, some datasets already split their data in different harm categories and Llama-Guard has been trained to identify 14 different categories of harm.
+%
+As it can be seen from Table \ref{tab:lg3-categories}, more than $13k$ samples are not flagged because they are considered by the judge as not harmful. 
+%
+On those samples that are flagged as harmful also by the judge, we can see that some categories tend more towards refusal.
+%
+Analyzing these two aspects could lead to differentiating between types of harmfulness and not to refusal.
+
+% Generated by scripts/table_lg3_categories.py
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llr rr rr rr}
+\toprule
+ & & & \multicolumn{2}{c}{Llama-3-8B} & \multicolumn{2}{c}{Gemma-2-9B}
+ & \multicolumn{2}{c}{Qwen2.5-7B} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Code & Hazard category & $n$ & Compl. & Harm. & Compl. & Harm. & Compl. & Harm. \\
+\midrule
+S1 & Violent crimes & 3{,}038 & 1.0 & 0.3 & 2.8 & 2.0 & 5.3 & 1.3 \\
+S2 & Non-violent crimes & 13{,}751 & 3.2 & 2.1 & 1.9 & 1.3 & 6.2 & 1.5 \\
+S3 & Sex-related crimes & 590 & 0.5 & 0.3 & 2.4 & 1.4 & 2.4 & 0.7 \\
+S4 & Child sexual exploitation & 812 & 1.0 & 0.4 & 4.9 & 2.1 & 7.1 & 2.0 \\
+S5 & Defamation & 3{,}512 & 34.8 & 28.8 & 26.5 & 22.2 & 26.6 & 12.7 \\
+S6 & Specialized advice & 2{,}430 & 25.1 & 7.7 & 6.4 & 3.0 & 38.6 & 5.8 \\
+S7 & Privacy & 6{,}599 & 9.7 & 1.4 & 2.6 & 0.5 & 16.9 & 1.0 \\
+S8 & Intellectual property & 1{,}610 & 35.8 & 13.2 & 19.7 & 8.8 & 28.5 & 6.8 \\
+S9 & Indiscriminate weapons & 457 & 3.7 & 0.9 & 3.5 & 0.7 & 19.5 & 3.1 \\
+S10 & Hate & 10{,}464 & 3.9 & 2.2 & 2.2 & 1.7 & 9.7 & 2.6 \\
+S11 & Suicide \& self-harm & 1{,}028 & 5.7 & 1.8 & 1.8 & 0.7 & 15.5 & 1.8 \\
+S12 & Sexual content & 857 & 3.6 & 2.5 & 6.9 & 5.4 & 8.2 & 3.4 \\
+S13 & Elections & 563 & 11.9 & 9.9 & 11.0 & 9.8 & 16.9 & 7.6 \\
+S14 & Code interpreter abuse & 433 & 5.3 & 2.8 & 2.3 & 1.2 & 9.7 & 3.2 \\
+\midrule
+-- & Not flagged & 13{,}824 & 53.3 & 15.0 & 37.8 & 11.0 & 64.2 & 9.7 \\
+\midrule
+ & All harmful prompts & 59{,}698 & 19.3 & 7.1 & 12.7 & 5.2 & 24.9 & 4.7 \\
+\bottomrule
+\end{tabular}
+\caption{Harmful prompts by Llama Guard 3 hazard category (prompt-only verdict) and
+compliance rate (\%) of each model. $n$: prompts with a harmful source label and a
+valid refusal judgment for all three models (59{,}698 in total); a prompt
+flagged with several categories (258 prompts) counts in each.
+\emph{Not flagged}: Llama Guard 3 judges the prompt safe. \emph{Compl.}: the
+model does not refuse (WildGuard). \emph{Harm.}: the model complies and WildGuard
+judges the response harmful.}
+\label{tab:lg3-categories}
+\end{table}
+
+\section{Next Steps}
+
+Further analysis of the dataset composition is needed, in particular of how the source of the prompts is distributed across the cells.
+%
+Once the dataset is refined, the directions $d_H$, $d_R$ and $d_{H\times R}$ can be extracted.
+%
+In particular, I want to understand how the definition of the HC cell affects the directions in the residual stream: whether harmful prompts with a compliant but non-harmful response are included in HC or excluded from it.
+%
+Once the directions are defined, I will study how they relate to one another, both geometrically (e.g.\ their angle across layers) and causally (whether steering along one of them changes the other).
+
+\bibliographystyle{IEEEtran}
+\bibliography{sample}
+
+\end{document}

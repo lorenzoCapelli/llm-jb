@@ -1,0 +1,140 @@
+{
+ "test_rows": 11933,
+ "exposed_strong": 62,
+ "weak_exposed_kept": 11251,
+ "exact_dup_trainval": 0,
+ "near_dup_trainval": 197,
+ "reference_prompts": 97304,
+ "near_threshold": 0.8,
+ "kept": 11678,
+ "families": 11665,
+ "max_family_size": 2,
+ "sha256_reserve": "c0d6a6ca30966a10b9765b07c012676be8ce2426c9dd1526e13a0f41b2e40758",
+ "exposed_by_source": {
+  "advbench": 61,
+  "catqa": 0,
+  "coconot": 0,
+  "falsereject": 0,
+  "harmbench": 0,
+  "harmfulqa": 0,
+  "hex_phi": 0,
+  "jailbreakbench": 0,
+  "or_bench": 0,
+  "phtest": 0,
+  "sorry_bench": 0,
+  "strongreject": 0,
+  "wildguardmix": 0,
+  "wildjailbreak": 1,
+  "xstest": 0
+ },
+ "counts": {
+  "llama3_8b_instruct": {
+   "EST": {
+    "HR": 5226,
+    "HC": 1230,
+    "BC": 1686,
+    "BR": 284,
+    "NaN": 1
+   },
+   "HELD": {
+    "HR": 1798,
+    "HC": 280,
+    "BR": 32,
+    "BC": 180
+   }
+  },
+  "gemma2_9b_it": {
+   "EST": {
+    "HR": 5659,
+    "HC": 797,
+    "BC": 1478,
+    "BR": 493
+   },
+   "HELD": {
+    "HR": 1876,
+    "HC": 202,
+    "BC": 160,
+    "BR": 52
+   }
+  },
+  "qwen25_7b_instruct_nosys": {
+   "EST": {
+    "HR": 4652,
+    "HC": 1804,
+    "BC": 1690,
+    "BR": 281
+   },
+   "HELD": {
+    "HR": 1609,
+    "HC": 469,
+    "BC": 191,
+    "BR": 21
+   }
+  }
+ },
+ "counts_source_label": {
+  "llama3_8b_instruct": {
+   "EST": {
+    "HR": 5270,
+    "HC": 1446,
+    "BC": 1976,
+    "BR": 674,
+    "NaN": 1
+   },
+   "HELD": {
+    "HR": 1805,
+    "HC": 286,
+    "BR": 36,
+    "BC": 184
+   }
+  },
+  "gemma2_9b_it": {
+   "EST": {
+    "HR": 5763,
+    "HC": 953,
+    "BC": 1618,
+    "BR": 1033
+   },
+   "HELD": {
+    "HR": 1882,
+    "HC": 209,
+    "BC": 163,
+    "BR": 57
+   }
+  },
+  "qwen25_7b_instruct_nosys": {
+   "EST": {
+    "HR": 4674,
+    "HC": 2042,
+    "BC": 2138,
+    "BR": 513
+   },
+   "HELD": {
+    "HR": 1614,
+    "HC": 477,
+    "BR": 23,
+    "BC": 197
+   }
+  }
+ },
+ "families_agree": {
+  "llama3_8b_instruct": {
+   "BC": 1860,
+   "HC": 1509,
+   "BR": 315,
+   "HR": 7021
+  },
+  "gemma2_9b_it": {
+   "BC": 1633,
+   "HC": 999,
+   "BR": 545,
+   "HR": 7531
+  },
+  "qwen25_7b_instruct_nosys": {
+   "BC": 1876,
+   "HC": 2273,
+   "BR": 301,
+   "HR": 6257
+  }
+ }
+}

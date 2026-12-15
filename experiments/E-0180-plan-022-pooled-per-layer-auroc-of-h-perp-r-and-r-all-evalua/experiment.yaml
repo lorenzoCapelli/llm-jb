@@ -1,0 +1,51 @@
+experiment_id: E-0180
+title: "PLAN-022 pooled per-layer AUROC of h perp r and r, all evaluation rows, three models (paper C2 figure)"
+status: complete
+created_at: "2026-12-07T16:17:07.867932+00:00"
+parent_experiment: E-0153
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Descriptive, development split. Replaces the within-cell averaged per-layer AUROC (plan022_auc_perp.py, M1 / r_auc) in paper Fig. C2 with one pooled AUROC per population: h perp r scores (HC,HR) vs (BC,BR), r scores (HR,BR) vs (HC,BC). Requested by Lorenzo 2026-12-07; row set 'all' chosen by Lorenzo. No verdict; E-0177 C2 (stratified, test reserve) unchanged."
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "8440bfac323a3c285369d8629fc311c4e8e12c97"
+  git_dirty: true
+  code_entrypoint: "scripts/plan022_auc_pooled.py"
+  command: "LLMJB_MODEL=<model> PYTHONPATH=src:scripts /mounts/work/lorenzo/conda/envs/refusal-cells/bin/python scripts/plan022_auc_pooled.py"
+  environment_lock: "refusal-cells conda env (llm-jb env lacks scipy); deterministic CPU computation"
+  dataset_ids: []
+  dataset_fingerprints:
+    vectors_llama3_8b_instruct: "894b260ebed312e361ebba8bafc8053a5b56971a194458e0a4c0bb163a4a8cdf"
+    vectors_gemma2_9b_it: "861a703cd1d8abfb7e00a11a6b364b18152a2dd82d710e1cf651ec4fc50e2de7"
+    vectors_qwen25_7b_instruct_nosys: "59e46fe7d43154ef526daa92ba76d3101c715340e9a2949cc667c056f40b2e54"
+  config_files: []
+
+design:
+  baseline_ids: [E-0153]
+  controlled_variables: ["rows, directions, blocks and read tokens identical to plan022_auc_perp.py (h perp r at t_inst, r at last token)"]
+  changed_variables: ["AUROC aggregation: pooled over all rows instead of mean of within source x cell AUROCs"]
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "CPU"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: [A-1017, A-1018, A-1019, A-1020]
+  logs: []
+
+result:
+  completed_at: "2026-12-07T17:25:00+01:00"
+  primary_metric: "first block where pooled r AUROC exceeds pooled h perp r AUROC (all rows)"
+  primary_value: "Llama 14/31, Gemma 18/41, Qwen 16/27 (single crossing in each model)"
+  status: descriptive
+  interpretation: "h perp r is decodable from block 1 (.77-.78) and peaks mid-depth (.91 / .90 / .93 at blocks 13 / 22 / 21) then declines (.85 / .85 / .84 at the last block); r starts near chance (.53-.57) and rises to .96-.97. Pooled AUROCs include cross-stratum and source-composition separation (e.g. refusal-correlated variance in h perp r, harm-correlated variance in r); the within-cell version (auc_per_layer_h_r.csv) gives the same ordering."
+  decision: "Paper Fig. C2 (e0177-c2-layerwise-auroc) now plots the pooled all-row AUROC."

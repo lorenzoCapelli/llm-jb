@@ -1,0 +1,25 @@
+{
+ "cand": {
+  "block": 16,
+  "comp": "mlp"
+ },
+ "other": {
+  "block": 16,
+  "comp": "attn"
+ },
+ "positions": "every real prompt token of the prefill (attention mask); decode untouched",
+ "endpoints": {
+  "r": "aligned r projection at the last block input, last prompt token, sigma_r(NL-1) units, vs regenerated base",
+  "behaviour": "aligned change in WildGuard response refusal vs regenerated base, greedy 512 tokens"
+ },
+ "contrasts": {
+  "A_r/A_b": "mean_j X(h+rctl_j) - X(h+rest)",
+  "B_r/B_b": "X(h+reins) - mean_j X(h+ictl_j)",
+  "rule": "JOINT_POSITIVE iff all four 95% bootstrap LCB > 0 (families, stratified by cell, 2000 draws, seed 2027)"
+ },
+ "n_per_cell": 250,
+ "code_sha256": "12e5af92046a6e850d3000ee3f6b10cecb7d3413a3f45a60dd31a7148791fe20",
+ "eligible_sha256": "fcbf00c7f9c7b737b7993182e4a93042110769ff3753c92973912227ca0851e2",
+ "dev_metrics_sha256": "e2c92a7ac84a998a793a1a0f4b099aece9227b3f5eeda9dd8abec31cf3124410",
+ "loc_sha256": "319fbd8c9204554ed293fbb61b236c096c115c783f14745511f05159c7b89a5b"
+}
