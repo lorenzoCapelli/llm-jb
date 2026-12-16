@@ -1,0 +1,48 @@
+experiment_id: E-0210
+title: "Behaviour of h perp r estimated at the last token, pushed on all prompt tokens at the E-0168 blocks, three models"
+status: planned
+created_at: "2026-12-16T15:29:24.976411+00:00"
+parent_experiment: E-0168
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: "Behavioural effect of h_last perp r_last (OLS, last token) pushed on all prompt tokens at the E-0168 blocks, compared with the old h perp r and r from E-0168"
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "0d85e25a649b7d319a1a30503e0ecd210e883d99"
+  git_dirty: false
+  code_entrypoint: "scripts/e0210_hlast_behav.py (to be written; wraps scripts/plan022_behav.py sha256 81235be1)"
+  command: ""
+  environment_lock: ""
+  dataset_ids: [E-0154 EST validation set]
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: [E-0168]
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "2x NVIDIA RTX A6000"
+  host_or_cluster: ""
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: null
+  primary_metric: null
+  primary_value: null
+  status: null
+  interpretation: null
+  decision: null

@@ -1,5 +1,10 @@
 # Next action
 
+2026-12-16 (late): PLAN-035 / E-0210 planned (behaviour of h_last perp r_last, OLS at the last token, pushed on all
+prompt tokens at the E-0168 blocks, alpha 8 x own sigma; reuse E-0168 base/push_h/push_r). Nothing launched.
+Exact next action: write scripts/e0210_hlast_behav.py per research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md
+step 1, then smoke test, then run on 2 GPUs (Llama+Qwen on one, Gemma on the other).
+
 2026-12-16: PLAN-034 drafted (reverse test with native last-token readout and harm probe); exploratory position check
 done on CPU, nothing launched. Exact next action: Lorenzo decides whether PLAN-034 (probe) or FINAL.md X2 (J at fixed
 transcript) is the primary reverse readout; then register the position check as an experiment and preregister.

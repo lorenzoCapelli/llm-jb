@@ -1,5 +1,12 @@
 # State — 2026-11-30
 
+## h_last perp r_last behaviour plan — 2026-12-16
+- FACT (exploratory, CPU): OLS h and r at t_inst and at the last token; h_last perp r_last reads harm at fixed refusal
+  .84-.93 and refusal ~.5 in deep last-token blocks (residual refusal in WGM benign stratum); cos with the old h perp r
+  at the E-0168 blocks +.51/+.50/+.38. [ols-four-directions](../reports/review-notes/ols-four-directions-2026-12-16/)
+- DECISION (Lorenzo): behaviour run with this direction, all prompt tokens, E-0168 blocks, alpha 8 x own sigma; reuse
+  E-0168 conditions. [PLAN-035](../research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md), E-0210 planned.
+
 ## Reverse test readout — 2026-12-16
 - FACT (exploratory, CPU, unregistered): h perp r is a hybrid (h at t_inst, r at last token); at the last token it
   overlaps the native harm direction only .25-.51 and reads harm among refused rows worse in late blocks (.64-.79 vs

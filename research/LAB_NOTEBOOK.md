@@ -1004,3 +1004,12 @@ INTERPRETATION: the mask objection does not apply to same-token readouts with sp
 the last token in late blocks: "r does not move h perp r" is not "r does not move the harm representation".
 DECISION (Lorenzo): primary reverse readout at the last token with a linear harm probe; E-0204 J out of this test; J
 with polarity control deferred; no runs before rules are approved. [PLAN-034](plans/active/PLAN-034-reverse-test-native-readout-and-probe.md)
+
+## 2026-12-16 — OLS directions at both positions; plan for h_last perp r_last behaviour (PLAN-035, E-0210)
+FACT (exploratory, CPU): OLS fixed-effects h and r fitted at t_inst and at the last token reproduce the saved vectors
+(cos 1.0000). At the last token h and r overlap (cos .56-.77 deep); h_last perp r_last keeps harm .84-.93 with refusal
+~.5 pooled, residual refusal in the WGM benign stratum; r perp h_last leaves opposite-sign harm by stratum.
+Review notes: reports/review-notes/ols-four-directions-2026-12-16/ (debate 5 with Codex).
+DECISION (Lorenzo): test the behaviour of h_last perp r_last pushed on all prompt tokens at the E-0168 blocks, alpha
+8 x own sigma (.539/13.880/3.110), reusing E-0168 base/push_h/push_r; base rerun as reproducibility check.
+[PLAN-035](plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md). Nothing launched.
