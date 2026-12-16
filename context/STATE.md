@@ -1,5 +1,13 @@
 # State — 2026-11-30
 
+## Reverse test readout — 2026-12-16
+- FACT (exploratory, CPU, unregistered): h perp r is a hybrid (h at t_inst, r at last token); at the last token it
+  overlaps the native harm direction only .25-.51 and reads harm among refused rows worse in late blocks (.64-.79 vs
+  .81-.89). Forward C3-C4 stand; reverse C5/E-0179 is limited to this vector.
+- DECISION (Lorenzo): reverse readout at the last token via a linear harm probe; E-0204 J excluded from this test;
+  J polarity test deferred. Draft: [PLAN-034](../research/plans/active/PLAN-034-reverse-test-native-readout-and-probe.md);
+  to reconcile with [FINAL.md](../reports/review-notes/debate-asymmetry-design-2026-12-16/FINAL.md).
+
 ## Decision mechanism: SELECTION pilot — 2026-12-15
 - DECISION (Lorenzo, 2026-12-14): look for the mechanism that decides harmful vs not, beyond the linear h -> r line;
   start with Llama only.
@@ -8,7 +16,9 @@
   leakage, G3 spillover, G4 .104). The selection-aware harm signal appears at the instruction token at blocks 12-13,
   and r at the last token at block 16.
 - FACT (E-0208): forced-choice comprehension 1.00 in every cell; the E-0207 G1 failure was refusal leakage.
-- Open: day-2 interchange preregistration (instruction token, blocks 12-16), not started.
+- FACT (E-0209): selection routed selector -> post-message tokens at blocks 12-16; h perp r reaches r only when on the
+  selected payload (G +3.07); refusal switch-on from TAIL alone, switch-off needs SEL+TAIL.
+- Open: generation check at TAIL 13-16; source of spillover; Gemma replication.
 
 ## Judgement-fitted harm direction h_P — 2026-12-14
 

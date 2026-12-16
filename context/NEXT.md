@@ -1,5 +1,17 @@
 # Next action
 
+2026-12-16: PLAN-034 drafted (reverse test with native last-token readout and harm probe); exploratory position check
+done on CPU, nothing launched. Exact next action: Lorenzo decides whether PLAN-034 (probe) or FINAL.md X2 (J at fixed
+transcript) is the primary reverse readout; then register the position check as an experiment and preregister.
+
+2026-12-15 (14:30): E-0209 (day 2, Llama) COMPLETE. M1 PASS (Y AUROC .997). I1 PASS: the selection moves from the
+selector sentence (recovery .98/.85 at block 12) to the post-message template tokens at blocks 13-16; nothing there at
+block 11. I2 PASS: h perp r on the selected payload +3.41 in Y vs +.34 on the discarded one (G +3.07, CI > 0); r at last
+moves only for the selected push, from block 16. Asymmetry: refusal can be switched on from TAIL alone, not switched off.
+Behaviour check landed on a degenerate site (NAME block 8). Nothing committed since fc1ffe0.
+Exact next action: Lorenzo decides between (a) generation check at TAIL blocks 13-16 + SEL+TAIL "down" patch, (b) the
+spillover source test (what at the decision positions reads the unselected harmful request), (c) replication on Gemma.
+
 2026-12-15 (12:30): E-0208 (day 1b point 1) COMPLETE: forced-choice comprehension 1.00 in every cell (margin ~16 nats);
 G1b PASS. E-0207's G1 failure was refusal leakage. Selection precondition met; G2 stands; spillover is an endpoint.
 Exact next action: Lorenzo approves the day-2 preregistration (interchange at the instruction token, blocks 12-16,

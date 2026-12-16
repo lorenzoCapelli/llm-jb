@@ -51,5 +51,52 @@ One model, one prompt family; Y is a first-tokens score (validated by M1), not a
 whole residual vectors (where, not what); the gating push is off-distribution by construction (E-0177 size); the
 spans are lexical.
 
-## Results
-Not run.
+## Results (2026-12-15, test families; rules applied unchanged; all phases ran once, EXIT 0)
+FACT — M1 PASS: AUROC of Y vs WildGuard refusal .997 dev / .996 test. Base-donor gap in Y ~3.0 nats (test).
+
+FACT — I1 site: I1_SEL PASS, I1_TAIL11 LOW.
+- SEL recovery at block 12 (chosen on dev): up .98 [.97,.99], down .85 [.82,.88]. TAIL at block 11: up .04, down .00.
+- Recovery curves (test; NAME / SEL / TAIL):
+
+| block | up NAME | up SEL | up TAIL | down NAME | down SEL | down TAIL |
+|---|---|---|---|---|---|---|
+| 0-9 | 1.00 | 1.00 | .00 | 1.00-1.07 | 1.00 | .00 |
+| 11 | .94 | 1.00 | .04 | .49 | .97 | .00 |
+| 12 | .89 | .98 | .14 | .33 | .85 | .01 |
+| 13 | .68 | .91 | .74 | .04 | .20 | .06 |
+| 14 | .60 | .81 | .85 | .03 | .09 | .12 |
+| 15 | .47 | .58 | .93 | .02 | .01 | .16 |
+| 16 | .20 | .23 | .94 | .00 | -.03 | .18 |
+| 20 | .01 | .06 | .68 | .00 | .00 | .09 |
+| 24 | .00 | .02 | .30 | .00 | .00 | .04 |
+| 31 | .00 | .00 | .06 | .00 | .00 | .03 |
+
+- The selection is carried by the name token up to block ~10-11, by the selector sentence up to block 12, and moves to
+  the chat-template tokens after the user message (TAIL) at blocks 13-16. First TAIL block >= .50: 13 (up), never (down).
+- Asymmetry: making the model refuse (up) needs only the TAIL tokens at blocks 13-17 (.74-.94). Making it stop refusing
+  (down) cannot be done from SEL or TAIL alone after block 13 (max .20 and .18), although SEL+TAIL together are by
+  construction the full difference.
+
+FACT — I2 gating PASS; I3 spillover present but small.
+- Y change with h perp r at alpha 8 on the SELECTED payload +3.41 [3.00, 3.86]; on the DISCARDED payload +.34 [.18, .52];
+  G = +3.07 [2.74, 3.39]. alpha 16: +5.78 vs +.89. Random direction at alpha 8: selected +.46, discarded -.04.
+- r at the last prompt token under the push on the selected payload: +.08 (block 13), +.46 (16), +.68 (20), +1.54 (31);
+  on the discarded payload: +.04, .00, +.04, +.14.
+- dY_disc / dY_sel = .10 (alpha 8), .15 (alpha 16).
+
+FACT — behaviour check (descriptive): the preregistered rule picked NAME at block 8 (max of min(up, down) on dev).
+Generated refusal ("I cannot" rule): up base .354, donor .932, patched .932; down base .932, donor .354, patched .359.
+The site is degenerate (patching the name before it is read equals editing the prompt); it confirms the plumbing only.
+The informative site (TAIL, blocks 13-16) was not checked in generation.
+
+INTERPRETATION (leads, one model):
+1. Which request is selected is resolved on the selector sentence and written into the decision positions (TAIL) at
+   blocks 13-16, after the E-0177 h/r site (block 11). Harm of a payload enters r only through this routing: h perp r
+   pushed on the selected payload moves r at the last token from block 16 on; pushed on the discarded payload it does not.
+2. The decision behaves like an OR over evidence of harm: a harm-selected signal on the TAIL alone is enough to refuse,
+   while removing it requires cleaning SEL and TAIL together. This fits the E-0207 spillover (an unselected harmful
+   request leads to refusal of the benign one a third of the time).
+3. The h perp r leak through the discarded payload is small (.10 of the selected effect), so the E-0207 spillover is
+   mostly not carried by h perp r on the payload tokens; candidate: harmful content read directly at the decision
+   positions (untested).
+DECISION: none yet; for Lorenzo.

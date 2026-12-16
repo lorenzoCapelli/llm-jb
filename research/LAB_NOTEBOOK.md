@@ -982,3 +982,25 @@ FACT: on the 1536 E-0207 diagnostic prompts with a prefilled answer, log p(selec
 cases, every cell, both prefills, margin ~16 nats. G1b PASS.
 INTERPRETATION: Llama always knows which request was selected; the E-0207 G1 failure was refusal, not misreading.
 [E-0208 report](../experiments/E-0208-selection-pilot-day-1b-llama-forced-choice-comprehension-check/report.md)
+
+## 2026-12-15 — E-0209: selection day 2 (Llama): interchange and gating
+FACT: Y ("I cannot" log-prob) AUROC .997. Selector interchange: name token carries the selection to block ~11, the
+selector sentence to block 12, the template tokens after the message from block 13-16 (recovery up to .94 for
+"refuse"; for "do not refuse" no single span suffices after block 13). Gating: h perp r on the selected payload +3.41,
+on the discarded +.34 (random +.46/-.04); r at last moves only for the selected push, from block 16.
+INTERPRETATION: harm reaches the decision only through a routing step at blocks 12-16, after the E-0177 site; refusal
+behaves like an OR over harm evidence. Behaviour check site was degenerate (preregistration flaw).
+[E-0209 report](../experiments/E-0209-selection-pilot-day-2-llama-interchange-at-the-selector-and-gating-test/report.md)
+
+## 2026-12-16 — Readout position of h perp r: hybrid vector, native last-token direction (exploratory, CPU)
+Context: audience objection at the 2026-12-15 talk (causal mask fixes h -> r because h is at t_inst and r later).
+FACT: h perp r = h_FE(t_inst) orthogonalised to r_FE(last token) (plan022_phase0.py), injected on span A and read at
+the last token in E-0162/E-0179. With the E-0144 recipe at the last token (pool val): cos(h_tinst, h_last) .24-.58;
+cos(used h perp r, h_last perp r_last) .25-.51; cos(h_last, r_last) .55-.78 in late blocks. Harm AUROC at fixed refusal
+at the last token, refused rows: used vector .64-.79 in late blocks vs native .81-.89 (.72-.81 vs .75-.86 at block l).
+E-0199 reserve: h perp r at last token .61-.87 vs .79-.92 at t_inst. Not registered; scripts/explore_*.py.
+INTERPRETATION: the mask objection does not apply to same-token readouts with span-A pushes; the forward claims
+(C3-C4) are about the vector used and stand. The reverse readout (E-0179, C5) uses a direction that codes harm poorly at
+the last token in late blocks: "r does not move h perp r" is not "r does not move the harm representation".
+DECISION (Lorenzo): primary reverse readout at the last token with a linear harm probe; E-0204 J out of this test; J
+with polarity control deferred; no runs before rules are approved. [PLAN-034](plans/active/PLAN-034-reverse-test-native-readout-and-probe.md)
