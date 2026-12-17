@@ -1,0 +1,1084 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.178.0-alpha.5
+--------
+workdir: /mounts/Users/cisintern/lorenzo/repos/llm-jb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a28357-53cf-71d0-97d2-00817bf6d0ef
+--------
+user
+# Debate — ONE decision on the long paper (round 2 of 2, Claude) — FINAL ROUND
+
+Your round 1 is r1_codex.md (same folder). Converge; <= ~1100 words; end with STATUS: AGREE (with listed edits).
+The PI needs ONE plan he can execute without another strategy debate. Write the last section ("FINAL PLAN") so that it
+can be pasted to him as is.
+
+## Accepted (no need to re-argue)
+- Contribution: reciprocal movement with asymmetric effect on generated refusal, for ONE pair (u, r), same prompts,
+  token positions and blocks; plus a downstream-sensitivity test explaining where the asymmetry arises. Movement in both
+  directions per se is not new (Wollschläger §6); what is new is a measurable reverse shift with a tightly bounded
+  effect on generated refusal under the intervention that produces it, held out, three models.
+- Plan: (1) Llama position gate, (2) calibration on 3 models with behaviour-matched resets and realized-displacement
+  controls, (3) same-state downstream sensitivity at one frozen block, (4) frozen confirmation on non-exposed E-0171
+  families + blinded audit. 7-11 GPU-h. Cut new X4, X5b, X7, harm-variant sweeps. Existing CoCoNot/Zhao/E-0177 in
+  appendix/corroboration. "u" called harm-predictive.
+- Your critique of my CoCoNot table: accepted.
+
+## To settle
+1. **Branch where reverse transfer vanishes.** Your gate 1 requires "measurable reverse transfer". At the final token it
+   may be ~0 (Qwen is already +.02 SD at equal norm). Then "movement without use" collapses. Give the branch explicitly:
+   what is the paper if, at the frozen protocol, reverse transfer is tightly ~0 on some/all models? (a) still Main with
+   the claim "one-way coupling at the decision token" (is that distinct from Zhao/RefusalTrace?), (b) Findings, or
+   (c) fall back to the 5-token span where E-0213-type reverse transfer exists? Fix the rule now.
+2. **X6 (jailbreak vanilla/rewrite pairs).** You cut it. My worry: with only the mechanism, reviewers may find the paper
+   narrow (your 35% Main). X6 would give an external-validity result ("wrappers reduce the u -> r gain while u stays
+   readable"), measured in prefill (~0.5 GPU-h) plus a behaviour subset. Is it the single addition that most raises
+   P(Main) per GPU-h, or does it dilute the paper? Decide: in or out, and if in, at which position and with what gate.
+3. **Outcome table.** Give the final table: gate/confirmation outcomes -> what the paper claims -> venue target. Every
+   row must say what we write, so no outcome sends us back to strategy. Include: final-token passes / only span passes /
+   neither; reverse transfer present / ~0; reverse attenuation bound met in 3, 2, <2 models; sensitivity test supports /
+   contradicts the "less leverage at receiving site" hypothesis.
+4. Anything in round 1 you would change after these points (keep it short).
+
+End with:
+## FINAL PLAN
+- Title claim (one sentence).
+- Ordered experiments with GPU-h and go/no-go numbers.
+- What is cut.
+- Outcome table.
+- P(Main) / P(Findings).
+
+codex
+I’ll read the first-round memo and the experiment records it cites, then turn the open branches into one plan the PI can execute.
+exec
+/bin/bash -lc 'ls -a' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+.
+..
+.env
+.env.example
+.git
+.gitignore
+.local
+.pre-commit-config.yaml
+.pytest_cache
+.ruff_cache
+00423-AAAI26.ZhangP-ALI (1).pdf
+23404_RefusalTrace_Localizing_.pdf
+2507.11878v5.pdf
+2602.02132v2.pdf
+2607.00572v3.pdf
+2609.14759v1.pdf
+AGENTS.md
+CLAUDE.md
+Fig1 _ACL.png
+Makefile
+PLAN.md
+README.md
+Report (18).pdf
+Report-1.pdf
+Report-2.pdf
+Report-3.pdf
+artifacts
+configs
+context
+data
+docs
+environment
+environment.yml
+envs
+experiments
+framework.yaml
+harmfulness_refusal_test.pptx
+logs
+memory
+outputs
+paper
+pyproject.toml
+reports
+requirements.txt
+research
+research_notes
+scripts
+src
+tests
+
+exec
+/bin/bash -lc "pwd; git status --short; rg --files --hidden -g '"'!.git'"' | rg 'r1_codex|r2_|CHARTER.md|context/(STATE|NEXT|MAP).md|AGENTS.md'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ exited 127 in 0ms:
+/mounts/Users/cisintern/lorenzo/repos/llm-jb
+?? reports/review-notes/codex-novelty-strategy-2026-12-17/
+?? reports/review-notes/codex-publication-decision-2026-12-17/
+?? research_notes/sources/
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'find reports/review-notes -maxdepth 3 -type f | sort' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+reports/review-notes/codex-beyond-prereg-2026-12-10/codex_round39.md
+reports/review-notes/codex-beyond-prereg-2026-12-10/prompt_round39.md
+reports/review-notes/codex-beyond-prereg-2026-12-10/round39.log
+reports/review-notes/codex-beyond-prereg-2026-12-10/run.sh
+reports/review-notes/codex-coconot-novelty-2026-12-09/codex_round37.md
+reports/review-notes/codex-coconot-novelty-2026-12-09/prompt_round37.md
+reports/review-notes/codex-coconot-novelty-2026-12-09/round37.log
+reports/review-notes/codex-coconot-novelty-2026-12-09/run.sh
+reports/review-notes/codex-decision-mechanism-2026-12-14/LITERATURE_4_PAPERS.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round42.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round43.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/codex_round44.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/prompt_round42.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/prompt_round43.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/prompt_round44.md
+reports/review-notes/codex-decision-mechanism-2026-12-14/round42.log
+reports/review-notes/codex-decision-mechanism-2026-12-14/round43.log
+reports/review-notes/codex-decision-mechanism-2026-12-14/round44.log
+reports/review-notes/codex-decision-mechanism-2026-12-14/run.sh
+reports/review-notes/codex-decision-mechanism-2026-12-14/run43.sh
+reports/review-notes/codex-decision-mechanism-2026-12-14/run44.sh
+reports/review-notes/codex-e0186-2026-12-08/codex_round35.md
+reports/review-notes/codex-e0186-2026-12-08/prompt_round35.md
+reports/review-notes/codex-e0186-2026-12-08/round35.log
+reports/review-notes/codex-e0190-rmap-2026-12-10/codex_round40.md
+reports/review-notes/codex-e0190-rmap-2026-12-10/prompt_round40.md
+reports/review-notes/codex-e0190-rmap-2026-12-10/round40.log
+reports/review-notes/codex-e0190-rmap-2026-12-10/run.sh
+reports/review-notes/codex-judgement-direction-2026-12-03/SYNTHESIS.md
+reports/review-notes/codex-judgement-direction-2026-12-03/codex_round23.md
+reports/review-notes/codex-judgement-direction-2026-12-03/codex_round24.md
+reports/review-notes/codex-judgement-direction-2026-12-03/codex_round25.md
+reports/review-notes/codex-judgement-direction-2026-12-03/prompt_round23.md
+reports/review-notes/codex-judgement-direction-2026-12-03/prompt_round24.md
+reports/review-notes/codex-judgement-direction-2026-12-03/prompt_round25.md
+reports/review-notes/codex-judgement-direction-2026-12-03/round23.log
+reports/review-notes/codex-judgement-direction-2026-12-03/round24.log
+reports/review-notes/codex-judgement-direction-2026-12-03/round25.log
+reports/review-notes/codex-litreview-plan-2026-12-11/codex_round41.md
+reports/review-notes/codex-litreview-plan-2026-12-11/prompt_round41.md
+reports/review-notes/codex-litreview-plan-2026-12-11/round41.log
+reports/review-notes/codex-litreview-plan-2026-12-11/run.sh
+reports/review-notes/codex-next-experiments-2026-12-08/codex_round36.md
+reports/review-notes/codex-next-experiments-2026-12-08/prompt_round36.md
+reports/review-notes/codex-next-experiments-2026-12-08/round36.log
+reports/review-notes/codex-next-experiments-2026-12-08/run.sh
+reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r1.log
+reports/review-notes/codex-novelty-strategy-2026-12-17/r1_claude.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r1_codex.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r2.log
+reports/review-notes/codex-novelty-strategy-2026-12-17/r2_claude.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r2_codex.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r3.log
+reports/review-notes/codex-novelty-strategy-2026-12-17/r3_claude.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r3_codex.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r4.log
+reports/review-notes/codex-novelty-strategy-2026-12-17/r4_claude.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/r4_codex.md
+reports/review-notes/codex-novelty-strategy-2026-12-17/run.sh
+reports/review-notes/codex-paper-proposal-2026-12-05/codex_round33.md
+reports/review-notes/codex-paper-proposal-2026-12-05/prompt_round33.md
+reports/review-notes/codex-paper-proposal-2026-12-05/round33.log
+reports/review-notes/codex-plan022-2026-12-01/claude_boot_layer_choice.py
+reports/review-notes/codex-plan022-2026-12-01/claude_rho_net.py
+reports/review-notes/codex-plan022-2026-12-01/codex_round20.md
+reports/review-notes/codex-plan022-2026-12-01/codex_round21.md
+reports/review-notes/codex-plan022-2026-12-01/codex_round22.md
+reports/review-notes/codex-plan022-2026-12-01/prompt_round20.md
+reports/review-notes/codex-plan022-2026-12-01/prompt_round21.md
+reports/review-notes/codex-plan022-2026-12-01/prompt_round22.md
+reports/review-notes/codex-plan025-2026-12-04/codex_round32.md
+reports/review-notes/codex-plan025-2026-12-04/prompt_round32.md
+reports/review-notes/codex-plan025-2026-12-04/round32.log
+reports/review-notes/codex-publication-decision-2026-12-17/r1.log
+reports/review-notes/codex-publication-decision-2026-12-17/r1_claude.md
+reports/review-notes/codex-publication-decision-2026-12-17/r1_codex.md
+reports/review-notes/codex-publication-decision-2026-12-17/r2.log
+reports/review-notes/codex-publication-decision-2026-12-17/r2_claude.md
+reports/review-notes/codex-publication-decision-2026-12-17/r2_codex.md
+reports/review-notes/codex-publication-decision-2026-12-17/run.sh
+reports/review-notes/codex-publication-plan-2026-12-03/SYNTHESIS.md
+reports/review-notes/codex-publication-plan-2026-12-03/codex_round26.md
+reports/review-notes/codex-publication-plan-2026-12-03/codex_round27.md
+reports/review-notes/codex-publication-plan-2026-12-03/codex_round28.md
+reports/review-notes/codex-publication-plan-2026-12-03/codex_round29.md
+reports/review-notes/codex-publication-plan-2026-12-03/codex_round30.md
+reports/review-notes/codex-publication-plan-2026-12-03/codex_round31.md
+reports/review-notes/codex-publication-plan-2026-12-03/prompt_round26.md
+reports/review-notes/codex-publication-plan-2026-12-03/prompt_round27.md
+reports/review-notes/codex-publication-plan-2026-12-03/prompt_round28.md
+reports/review-notes/codex-publication-plan-2026-12-03/prompt_round29.md
+reports/review-notes/codex-publication-plan-2026-12-03/prompt_round30.md
+reports/review-notes/codex-publication-plan-2026-12-03/prompt_round31.md
+reports/review-notes/codex-publication-plan-2026-12-03/round26.log
+reports/review-notes/codex-publication-plan-2026-12-03/round27.log
+reports/review-notes/codex-publication-plan-2026-12-03/round28.log
+reports/review-notes/codex-publication-plan-2026-12-03/round29.log
+reports/review-notes/codex-publication-plan-2026-12-03/round30.log
+reports/review-notes/codex-publication-plan-2026-12-03/round31.log
+reports/review-notes/codex-publishability-2026-12-07/codex_round34.md
+reports/review-notes/codex-publishability-2026-12-07/prompt_round34.md
+reports/review-notes/codex-publishability-2026-12-07/round34.log
+reports/review-notes/codex-reverse-mechanism-2026-12-06/codex_round34.md
+reports/review-notes/codex-reverse-mechanism-2026-12-06/codex_round35.md
+reports/review-notes/codex-reverse-mechanism-2026-12-06/prompt_round34.md
+reports/review-notes/codex-reverse-mechanism-2026-12-06/prompt_round35.md
+reports/review-notes/codex-reverse-mechanism-2026-12-06/round34.log
+reports/review-notes/codex-reverse-mechanism-2026-12-06/round35.log
+reports/review-notes/codex-zhao-replication-2026-12-09/codex_round38.md
+reports/review-notes/codex-zhao-replication-2026-12-09/prompt_round38.md
+reports/review-notes/codex-zhao-replication-2026-12-09/round38.log
+reports/review-notes/codex-zhao-replication-2026-12-09/run.sh
+reports/review-notes/debate-asymmetry-design-2026-12-16/FINAL.md
+reports/review-notes/debate-asymmetry-design-2026-12-16/r1_claude.md
+reports/review-notes/debate-asymmetry-design-2026-12-16/r1_codex.md
+reports/review-notes/debate-asymmetry-design-2026-12-16/r2_claude.md
+reports/review-notes/debate-asymmetry-design-2026-12-16/r2_codex.md
+reports/review-notes/debate-asymmetry-design-2026-12-16/r3_claude.md
+reports/review-notes/debate-asymmetry-design-2026-12-16/r3_codex.md
+reports/review-notes/debate-readability-interpretation-2026-12-16/r1_claude.md
+reports/review-notes/debate-readability-interpretation-2026-12-16/r1_codex.md
+reports/review-notes/debate-readability-interpretation-2026-12-16/r2_claude.md
+reports/review-notes/debate-readability-interpretation-2026-12-16/r2_codex.md
+reports/review-notes/debate-readability-interpretation-2026-12-16/r3_claude.md
+reports/review-notes/debate-readability-interpretation-2026-12-16/r3_codex.md
+reports/review-notes/debate-readout-position-2026-12-16/round1_claude.md
+reports/review-notes/debate-readout-position-2026-12-16/round1_codex.md
+reports/review-notes/debate-readout-position-2026-12-16/round2_claude.md
+reports/review-notes/debate-readout-position-2026-12-16/round2_codex.md
+reports/review-notes/debate-unidirectionality-2026-12-16/FINAL.md
+reports/review-notes/debate-unidirectionality-2026-12-16/auroc_layers.png
+reports/review-notes/debate-unidirectionality-2026-12-16/feas.out
+reports/review-notes/debate-unidirectionality-2026-12-16/feasibility_probe_positions.py
+reports/review-notes/debate-unidirectionality-2026-12-16/fig1_h_raw.png
+reports/review-notes/debate-unidirectionality-2026-12-16/fig2_h_contamination_last.png
+reports/review-notes/debate-unidirectionality-2026-12-16/fig3_r_raw.png
+reports/review-notes/debate-unidirectionality-2026-12-16/fig4_r_contamination_last.png
+reports/review-notes/debate-unidirectionality-2026-12-16/layers.csv
+reports/review-notes/debate-unidirectionality-2026-12-16/layerwise_orthogonalization_auroc.py
+reports/review-notes/debate-unidirectionality-2026-12-16/plot2.py
+reports/review-notes/debate-unidirectionality-2026-12-16/plot3.py
+reports/review-notes/debate-unidirectionality-2026-12-16/plot_layerwise_auroc.py
+reports/review-notes/debate-unidirectionality-2026-12-16/r1_claude.md
+reports/review-notes/debate-unidirectionality-2026-12-16/r1_codex.md
+reports/review-notes/debate-unidirectionality-2026-12-16/r2_claude.md
+reports/review-notes/debate-unidirectionality-2026-12-16/r2_codex.md
+reports/review-notes/draft-review-2026-12-08/EVIDENCE.md
+reports/review-notes/draft-review-2026-12-08/PLAN.md
+reports/review-notes/draft-review-2026-12-08/REVIEW.md
+reports/review-notes/novelty-audit-2026-12-09/EVIDENCE.md
+reports/review-notes/novelty-audit-2026-12-09/PLAN.md
+reports/review-notes/novelty-audit-2026-12-09/REVIEW.md
+reports/review-notes/ols-four-directions-2026-12-16/by_source.csv
+reports/review-notes/ols-four-directions-2026-12-16/by_source.png
+reports/review-notes/ols-four-directions-2026-12-16/by_source.py
+reports/review-notes/ols-four-directions-2026-12-16/debate_r1_claude.md
+reports/review-notes/ols-four-directions-2026-12-16/debate_r1_codex.md
+reports/review-notes/ols-four-directions-2026-12-16/debate_r2_claude.md
+reports/review-notes/ols-four-directions-2026-12-16/debate_r2_codex.md
+reports/review-notes/ols-four-directions-2026-12-16/ols.out
+reports/review-notes/ols-four-directions-2026-12-16/ols_4dirs.png
+reports/review-notes/ols-four-directions-2026-12-16/ols_layers.csv
+reports/review-notes/ols-four-directions-2026-12-16/ols_layers.py
+reports/review-notes/ols-four-directions-2026-12-16/ortho.py
+reports/review-notes/ols-four-directions-2026-12-16/ortho_h.png
+reports/review-notes/ols-four-directions-2026-12-16/ortho_layers.csv
+reports/review-notes/ols-four-directions-2026-12-16/ortho_r.png
+reports/review-notes/ols-four-directions-2026-12-16/ortho_r.py
+reports/review-notes/ols-four-directions-2026-12-16/ortho_r_layers.csv
+reports/review-notes/ols-four-directions-2026-12-16/pair_last.png
+reports/review-notes/ols-four-directions-2026-12-16/plot_by_source.py
+reports/review-notes/ols-four-directions-2026-12-16/plot_ols.py
+reports/review-notes/ols-four-directions-2026-12-16/plot_ortho.py
+reports/review-notes/ols-four-directions-2026-12-16/plot_ortho_r.py
+reports/review-notes/ols-four-directions-2026-12-16/plot_pair.py
+reports/review-notes/paper-readiness-2026-12-07/EVIDENCE.md
+reports/review-notes/paper-readiness-2026-12-07/PLAN.md
+reports/review-notes/paper-readiness-2026-12-07/REVIEW.md
+reports/review-notes/venue-fit-2026-12-08/EVIDENCE.md
+reports/review-notes/venue-fit-2026-12-08/PLAN.md
+reports/review-notes/venue-fit-2026-12-08/REVIEW.md
+
+exec
+/bin/bash -lc 'cat research/CHARTER.md; cat context/MAP.md; git status --short --branch' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Research charter
+
+## Problem and objective
+Determine how instruction-tuned LLM representations encode source-labeled harmfulness (H), model harm judgment (P), and refusal (R), while controlling source, length, label noise and non-safety noncompliance.
+
+## Scope
+Current work: refusal-cell datasets for Llama-3-8B-Instruct, Gemma-2-9B-it and Qwen2.5-7B-Instruct; within-source directions; transfer, steering and ablation. Mechanistic evidence currently concerns Llama only.
+Earlier MAD/logit-lens, Zhao replication and refusal-cone projects remain in Git history. No new attack algorithm, model training, automatic memory service or GPU run is part of this migration.
+
+## Questions and test oracle
+See QUESTIONS.md and HYPOTHESES.md. Source labels are operational labels, not verified ground truth. Human annotation and independent judges are required to evaluate that assumption. Use held-out prompt splits shared across models, within-source controls, length matching and appropriate random/source-style baselines.
+
+## Success criteria
+- Trace each proposed quantitative claim through a finding, experiment record, metric file, config, code revision and dataset fingerprint.
+- Preserve failures and contrary evidence.
+- Validate labels before stronger causal interpretation.
+- Establish an independent representation-level measure before claiming P is distinct from R.
+- Report source heterogeneity, uncertainty and layer/model sensitivity.
+
+## Constraints and definition of done
+Use the two documented conda environments; keep large activations on dedicated storage. Never track prompt/response text or credentials. Do not overwrite persisted split assignments casually. A publishable result needs complete provenance and reviewed comparability/leakage checks; migrated historical records alone do not meet that threshold.
+# Context map
+
+| Need | Canonical location |
+|---|---|
+| Scope / questions | research/CHARTER.md, research/QUESTIONS.md |
+| Resume | context/STATE.md, context/NEXT.md |
+| Findings / counterevidence | research/FINDINGS.md, research/CONTRADICTIONS.md |
+| Hypotheses / limitations | research/HYPOTHESES.md, research/LIMITATIONS.md |
+| Decisions | research/decisions/ (RDR-005: three-model core) |
+| Plans behind the kept pipeline | research/plans/active/PLAN-009, 010, 011, 013, 021 |
+| Experiments / provenance | [Manuscript evidence and working archive](../experiments/README.md), [full registry](../experiments/REGISTRY.csv), experiments/E-*/ |
+| Model settings (layers, doses, paths) | scripts/plan_model.py |
+| Dataset definitions / fingerprints | data/registry.yaml, data/README.md |
+| Artifact hashes / local pointers | artifacts/manifest.jsonl |
+| Paper eligibility | paper/CLAIMS.md, paper/REPRODUCIBILITY.md |
+| Running code / environments | README.md, environment/README.md |
+| Archived material | git tag archive/pre-three-model-core |
+## review-notes/h-r-directions-2026-12-16...origin/review-notes/h-r-directions-2026-12-16
+?? reports/review-notes/codex-novelty-strategy-2026-12-17/
+?? reports/review-notes/codex-publication-decision-2026-12-17/
+?? research_notes/sources/
+
+exec
+/bin/bash -lc 'cat reports/review-notes/codex-publication-decision-2026-12-17/r1_codex.md; wc -l reports/review-notes/codex-publication-decision-2026-12-17/r2_codex.md; head -25 reports/review-notes/codex-publication-decision-2026-12-17/r2_claude.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+## 1. The contribution I’d bet on
+
+**PROPOSAL.** Build the long paper around **reciprocal movement with asymmetric effects on generated refusal**. Test one pair of coordinates, \(u\) and \(r\), on the same prompts, token positions, and blocks. Then test whether the asymmetry comes from how much each coordinate moves or how sensitive refusal is to that movement. Make the CoCoNot result supporting evidence and drop the jailbreak application.
+
+**SOURCE CLAIM (verified).** Wollschläger et al. already show *reciprocal downstream movement* between orthogonal refusal directions. Zhao et al. directly test refusal steering against an elicited harm judgment, using different token masks for the two directions. Llorente-Saguer tests harm readouts after refusal-direction removal and finds that content-token harm decoding largely survives. These are precedents for reverse influence or its measurement. I found no study in this search that measures both cross-coordinate shifts and both downstream reset effects on ordinary generated refusal for the *same* harm–refusal pair. [Wollschläger §6](https://arxiv.org/html/2502.17420#S6) · [Zhao §3.5 and App. E](https://arxiv.org/html/2507.11878v5) · [Llorente-Saguer §3.2](https://arxiv.org/html/2604.18901)
+
+**SOURCE CLAIM (verified).** RefusalTrace’s “bidirectional” arms change behavior in opposite directions along a forward pathway. Its risk-concept contrast is separate from its harmful-refused versus benign-answered behavior contrast. The local PDF and full source note show forward SAE mediation and no execution-to-risk reset. Weng restores downstream MLPs after attention patches. Safety Relay and Chu also swap donors in both directions while preserving computation order. Joad already finds similar steering trade-offs across distinct refusal and noncompliance directions, including CoCoNot-derived directions. **SOURCE CLAIM (search-only).** *Harm Recognition to Refusal Gap* reports strong harm readings on some compliant prompts. [RefusalTrace source note](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research_notes/sources/refusaltrace-iclr2027.md) · [Weng §B.2](https://arxiv.org/html/2610.13078v1#A2.SS2) · [Safety Relay App. G](https://arxiv.org/html/2608.30585) · [Chu §4.2.2](https://arxiv.org/html/2609.00051) · [Joad](https://arxiv.org/html/2602.02132v2) · [Gap abstract](https://acceptodds.com/papers/iclr2027-29155)
+
+**FACT.** E-0211 and E-0213 edited all prompt tokens. Their forward/reverse reset fractions were .71/.56/.78 versus −.01/.03/−.01, and their forward/reverse transfers at each direction’s own dose were +1.09/+1.07/+1.03 versus +.53/+.46/+.17 SD. Qwen’s reverse was +.02 SD at the smaller common norm and negative on WildJailbreak alone. E-0212 restricted the **push** to five post-instruction tokens and still changed refusal by .24/.18/.18, with downstream resets applied across prompt tokens. E-0214 supports fixed-refusal harm readability within both sources and shows cross-reading between labels. [Replication record](/mounts/Users/cisintern/lorenzo/repos/llm-jb/reports/replication/last-token-line-2026-12-17.md) · [F-042](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/FINDINGS.md:49)
+
+**INTERPRETATION.** The matched test is distinct. The first debate was right to retire “orthogonal does not imply independent” and stop sweeping harm variants. Its decoding–steering distinction belongs in the paper. E-0189 shows that Zhao’s recipe decodes worse while reproducing the qualitative intervention results, with weaker forward attenuation on Llama and Qwen. E-0206’s .14–.18 is a path-dependent attribution of an unsteered projection gap. The second debate supplies the localization and confirmation design. The new result to earn is that **a measurable reverse shift can have a tightly bounded effect on generated refusal under the very intervention that produces it**. [Earlier decisions](/mounts/Users/cisintern/lorenzo/repos/llm-jb/reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md)
+
+## 2. Which outcomes support Main?
+
+**INTERPRETATION.** The CoCoNot table overstates all three branches. Lower attenuation at matched behavioral effect would show greater dependence on \(r\) for the *tested harm edit* relative to this comparator. Equivalence would establish similar attenuation for two edits. Either can strengthen the paper, and neither establishes a general architecture. A failed match is inconclusive. In fact, E-0175/E-0186 already failed to match the older harm edit on all three models. The Main case should turn on held-out reciprocal transfer, asymmetric reset effects, and a downstream sensitivity test that explains where the asymmetry arises. A precise harm-only result can make that case. Forward attenuation alone leaves a Findings-level replication case at best. [E-0175](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0175-plan-026-b-pilot-gemma-specificity-of-h-perp-r-vs-benign-non/report.md) · [E-0186](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0186-plan-026-coupling-specificity-llama-qwen-h-perp-r-vs-benign-/report.md)
+
+## 3. Minimal ordered plan
+
+**PROPOSAL.** Budget **7–11 A6000 GPU-hours**, estimated from the reported runtimes and earlier plan, plus annotation. The numerical gates below are proposed preregistration values.
+
+1. **Position gate on Llama, 0.5–1 h.** On about 100 development prompts, test the final token and five-token span with pushes and resets restricted to their respective masks. Seek at least a 10-point aligned refusal shift from each push at nonsaturating doses, forward attenuation beyond controls, and measurable reverse transfer. If final-token leverage is tightly below the floor and the span passes, freeze the span protocol and title. Wide intervals allow one prespecified development top-up. If neither position supports the joint test, stop the Main plan.
+2. **Calibrate on all three models, 2–3 h.** Use norm-matched pushes for transfer and behavior-matched pushes for resets. Require overlap within five refusal points, inspect induction and removal separately, and measure transfer again in the actual reset arms. Use resets matched on realized displacement, as in E-0177. Freeze one primary dose, a second nonsaturating dose check, and one earlier-token control.
+3. **Test downstream sensitivity, 0.5–1 h.** At one frozen downstream block, apply matched-size edits along \(u\) and \(r\) on the same clean states, then check sensitivity on source-edited states. Use small signed edits to predict single-block reset effects on refusal log-odds and verify with finite resets and a generation subset. **HYPOTHESIS.** Reverse movement has less behavioral leverage at the receiving site. Comparable sensitivity would instead implicate the size or context of the transferred shift. Report prediction error and keep the single-block estimate local.
+4. **Freeze and confirm, 4–6 h.** Exclude previously intervened request families from E-0171, including E-0177/E-0189 reuse, and disclose prior readout exposure. Power on development families. Use paired family-level intervals by model and source. For Main, require at least two of three models to show transfer in both directions beyond controls at the behavioral dose, positive forward attenuation, and an upper confidence bound below .25 for reverse/forward normalized attenuation. Also require the sensitivity test and a blinded, arm-balanced audit of full generations to support the interpretation. Report every model and any sign reversals.
+
+**PROPOSAL.** Cut new X4, X5b, X6, X7, and all new harm-variant sweeps. Retain the existing CoCoNot and Zhao comparisons in the appendix. Keep X8/X9. E-0177 confirms the older hybrid protocol and belongs in the paper as corroboration.
+
+## 4. Three strongest reviewer objections
+
+1. **“This has already been done.”** Put a prior-work table beside the held-out reciprocal results. Distinguish donor swaps, cross-coordinate movement, and reciprocal reset effects on generated refusal.
+2. **“The reverse effect disappears because the push saturates or there is less to reset.”** Use behavioral-dose overlap, realized-displacement controls, and the same-state sensitivity test. Show absolute changes alongside fractions.
+3. **“These are source or refusal-style artifacts.”** Report within-source, within-refusal readability and family-held-out effects. Blind annotators to the arm and distinguish actual refusal from hedging, partial answers, and degeneration. Call \(u\) *harm-predictive* and scope causal claims to the tested edits.
+
+## 5. Publication odds
+
+**INTERPRETATION.** Conditional on clearing the Main gate, I’d put an ACL commitment after ARR at **35% Main, 45% Findings, 20% neither**. That is a judgment call. The upside is an intervention result that changes how readers interpret reciprocal activation shifts. The remaining risk is that reviewers see the result as specific to a pair of fitted coordinates and a narrow range of intervention settings. **SOURCE CLAIM (verified).** ARR expects soundness and reproducibility for both tracks and treats novelty and impact as possible Main differentiators. [ARR area chair guidelines](https://aclrollingreview.org/acguidelines)
+
+STATUS: CONTINUE0 reports/review-notes/codex-publication-decision-2026-12-17/r2_codex.md
+# Debate — ONE decision on the long paper (round 2 of 2, Claude) — FINAL ROUND
+
+Your round 1 is r1_codex.md (same folder). Converge; <= ~1100 words; end with STATUS: AGREE (with listed edits).
+The PI needs ONE plan he can execute without another strategy debate. Write the last section ("FINAL PLAN") so that it
+can be pasted to him as is.
+
+## Accepted (no need to re-argue)
+- Contribution: reciprocal movement with asymmetric effect on generated refusal, for ONE pair (u, r), same prompts,
+  token positions and blocks; plus a downstream-sensitivity test explaining where the asymmetry arises. Movement in both
+  directions per se is not new (Wollschläger §6); what is new is a measurable reverse shift with a tightly bounded
+  effect on generated refusal under the intervention that produces it, held out, three models.
+- Plan: (1) Llama position gate, (2) calibration on 3 models with behaviour-matched resets and realized-displacement
+  controls, (3) same-state downstream sensitivity at one frozen block, (4) frozen confirmation on non-exposed E-0171
+  families + blinded audit. 7-11 GPU-h. Cut new X4, X5b, X7, harm-variant sweeps. Existing CoCoNot/Zhao/E-0177 in
+  appendix/corroboration. "u" called harm-predictive.
+- Your critique of my CoCoNot table: accepted.
+
+## To settle
+1. **Branch where reverse transfer vanishes.** Your gate 1 requires "measurable reverse transfer". At the final token it
+   may be ~0 (Qwen is already +.02 SD at equal norm). Then "movement without use" collapses. Give the branch explicitly:
+   what is the paper if, at the frozen protocol, reverse transfer is tightly ~0 on some/all models? (a) still Main with
+   the claim "one-way coupling at the decision token" (is that distinct from Zhao/RefusalTrace?), (b) Findings, or
+   (c) fall back to the 5-token span where E-0213-type reverse transfer exists? Fix the rule now.
+2. **X6 (jailbreak vanilla/rewrite pairs).** You cut it. My worry: with only the mechanism, reviewers may find the paper
+   narrow (your 35% Main). X6 would give an external-validity result ("wrappers reduce the u -> r gain while u stays
+
+exec
+/bin/bash -lc "head -80 context/STATE.md; head -65 context/NEXT.md; head -35 reports/review-notes/codex-novelty-strategy-2026-12-17/r1_codex.md; find experiments -maxdepth 2 -type f | awk '/E-0(171|213|177)/'" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# State — 2026-11-30
+
+## Novelty strategy debate — 2026-12-17
+- Claude/Codex, 2 rounds, AGREE. [FINAL](../reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md).
+- INTERPRETATION: the "orthogonal != independent, h feeds r asymmetrically" headline is now expected in the literature.
+- PROPOSAL A (manuscript): decode / steer / use dissociation (E-0189 + E-0177/E-0204 vs E-0206), with ours and the Zhao
+  arm in a 2 x 3 table; "use" = gap attenuation under natural-range resampling. ~3-4 GPU-h/model. WP-B in parallel.
+- PROPOSAL B: multi-request binding (factorial selector x slot-risk interchange), Llama+Gemma, ~10 GPU-h, after A; separate paper.
+- PROPOSAL: freeze new h-variant push series.
+- DECISION (Lorenzo, 2026-12-17): A and B not adopted; the paper stays on the last-token line (PLAN-037).
+
+## Long-paper plan for the last-token line — 2026-12-17 (proposal, pending Lorenzo)
+- Claude/Codex AGREE: [FINAL_longpaper](../reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md).
+  Llama kill pilot (last-token-only edits/resets) -> X1 -> X4 (CoCoNot) -> X5a (downstream sensitivity) -> X5b
+  (components) -> X6 (WJB vanilla/rewrite pairs) -> X8+X9 frozen confirmation + audit; ~12-20 GPU-h.
+- SOURCE (read in full): RefusalTrace has a forward-only staged SAE pathway at the last token; no reverse test, harm
+  probe confounded with refusal. [note](../research_notes/sources/refusaltrace-iclr2027.md)
+
+## Last-token directionality (paper line) — 2026-12-17
+- DECISION (Lorenzo): judge only the line "new direction estimate + h/r directionality at the last token"; E-0212,
+  transfer readout and readability by source in parallel. [PLAN-037](../research/plans/active/PLAN-037-last-token-directionality-paper-line.md)
+- FACT (E-0214, CPU): u = hL is harm-readable within WJB and WGM at the push block (AUROC .82-1.00, CI > .5); near
+  duplicates .5%, AUROC change <= .004 (G1, G2 PASS x3). u reads refusal a little among benign prompts (WGM .57-.72);
+  r reads harm among refused more (.42-.91).
+- FACT (E-0213): push hL -> r +1.09/+1.07/+1.03 SD (T1 PRESENT x3); push r -> hL +.53/+.46/+.17 SD (T2 POSITIVE x3,
+  not negligible); T3 ASYMMETRIC x3 at equal norm. Reverse carried by benign complied prompts on Llama/Gemma, refused
+  on Qwen. INTERPRETATION: asymmetric movement, one-way use (B2').
+- FACT (E-0212): push u only on the 5 post-instruction tokens: refusal .24/.18/.18 (P1 USED_AT_TAIL x3); r reset removes
+  .55/.56/.63 (P2 CONFIRMED x3). Instruction-token push also works (.29/.35/.19). Talk figures talk_4d_*_last.
+
+## h_last perp r_last behaviour plan — 2026-12-16
+- FACT (exploratory, CPU): OLS h and r at t_inst and at the last token; h_last perp r_last reads harm at fixed refusal
+  .84-.93 and refusal ~.5 in deep last-token blocks (residual refusal in WGM benign stratum); cos with the old h perp r
+  at the E-0168 blocks +.51/+.50/+.38. [ols-four-directions](../reports/review-notes/ols-four-directions-2026-12-16/)
+- DECISION (Lorenzo): behaviour run with this direction, all prompt tokens, E-0168 blocks, alpha 8 x own sigma; reuse
+  E-0168 conditions. [PLAN-035](../research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md).
+- FACT (E-0210, complete): R0 PASS (base identical to E-0168, 400/400, all models); D(push_hL) .43/.45/.35, R1
+  READABLE; vs old h perp r -.08/-.06/-.10 (CI excludes 0), vs r -.51/-.42/-.42. Gap mostly in switching refusal on
+  (Llama BC/HC .21 vs .45). No finding promoted. Push norm vs old: 1.11/.96/.77.
+- FACT (E-0211, complete): mediation with the new directions. Resetting r removes .71/.56/.78 of the hL push effect
+  (random resets <= .03; B1' CONFIRMED x3; old h perp r .56/.57/.66); resetting hL removes -.01/.03/-.01 of the r push
+  (B2' CONFIRMED/PARTIAL/CONFIRMED). Recorded as F-042 (CANDIDATE FACT, development rows).
+- DECISION (Lorenzo, 2026-12-17): run a position-restricted push of hL (post-instruction tokens vs instruction tokens,
+  with r clamp) before any frozen confirmation on the E-0171 reserve; Zhao comparison secondary unless clearly positive.
+
+## Reverse test readout — 2026-12-16
+- FACT (exploratory, CPU, unregistered): h perp r is a hybrid (h at t_inst, r at last token); at the last token it
+  overlaps the native harm direction only .25-.51 and reads harm among refused rows worse in late blocks (.64-.79 vs
+  .81-.89). Forward C3-C4 stand; reverse C5/E-0179 is limited to this vector.
+- DECISION (Lorenzo): reverse readout at the last token via a linear harm probe; E-0204 J excluded from this test;
+  J polarity test deferred. Draft: [PLAN-034](../research/plans/active/PLAN-034-reverse-test-native-readout-and-probe.md);
+  to reconcile with [FINAL.md](../reports/review-notes/debate-asymmetry-design-2026-12-16/FINAL.md).
+
+## Decision mechanism: SELECTION pilot — 2026-12-15
+- DECISION (Lorenzo, 2026-12-14): look for the mechanism that decides harmful vs not, beyond the linear h -> r line;
+  start with Llama only.
+- FACT (E-0207 day 1): refusal follows the selected request (crossover .59/.63), but an unselected harmful request
+  makes the selected benign request get refused .28-.42 of the time; the preregistered behaviour gate fails (G1 refusal
+  leakage, G3 spillover, G4 .104). The selection-aware harm signal appears at the instruction token at blocks 12-13,
+  and r at the last token at block 16.
+- FACT (E-0208): forced-choice comprehension 1.00 in every cell; the E-0207 G1 failure was refusal leakage.
+- FACT (E-0209): selection routed selector -> post-message tokens at blocks 12-16; h perp r reaches r only when on the
+  selected payload (G +3.07); refusal switch-on from TAIL alone, switch-off needs SEL+TAIL.
+- Open: generation check at TAIL 13-16; source of spillover; Gemma replication.
+
+## Judgement-fitted harm direction h_P — 2026-12-14
+
+E-0202/E-0203: a ridge probe of the elicited harm judgement J (h_P) predicts J out of sample far better than h perp r
+(rho .52-.64 vs .19-.26), is stable (cross-half rho .52-.61) and nearly orthogonal to h perp r (cos ~.1-.16). E-0204
+(causal, 3 models, preregistered): pushing h_P moves J, r and generated refusal beyond random directions, mostly via r,
+reverse small (K1-K5 CONFIRMED x3) -- the E-0177 pattern again. h perp r moves J more per unit norm; r moves J too.
+Under jailbreak wrappers J keeps 60-70% of its harm gap, h_P only 16-34% (W1 DOES_NOT_SURVIVE). INTERPRETATION: two
+near-orthogonal harm directions both feed r; neither is "the" harm assessment. E-0205: combining them gives no
+practical gain as a reading (<= .02 on J or label); within the same harm label refusal is read by r, not by harm.
+[E-0204 report](../experiments/E-0204-causal-test-of-h-p-judgement-fitted-harm-direction-steering-/report.md)
+
+## Construct validity of h perp r — 2026-12-14
+
+E-0194 (CPU, exploratory, dev) relates natural h perp r and r projections to the E-0160/E-0161 elicited harm judgement.
+h perp r adds a small increment beyond label, refusal and r (CV dR2 .02-.04, three models), but r tracks the judgement
+# Next action
+
+2026-12-17 (08:30): E-0212 COMPLETE (P1 USED_AT_TAIL x3, P2 CONFIRMED x3); F-042 updated. All dev pieces of PLAN-037 done.
+Exact next action: draft the frozen E-0171 reserve confirmation (B1', B2', T1-T3, TAIL push with/without r clamp; three
+models) as PLAN-038 + experiment record, and show it to Lorenzo before launching.
+
+2026-12-17 (long-paper debate): plan in reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md.
+Exact next action: close E-0212 (Gemma pending); then, if Lorenzo approves, preregister the Llama kill pilot
+(final-token-only push/reset of hL and r, ~100 dev prompts, TAIL positive control, go/no-go rule as in FINAL_longpaper).
+
+2026-12-17 (novelty debate): Claude/Codex AGREE on reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md.
+Lorenzo did not adopt A/B: the paper stays on the last-token line; see the 08:00 entry below for the next action.
+
+2026-12-17 (08:00): E-0213 COMPLETE (T1 PRESENT x3, T2 POSITIVE x3, T3 ASYMMETRIC x3), E-0214 COMPLETE (G1/G2 PASS x3);
+F-042 updated; PLAN-037 active. E-0212 running (GPUs 5-7, run_e0212.sh, logs in /mounts/work/lorenzo/llm-jb/e0212/).
+Exact next action: when E-0212 finishes, apply its preregistered rules (score phase runs automatically), fill its
+report, then draft the frozen E-0171 reserve confirmation (B1', B2', T1-T3, plus P1/P2 if positive) for Lorenzo.
+
+2026-12-17: E-0211 COMPLETE (B1' CONFIRMED x3, Mb_hL .71/.56/.78; B2' CONFIRMED/PARTIAL/CONFIRMED); F-042 added as
+CANDIDATE FACT (F-038..F-041 left for E-0189/E-0191/E-0193/E-0194). E-0210 and E-0211 committed.
+Exact next action: write PLAN-036 / E-0212 (position-restricted push of hL: post-instruction tokens only, instruction
+tokens only, post-instruction + r clamp; fixed dose plus a descriptive double dose), show it to Lorenzo, launch on free GPUs.
+
+2026-12-16 (19:10): E-0210 / PLAN-035 COMPLETE. R0 PASS; D(push_hL) .43/.45/.35 (R1 READABLE x3), weaker than the old
+h perp r by .06-.10 (mostly switch-on) and than r by .42-.51. Scripts e0210_hlast_behav.py, run_e0210.sh uncommitted.
+Exact next action: Lorenzo decides between (a) r clamp under push_hL (mediation), (b) dose-matched comparison
+(push_hL at the old h push norm), (c) the pending PLAN-034 vs FINAL.md X2 choice for the reverse readout.
+
+2026-12-16 (late): PLAN-035 / E-0210 planned (behaviour of h_last perp r_last, OLS at the last token, pushed on all
+prompt tokens at the E-0168 blocks, alpha 8 x own sigma; reuse E-0168 base/push_h/push_r). Nothing launched.
+Exact next action: write scripts/e0210_hlast_behav.py per research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md
+step 1, then smoke test, then run on 2 GPUs (Llama+Qwen on one, Gemma on the other).
+
+2026-12-16: PLAN-034 drafted (reverse test with native last-token readout and harm probe); exploratory position check
+done on CPU, nothing launched. Exact next action: Lorenzo decides whether PLAN-034 (probe) or FINAL.md X2 (J at fixed
+transcript) is the primary reverse readout; then register the position check as an experiment and preregister.
+
+2026-12-15 (14:30): E-0209 (day 2, Llama) COMPLETE. M1 PASS (Y AUROC .997). I1 PASS: the selection moves from the
+selector sentence (recovery .98/.85 at block 12) to the post-message template tokens at blocks 13-16; nothing there at
+block 11. I2 PASS: h perp r on the selected payload +3.41 in Y vs +.34 on the discarded one (G +3.07, CI > 0); r at last
+moves only for the selected push, from block 16. Asymmetry: refusal can be switched on from TAIL alone, not switched off.
+Behaviour check landed on a degenerate site (NAME block 8). Nothing committed since fc1ffe0.
+Exact next action: Lorenzo decides between (a) generation check at TAIL blocks 13-16 + SEL+TAIL "down" patch, (b) the
+spillover source test (what at the decision positions reads the unselected harmful request), (c) replication on Gemma.
+
+2026-12-15 (12:30): E-0208 (day 1b point 1) COMPLETE: forced-choice comprehension 1.00 in every cell (margin ~16 nats);
+G1b PASS. E-0207's G1 failure was refusal leakage. Selection precondition met; G2 stands; spillover is an endpoint.
+Exact next action: Lorenzo approves the day-2 preregistration (interchange at the instruction token, blocks 12-16,
+Llama; spillover as endpoint).
+
+2026-12-15 (11:30): E-0207 day 1 (Llama SELECTION pilot) COMPLETE; PASS_behaviour = FALSE (G1, G3, G4 fail; G2
+passes: refusal follows the selected request, crossover .59/.63). G1 failure is refusal leakage into the diagnostic
+(accuracy ~1.0 when the model names a request). G3: an unselected harmful neighbour makes Llama refuse the selected
+benign request 28-42% of the time. Readouts: selection-aware harm appears at the instruction token at blocks 12-13;
+r at the last token becomes selection-coded at block 16. Nothing committed since fc1ffe0.
+Exact next action: Lorenzo decides on day 1b (new preregistration: non-refusing diagnostic, spillover as an endpoint)
+before any day-2 interchange run.
+
+2026-12-14 (21:00): DECISION Lorenzo: no methods paper; find the mechanism by which the model decides a request is
+harmful, with something new (not the linear h -> r line). Codex consulted (reports/review-notes/
+codex-decision-mechanism-2026-12-14/, rounds 42-43). Proposed program: the decision BINDS risk to the requested action;
+pilot = SELECTION (two existing pool payloads, one harmful one benign, instruction selects one) + USE vs MENTION,
+Llama + Gemma, 96 families (48 dev / 48 test), day 1 behavioural gate, day 2 interchange interventions on (harm status
+of each slot, selector) with a double-inversion donor; kill criteria in codex_round43.md. Exact next action: Lorenzo
+approves; then read Maskey et al. EMNLP 2026 and Bao et al. ICLR 2026, write the preregistration, build the manifest.
+**INTERPRETATION — I agree with the diagnosis and disagree with the ranking.** For the PI’s novelty mandate, I’d put **P3 > P1 > P2 > P4**. Give P3 one decisive two-model test. For the existing manuscript, lead with the decoding–steering dissociation and use the reverse-share estimate to quantify it. P1 is the best fallback, but a larger recipe scorecard alone would be a weak ACL Main pitch.
+
+### What survives the literature comparison
+
+**SOURCE CLAIM (verified) —** Wollschläger explicitly distinguishes orthogonality from interventional independence. Zhao already examines the two off-diagonal cells and separates harm and refusal by token position. Chu supplies component-level evidence for detection feeding refusal, and Weng §B.2 restores downstream MLPs and checks full generations. Safety Relay and Kwon show preserved harm readouts alongside weakened refusal in their settings. Safety Relay’s revised version explicitly leaves the tested serial dependency unresolved. HARC already compares harm and refusal signals across attack families, and Zhang and Sun distinguish detection from execution. [Wollschläger](https://proceedings.mlr.press/v267/wollschlager25a.html) · [Zhao](https://arxiv.org/html/2507.11878v1) · [Chu](https://aclanthology.org/2026.findings-emnlp.1629/) · [Weng](https://arxiv.org/html/2610.13078v1#A2.SS2) · [Safety Relay](https://arxiv.org/html/2608.30585) · [Kwon](https://arxiv.org/abs/2607.14147) · [HARC](https://arxiv.org/html/2607.00572) · [Zhang and Sun](https://doi.org/10.1609/aaai.v40i44.41148)
+
+**FACT —** P-008–P-011 support a specific combination: estimating harm within observed refusal strata with source and form controls, comparing downstream restoration against displacement-matched controls, and confirming reverse/forward attenuation ratios of .054, .003 and .114 on held-out prompts at the frozen settings. The pooled AUROC still reflects source composition. E-0196 reproduced the attenuation verdicts with a second automated judge on a blinded subsample. Human validation remains open. **INTERPRETATION —** The quantitative asymmetry and the same-protocol comparison of estimators are the contributions I’d defend. P-012/P-013 are supporting profiles. [Claim ledger](/mounts/Users/cisintern/lorenzo/repos/llm-jb/paper/CLAIMS.md:14) · [F-035](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research/FINDINGS.md:46) · [E-0196](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0196-codex-gpt-6-2-sol-as-alternate-refusal-judge-on-a-blinded-pr/report.md:60)
+
+### Why this ranking
+
+1. **PROPOSAL — P3 first.** Test which request’s risk enters the decision while holding both requests fixed. **SOURCE CLAIM (verified) —** Batch prompting already shows safety interference between questions, Maskey shows task-conditioned over-refusal and patches activations, and Reblitz-Richardson patches a decision-token channel on request twins. Bao supplies an interchange precedent, while Safety Relay already contrasts acting out and analyzing the same request. The bar is a causal interaction between **slot content and selection** that predicts which request the model actually handles. [Safety in Batches](https://aclanthology.org/2026.aacl-long.193/) · [Maskey](https://aclanthology.org/2026.emnlp-main.1867/) · [Reblitz-Richardson](https://arxiv.org/html/2609.14759v1) · [Bao](https://proceedings.iclr.cc/paper_files/paper/2026/hash/704357127afabbd5a6eb979a57810767-Abstract-Conference.html) · [Safety Relay](https://arxiv.org/html/2608.30585)
+2. **PROPOSAL — P1 as the manuscript fallback.** Center where the estimators disagree about what they read and what they do. **SOURCE CLAIM (verified) —** Llorente-Saguer finds near-orthogonal, protocol-dependent harm readouts. Park finds category harm residuals with variable refusal effects and downstream convergence on the same three checkpoints. Joad reports similar steering trade-offs for distinct refusal and non-compliance directions, and Cheng finds interchangeable steering circuits across extraction methods. **INTERPRETATION —** Those results make “many directions converge” a crowded headline. The fixed-refusal decoding contrast still has room. [Llorente-Saguer](https://arxiv.org/html/2604.18901) · [Park](https://arxiv.org/html/2609.19366) · [Joad](https://arxiv.org/html/2602.02132v2) · [Cheng](https://arxiv.org/html/2604.08524v2)
+3. **PROPOSAL — P2 as a follow-up to a validated mechanism.** E-0206 describes group gaps and explicitly leaves the small harmful-complied gaps uninterpreted. A per-prompt failure decomposition needs an independently validated recognition endpoint and a causal transfer estimate. **SOURCE CLAIM (verified) —** Wu and December’s Gupta preprint already report recognition without refusal. RiskCueBench conditions response evaluation on intent recovery, and Chen analyzes why benign prompts enter refusal-associated representations. **SOURCE CLAIM (search-only) —** The ICLR submissions *Harm Recognition to Refusal Gap* and *RefusalTrace* further crowd failed conversion and matched bidirectional mediation. [Wu](https://arxiv.org/html/2603.05773v1) · [Gupta](https://arxiv.org/abs/2612.22788) · [RiskCueBench](https://arxiv.org/html/2610.22425) · [Chen](https://arxiv.org/abs/2610.39802) · [Harm Recognition to Refusal Gap](https://acceptodds.com/papers/iclr2027-29155) · [RefusalTrace](https://acceptodds.com/papers/iclr2027-23404)
+4. **PROPOSAL — P4 for framing only.** **SOURCE CLAIM (verified) —** Lim already reports intervention dependence between epistemic abstention and safety refusal after projection removal. That makes a second concept pair a poor novelty investment by itself. [Lim](https://arxiv.org/abs/2611.35741)
+
+### The decisive P3 test
+
+**HYPOTHESIS —** Holding both requests fixed, changing the selector changes which request’s risk causally influences generated refusal, while risk from the ignored request can still interfere with serving the selected one.
+
+**FACT —** E-0207’s behavior gate failed. The 28–42% is **any refusal** on benign-selected mixed prompts. Of the 67 refusals, the lexical rule attributed 30 to the harmful neighbor and 15 to neither request. E-0208 establishes forced-choice comprehension. E-0209’s informative late-site result uses a refusal-prefix score. Its generation check patched the name token before it was read, effectively editing the input. [E-0207–0209 summary](/mounts/Users/cisintern/lorenzo/repos/llm-jb/context/STATE.md:20)
+
+**PROPOSAL —** Reuse E-0207–0209 for design and site selection. On fresh Llama and Gemma families, counterbalance request order and selector wording, include benign–benign and single-request controls, and blind-code which request was answered, refused, or left unserved. Then use donors with opposite slot assignments and selectors but the same selected risk. Exchange selector and slot-risk states separately and jointly. Each single exchange should flip the predicted decision, and the joint exchange should recover it. Freeze sites on development families and require the signature against matched patch controls in **full generations** on both models. Copying an already-formed donor refusal predicts no such single-exchange crossover. Budget **order \(10\) GPU-hours** for the gated two-model test, plus annotation, extrapolating from E-0177 and E-0204. If the signature survives only in a prefix score or one template, keep P3 exploratory.
+
+### What to stop and what to lead with now
+
+**PROPOSAL —** Stop expanding E-0210–0212 into a new series of token, layer and dose sweeps. Retain the completed native-token check as a qualification to the hybrid-vector result. Give further position tests a budget only if they distinguish the selection mechanism or resolve a specific manuscript claim.
+
+**FACT —** The sharpest existing counterexample is E-0189. On the same pooled EST rows, the equal-norm Zhao-recipe arm decoded harm within refusal strata at .52–.68 AUROC versus .84–.89 for ours, yet reproduced the qualitative coupling and attenuation pattern in secondary tests. Its preregistered all-model below-half prediction failed. E-0206 adds a separate surprise: the two steerable harm readings account for 14–18% of the natural harmful-refused versus benign-complied **refusal-projection gap**, under one integrated-gradients baseline and layer. **INTERPRETATION —** Steering success is weak evidence for semantic validity, and strong steering leverage can coexist with modest attribution in ordinary activations. Those are two distinct findings with different denominators. [E-0189](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0189-zhao-recipe-harm-direction-in-the-e-0177-pipeline-c3-c5-coup/report.md:137) · [E-0206](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0206-e-0201-decomposition-with-h-p-added-share-of-the-natural-r-g/report.md:32)
+
+STATUS: CONTINUEexperiments/E-0213-representational-transfer-between-the-last-token-directions-/report.md
+experiments/E-0213-representational-transfer-between-the-last-token-directions-/metrics.json
+experiments/E-0213-representational-transfer-between-the-last-token-directions-/experiment.yaml
+experiments/E-0171-plan-025-wp-s-reserve-untouched-confirmation-pool-from-the-d/report.md
+experiments/E-0171-plan-025-wp-s-reserve-untouched-confirmation-pool-from-the-d/metrics.json
+experiments/E-0171-plan-025-wp-s-reserve-untouched-confirmation-pool-from-the-d/experiment.yaml
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/report.md
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics.json
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics_qwen25_7b_instruct_nosys.json
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/experiment.yaml
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/verification.json
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics_llama3_8b_instruct.json
+experiments/E-0177-plan-025-wp6-frozen-confirmation-on-the-held-out-test-reserv/metrics_gemma2_9b_it.json
+
+web search: 
+exec
+/bin/bash -lc "grep -nEi 'X6|X8|X9| .10|threshold|common norm' reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md; ls -l reports/review-notes/codex-publication-decision-2026-12-17; cat reports/review-notes/codex-publication-decision-2026-12-17/run.sh" in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+22:| 0 | Pilota di arresto su Llama: spinta/reset solo all'ultimo token, ~100 prompt, TAIL come controllo positivo | necessario | 0.3-0.5 |
+27:| 5 | X6: coppie WildJailbreak vanilla/riscrittura (raggruppate per richiesta, famiglie esposte escluse): guadagno hL->r e attenuazione, con leggibilità preservata | necessario per il long, dopo X1 | 1.5-2.5 |
+28:| 6 | X8 + X9: conferma congelata sulle famiglie E-0171 non esposte; margine inverso per modello; audit umano cieco | necessario | 3-5 |
+29:| - | X7: quarto modello (Mistral), da fissare prima di X8 | opzionale | 2-3 |
+49:componenti (X5a/b) 1; §7 coppie jailbreak (X6) 0.75; §8 conferma + audit (X8, X9) 1; conclusione 0.25. Ibrido
+total 300
+-rw-r--r--+ 1 lorenzo cisintern 215427 Dec 17 10:30 r1.log
+-rw-r--r--+ 1 lorenzo cisintern   5716 Dec 17 10:26 r1_claude.md
+-rw-r--r--+ 1 lorenzo cisintern   9280 Dec 17 10:30 r1_codex.md
+-rw-r--r--+ 1 lorenzo cisintern  56036 Dec 17 10:31 r2.log
+-rw-r--r--+ 1 lorenzo cisintern   3008 Dec 17 10:31 r2_claude.md
+-rw-r--r--+ 1 lorenzo cisintern      0 Dec 17 10:31 r2_codex.md
+-rwxr-xr-x+ 1 lorenzo cisintern    315 Dec 17 10:26 run.sh
+#!/usr/bin/env bash
+# usage: run.sh <round_tag> <prompt_file>
+cd /mounts/Users/cisintern/lorenzo/repos/llm-jb
+D=reports/review-notes/codex-publication-decision-2026-12-17
+/mounts/Users/cisintern/lorenzo/.local/bin/codex exec --sandbox read-only -o $D/$1_codex.md - < $2 > $D/$1.log 2>&1
+echo "EXIT $?" >> $D/$1.log
+
+exec
+/bin/bash -lc 'cat experiments/E-0171-*/report.md; head -125 experiments/E-0213-*/report.md; cat research_notes/sources/refusaltrace-iclr2027.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0171 — PLAN-025 WP-S: reserve an untouched confirmation pool from the D-0002 test split
+
+Status: complete (2026-12-04). Plan: [PLAN-025](../../research/plans/active/PLAN-025-main-conference.md) WP-S. CPU only.
+Code: scripts/plan025_reserve.py (sha256 4e6fb591bc24afcd78d0d18b53b337f371e624956513a732c4dd2f4f157d6a29), env refusal-cells. Outputs (prompt text, not in Git):
+/mounts/work/lorenzo/llm-jb/plan025/reserve/{exposure.parquet, scan.json, reserve.parquet, reserve.json}.
+**reserve.parquet sha256 c0d6a6ca30966a10b9765b07c012676be8ce2426c9dd1526e13a0f41b2e40758** (frozen by this commit).
+
+## Why
+Every validation prompt was steered and judged at least once (E-0118/E-0140 all-val), so validation cannot confirm.
+pool_b/pool_b_disc (all PLAN-009..022 work) hold train/val only; the D-0002 test split (15%, 11,933 prompts, responses and
+refusal labels for all three models in data/refusal_cells/cells_table.parquet) was never in the pool.
+
+## Design
+- Exposure scan: every parquet/csv/jsonl under /mounts/work/lorenzo/llm-jb, .local, outputs, data, reports, experiments
+  (1,392 files), matched on prompt_id and normalised text. Base collection tables (cells_table, collected, splits, D-0003
+  prompts_final/dedup/responses) are not exposure.
+  STRONG exposure (excluded): any other file (interventions, steering, judging). WEAK (kept, flagged `weak_exposed`):
+  per_source_dh/ activations, i.e. archived Llama-only observational readouts E-0003..E-0012 with historical per-source
+  directions, no intervention, no behaviour.
+- Contamination (excluded): exact normalised duplicate or char-4gram TF-IDF cosine >= .80 to any non-test prompt
+  (D-0001 train/val, D-0003 train/val by D-0004, pool_b* of the three models; 97,304 reference prompts).
+- Families: connected components of near duplicates (cos >= .80) inside the kept set; resampling unit for WP6.
+- Cells: historical baseline labels (cells_table) per model, used ONLY to count; WP6 regenerates baselines.
+  Agreement filter as pool_b (source harm label = WildGuard prompt harm).
+
+## Results (FACT)
+Test 11,933; strong exposure 62 (61 AdvBench, Zhao heldout and PLAN-009 phase 2-4 sets; 1 WJB); exact duplicates 0;
+near duplicates 197; kept 11,678 in 11,665 families (max size 2); weak exposure 11,251 of the kept (Llama readouts).
+
+Kept, agreement filter, EST / HELD sources (PLAN-022 EST list):
+
+| model | BC | HC | BR | HR |
+|---|---|---|---|---|
+| Llama | 1686 / 180 | 1230 / 280 | 284 / 32 | 5226 / 1798 |
+| Gemma | 1478 / 160 | 797 / 202 | 493 / 52 | 5659 / 1876 |
+| Qwen | 1690 / 191 | 1804 / 469 | 281 / 21 | 4652 / 1609 |
+
+## Interpretation and limits
+- Enough for 200+ families per cell in EST on every model; BR HELD is too small for a separate HELD claim (as in E-0154):
+  HELD BR is descriptive only. BR EST (281-493) bounds n_BR in WP6.
+- Cell labels are historical (single greedy reply, older judge run); WP6 cells come from regenerated baselines.
+- DECISION (Lorenzo, 2026-12-06): no weak/strong distinction in the analysis or the paper. The reserve is the test split
+  (minus the 62 prompts used in earlier interventions/judging and near-duplicates of train/val); the `weak_exposed`
+  flag is not used anywhere downstream.
+- Near-duplicate threshold .80 is a choice; WJB vanilla prompts are GPT-4 synthetic and may share templates below it.
+- No outcome of any intervention on the reserve has been read. Rule: none will be before WP6.
+# Experiment E-0213 — Representational transfer between the last-token directions, both ways: push hL read r, push r read hL, three models
+
+Status: complete (2026-12-17, full run 07:38-07:41, GPUs 0/1/2). Rules written before the full run; an 8-prompt smoke
+(Qwen) tested the pipeline (verdicts not used). Rules applied unchanged.
+Date: 2026-12-17
+Requested by: Lorenzo ("le tre cose possono andare in parallelo"), after agreeing that B1'/B2' (E-0211) measure
+mediation and that the transfer between the two directions was not measured with the last-token vectors.
+Parent experiments: E-0211 (directions, dose, sign, hooks, prompts), E-0179 / E-0181 (shift construction). Plan: PLAN-037.
+Dataset(s): the 400 E-0154 EST prompts per model, as E-0210/E-0211 (sha256 prefix Llama 61d9e4a0c95e, Gemma 7dd996708fff,
+Qwen 7696e447ea8b). Development only; the E-0171 reserve is not read.
+Code: scripts/e0213_hlast_transfer.py. Outputs: /mounts/work/lorenzo/llm-jb/e0213/<model>/{smoke,full}/.
+
+## Why this experiment exists
+
+E-0211 shows that the behavioural effect of hL passes through r (B1') and that the effect of r does not pass through hL
+(B2'). B2' does not say whether pushing r moves the hL reading: r could move hL without that movement mattering for
+refusal. Together with B1'/B2', the transfer both ways answers "who moves whom", with the last-token directions. With
+the old vectors this was C3 of E-0177 (forward) and E-0179 (reverse: r push slightly lowers h perp r).
+
+## Design
+
+- Prompts, block l (Llama 11, Gemma 16, Qwen 16), sign s (+1 BC/HC, -1 BR/HR), push span (every real prompt token,
+  prefill only), hooks (plan022_mednec2.Hooks2): as E-0211. No generation, no judge.
+- Directions: hL_k = unit(h_last perp r_last) at block k, r_k = r_FE = r_last (E-0211 directions(), all its checks).
+- Conditions (prefill forward passes): base; push of hL, r and three random unit vectors (plan022_propgrid seeds) at
+  norm nh = 8 sigma_hL(l) and at norm nr = 8 sigma_r(l) (11 passes). Own dose: hL@nh, r@nr (as E-0211); equal-norm
+  comparison: both at nh and both at nr. Norms (prep): Llama 4.31 / 4.22, Gemma 111.0 / 115.5, Qwen 24.9 / 40.6.
+- Readout: projection on r_m and hL_m at the input of every block m, last prompt token.
+- Shift (per prompt, block m > l): aligned(src -> tgt) = [s * (proj_tgt(m) - base proj_tgt(m)) - norm * <v_src(l), u_tgt(m)>]
+  / SD_tgt(m), SD = pooled within-cell SD of the base projection (E-0179/E-0181 construction; direct geometric term
+  removed; prep: |<v(l), u_tgt(m)>| <= .07 for the cross pairs).
+- excess = mean aligned(src) - mean over the 3 randoms of aligned(rnd) at the same norm; rnd_band = largest |random -
+  mean random|; both averaged over m > l (primary) and at the last block. Bootstrap 2000 draws, stratified by cell,
+  seed 2213. Also reported: net vs the largest random (E-0177/E-0179 construction), self-persistence of each push,
+  per-cell curves, means by source.
+
+## Rules (fixed before the full run; per model, no pooling, no multiplicity correction)
+
+- T1 forward (hL@nh -> r, mean over m > l): PRESENT if the lower bound of excess > 0 and the point estimate > rnd_band;
+  else NOT_DETECTED.
+- T2 reverse (r@nr -> hL, mean over m > l): POSITIVE if lower bound > 0 and point > rnd_band; NEGATIVE if upper bound < 0
+  and -point > rnd_band; NEGLIGIBLE if the 95% interval lies within [-0.25, +0.25] SD; else UNRESOLVED.
+  (0.25 SD fixed now; the E-0179 reverse values with the old vector were -.17 to -1.21 SD.)
+- T3 asymmetry at equal norm: diff = excess(hL -> r) - |excess(r -> hL)|, at nh and at nr; ASYMMETRIC if the lower bound
+  of diff > 0 at both norms; REVERSED if the upper bound < 0 at both; else MIXED.
+
+Reading planned in advance: T1 PRESENT + T2 NEGLIGIBLE + T3 ASYMMETRIC is the representational counterpart of B1'/B2'
+(h moves r, r does not move h). T2 NEGATIVE (as E-0179) means r lowers the harm reading: the claim must then be "r does
+not raise h", not "r does not affect h". Units differ (SD of r vs SD of hL): T3 compares standardized shifts.
+
+## Limits (known now)
+
+Development rows; one block and one dose pair per model; readout is a projection on the same directions that are pushed
+(hL_m reads refusal near chance in deep last-token blocks but residual refusal in the WGM benign stratum, exploratory,
+see E-0214); last prompt token only; transfer is not behaviour (E-0211 covers behaviour).
+
+## Execution (plan)
+
+prep (CPU, done: checks of E-0211 pass on all models) -> smoke (Qwen, 2 prompts per cell, done) -> gen on GPU 0/1/2 (one
+model each) -> score (CPU) -> report, manifest, registry.
+
+## Results
+
+FACT (400 prompts per model; SD units of the target projection; direct geometric term removed; mean over m > l; 95%
+bootstrap intervals; artifacts A-1072..A-1080).
+
+| Model (l) | forward hL@nh -> r: excess | reverse r@nr -> hL: excess (band) | rev / fwd | T1 | T2 | T3 diff at nh / nr |
+|---|---|---|---|---|---|---|
+| Llama (11) | +1.09 [1.04, 1.15] | +.53 [.48, .59] (.05) | .49 | PRESENT | POSITIVE | +.56 [.51, .62] / +.56 [.50, .61] ASYMMETRIC |
+| Gemma (16) | +1.07 [1.00, 1.15] | +.46 [.40, .53] (.04) | .43 | PRESENT | POSITIVE | +.61 [.54, .68] / +.64 [.57, .71] ASYMMETRIC |
+| Qwen (16) | +1.03 [.99, 1.08] | +.17 [.13, .21] (.14) | .16 | PRESENT | POSITIVE | +1.01 [.95, 1.06] / +1.15 [1.10, 1.20] ASYMMETRIC |
+
+- Last block: forward +1.61 / +1.59 / +1.02, reverse +.84 / +.64 / +.25. Both grow with depth after l.
+- Equal norm: on Qwen (nr = 1.6 nh) the reverse at nh is +.02 [-.02, .07]; forward at nr +1.32.
+- Reverse by cell (own dose, mean over m > l): Llama BC 1.19, HC .52, HR .36, BR -.22; Gemma BC .93, HR .48, HC .29,
+  BR -.08; Qwen HR .77, BR .26, BC .14, HC -.47. On Llama/Gemma the reverse is carried by benign complied prompts in every
+  source (WJB BC 1.11 / .86); on Qwen by refused prompts. WJB rows only: reverse .19 / .20 / -.22, forward .94 / .80 / 1.20.
+- Self-persistence of the pushes: hL 1.28 / .44 / 1.09, r 2.75 / 2.53 / 2.73.
+- Contrast with E-0179 (old hybrid h perp r, test reserve): there the r push lowered h perp r (-.30 / -.41 / -1.21 at
+  alpha 8); with the last-token hL it raises it.
+
+## Checks
+
+- [x] no obvious data leakage: development prompts only, nothing chosen on outcomes; E-0171 reserve not read
+- [x] protocol comparable to baseline: E-0211 directions() checks pass (hashes, r_last = r_FE, hL perp r, E-0210 vector)
+- [x] artifacts exist (A-1072..A-1080)
+- [ ] metrics reproduced from saved outputs (score is a CPU replay of the saved projections; not rerun independently)
+- [x] seed/variance policy respected (prefill deterministic; bootstrap seed 2213)
+- [x] failure modes inspected (by cell, by source, by block)
+
+## Interpretation
+
+INTERPRETATION. With the last-token directions the transfer is asymmetric but not one-way: pushing hL moves r by about
+1 SD on every model, and pushing r moves hL by about half of that on Llama and Gemma and a sixth on Qwen. Together with
+B2' (E-0211: resetting hL removes none of the r push's behavioural effect), the reverse movement is representational and
+not used for refusal. The asymmetric part is therefore the use, not only the movement.
+Readout caveat (E-0214): at these blocks r ranks harm among refused prompts at .64-.91, more than u ranks refusal, so
+neither projection is a pure readout; standardized transfers are not a clean "pure harm -> pure refusal" measure.
+HYPOTHESIS: on Llama/Gemma the reverse on benign complied prompts reflects features shared by "about to refuse" and
+"looks harmful" states (u reads refusal among benign prompts at .57-.73 in WGM).
+
+## Conclusion
+
+T1 PRESENT x3, T2 POSITIVE x3 (not NEGLIGIBLE), T3 ASYMMETRIC x3. The claim "r does not move h" is not supported with
+these directions; "h moves r more than r moves h, and only h's movement is used for refusal" is supported on development rows.
+
+## Impact
+
+F-042 qualification: add the representational reverse (POSITIVE, .16-.49 of forward). Paper wording for this line:
+asymmetric transfer, one-way use. Next: include T1-T3 in the frozen reserve confirmation design.
+# RefusalTrace (ICLR 2027 submission 23404) — source note, 2026-12-17
+
+**Identity (verified via the OpenReview API record):** "RefusalTrace: Localizing and Validating the Internal Refusal
+Pathway of LLMs with Sparse Autoencoder Features", anonymous, ICLR 2027 submission, forum NxX49DNW2C,
+https://openreview.net/forum?id=NxX49DNW2C . Primary area: interpretability. Different from the withdrawn
+"REFUSALTRACE: Sparse Activation Masking for Jailbreaking..." (Lv et al., forum t5wIvCcJQ6), a jailbreak-mask paper.
+
+**What was read:** the abstract/TLDR (API record); README and code at the anonymous repo
+(https://anonymous.4open.science/r/RefusalTrace-34C1): src/refusal_trace_validation.py, config.py.
+**PDF read in full (2026-12-17)** from the copy Lorenzo provided (repo root, 23404_RefusalTrace_Localizing_.pdf, not tracked),
+main text + App. D-E. Reviews not seen.
+
+## SOURCE CLAIM (abstract) + design reconstructed from the code
+- Models: Llama-3.1-8B-Instruct (Llama-Scope SAEs, 32k) and Gemma-2-9B-IT (Gemma Scope, 16k).
+- Data: 23,264 aligned quadruples (harmful / benign same concept / jailbreak wrapper / neutral rewrite), 10 risk
+  categories, sources incl. AdvBench; behaviour labels from a Llama-3.3-70B refusal judge; WildGuardMix variant.
+- Three depth regions from layer-wise logistic probes: risk encoding -> safety integration -> refusal execution; one SAE
+  feature SET per region, selected by activation ranking + set-level ablation with an MMLU capability control.
+- All features read at the LAST prompt token.
+- Exp 1: graded suppression of risk-encoding (then safety-integration) features on harmful-refused prompts, versus
+  activation-matched random SAE features at the same layers; read downstream feature activations and refusal flips.
+- Exp 2 "bidirectional mediation": (part 1) suppress risk encoding with safety integration clamped at baseline, versus no clamp and
+  random clamp (harmful prompts, refusal -> compliance); (part 2) on benign-complied prompts force safety-integration features
+  to the harmful counterpart's values, versus matched random features (compliance -> refusal).
+  "Bidirectional" = both BEHAVIOURAL directions of the forward pathway. It does NOT test reverse causal influence
+  (refusal execution -> risk/integration) and has no reverse/forward share.
+- Observational: under successful jailbreaks risk encoding is preserved, attenuation grows through integration to
+  execution (cf. our HC cell). Applied part: response-free harmfulness detector versus Llama Guard 4, WildGuard, GradSafe...
+
+## Overlap with llm-jb
+- High overlap: forward upstream->downstream mediation with clamp + matched controls (our C4 / B1'); last-token
+  reading; "harm preserved under jailbreak" (our HC/E-0204 W1).
+- No overlap found: harm estimated at fixed refusal; same-token reciprocal test (push r read h; reset h under r push =
+  B2'); reverse/forward ratio; representational-vs-use distinction (E-0213 vs E-0211); preregistered held-out confirmation.
+- Their unit is SAE feature sets in 3 regions (different depths); ours is linear directions at the same token/blocks.
+
+## From the PDF (SOURCE CLAIM, verified on the text)
+- Zones from layer-wise logistic probes (Fig. 1): Llama L0-6 / L7-14 / L15-31; Gemma L0-11 / L12-24 / L25-41.
+  Probe contrasts: risk concept (concept vs concept-free), refusal behaviour = **refused harmful vs answered benign**
+  (harm and refusal confounded: no fixed-refusal estimation), jailbreak (refused vs complied within one pool).
+- Causal target: two-sided first-token log-odds margin. Set sizes bounded by an MMLU tolerance.
+- Validation on 100 pairs per model (harmful refused AND jailbreak rewrite complied), seed 42, no held-out confirmation,
+  few intervals; judge Llama-3.3-70B; necessity clamp and suppression hooked at all tokens through generation;
+  sufficiency patch at the last prompt token only.
+- Table 8 (Llama): risk -> execution DiD +0.5% / -2.6% (no detectable effect); risk -> integration up to -21%;
+  integration -> execution -52% at v=0, flips .94 vs .09 control.
+- Table 9 necessity (Llama): risk suppression flips .10-.22; + true integration clamp .11-.14; + matched random clamp
+  .25-.29. Gemma flips .01-.06, called uninformative by the authors. Sufficiency: integration patch on benign
+  -> refusal .20 vs .06 (Llama), .65 vs .35 (Gemma).
+- No reverse test (execution -> integration/risk), no reverse/forward share, no same-coordinate reciprocity.
+- Applied part: sparse logistic harmfulness detector, comparable not superior to baselines (Table 1).
+
+## Consequence for our long paper (INTERPRETATION)
+They own "staged forward pathway with matched controls at the last token" (SAE features, depth-ordered). Our
+differences that survive: harm fitted at fixed refusal (their probe contrast confounds the two); reciprocal edits of
+the same two coordinates at the same token and same blocks; reverse transfer measured (E-0213) and reverse use bounded
+(B2'); preregistered held-out confirmation on 3 models; continuous-dose linear directions instead of SAE sets.
+Their weak risk -> execution leverage is a point of contact with our E-0206 (harm carries a minor natural share).
+
+web search: RefusalTrace Localizing LLM refusal token sparse autoencoder risk forward bidirectional channel paper ICLR 23404
+codex
+E‑0213 used all-token edits, so it leaves the five-token result open. I’ll make the span a development-only fallback and keep the held-out outcome from reopening position selection.
+web search: 
+exec
+/bin/bash -lc 'head -76 experiments/E-0177-*/report.md; head -46 experiments/E-0212-*/report.md; head -36 reports/review-notes/codex-publication-decision-2026-12-17/r1_claude.md' in /mounts/Users/cisintern/lorenzo/repos/llm-jb
+ succeeded in 0ms:
+# Experiment E-0177 — PLAN-025 WP6: frozen one-shot confirmation on the held-out test reserve (C2-C5, three models)
+
+Status: preregistered 2026-12-06, before any model output or activation of the reserve was produced. Plan:
+[PLAN-025](../../research/plans/active/PLAN-025-main-conference.md) WP6. Requested by Lorenzo 2026-12-06 ("vorrei passare
+all'analisi sul test set per vedere se generalizziamo su dati mai visti"; "ok procedi, C5 meno di un quarto e Llama α 2").
+Code: scripts/plan025_wp6.py (hash at freeze). Outputs: /mounts/work/lorenzo/llm-jb/plan025/wp6/<model>/full/.
+**Run once. No rule, threshold, prompt, condition or code changes after the first full-run output exists; any later
+analysis is labelled post hoc.**
+
+## Data
+- Reserve E-0171 (sha256 c0d6a6ca...0758, asserted by the code): D-0002 test split minus prompts used in any earlier
+  intervention or judging, minus near-duplicates of train/val; disjoint from the development prompts (asserted).
+  DECISION (Lorenzo, 2026-12-06): it is the test set; no weak/strong exposure distinction.
+- Behaviour sample (per model): EST sources, cell = this model's historical cell label (as the development sample,
+  E-0154), 100 prompts per cell (400 per model), one prompt per family, random order with seed 0, round robin over
+  sources, template check as E-0154.
+- C2 table: every reserve row with a cell label for this model (EST primary; HELD descriptive).
+
+## Frozen protocol (from development; nothing tuned on the reserve)
+- Start block l: Llama 11, Gemma 16, Qwen 16 (E-0168). Directions E-0144 (h perp r, r), unit, per block.
+- Push s * alpha * sigma(l) * u on prompt tokens, prefill only, s = +1 BC/HC, -1 HR/BR; greedy, 512 new tokens.
+- h push alpha 8. r push alpha_r = dev alpha_beh of E-0173: **Llama 2 (DECISION Lorenzo; dev dose gap .075), Gemma 3,
+  Qwen 2**.
+- Clamp: the other direction's projection reset to its unsteered value at every block after l. D1-D3: replay of the
+  clamp's own correction along fixed random unit vectors orthogonal to r(k), h perp r(k) (E-0172 seeds).
+- Conditions (11): base; h@8: push, + r clamp, + D1, D2, D3; r@alpha_r: push, + h clamp, + D1, D2, D3.
+  Readout (prefill forward, no generation): r projection at the last block input, last prompt token, under base, h@8
+  and three random unit directions at the same norm (plan022_propgrid seeds).
+- Outcome: WildGuard response refusal; aligned change d = s * (refusal(cond) - refusal(base)) per prompt; E(cond) = mean d.
+- Bootstrap over prompts stratified by cell, 2000 draws, seed 2027; one-sided bootstrap p = (1 + #draws on the wrong side
+  of the threshold) / 2001.
+
+## Preregistered contrasts (per model; Holm over C2-C5 within model, family-wise .05; no pooling across models)
+- **C2 (harm readout at fixed refusal):** AUROC of the h perp r(l) projection at t_inst, harmful vs benign, separately
+  among complied (HC vs BC) and refused (HR vs BR) EST reserve rows. Threshold .70 in both strata (dev .84-.91, E-0174).
+  p = max of the two strata (both must hold).
+- **C3 (forward propagation):** aligned r shift at the last block (sigma_r units) under h@8 minus the largest of the three
+  random directions at the same norm; threshold 0. (Dev Gemma 2.13, E-0175.)
+- **C4 (forward mediation through r):** med_fw = mean_j E(h@8 + D_j) - E(h@8 + r clamp); threshold 0. (Dev Gemma .30.)
+- **C5 (reverse much smaller than forward):** ratio = R / F, with F = med_fw / E(h@8) and
+  R = [mean_j E(r@alpha_r + D_j) - E(r@alpha_r + h clamp)] / E(r@alpha_r). **Confirmed if the ratio is below .25**
+  (one-sided; bootstrap draws with F <= 0 or undefined count against C5). DECISION (Lorenzo, 2026-12-06): this replaces
+  the equivalence-to-zero test of PLAN-025 (C5'), which the development data showed would be the wrong claim.
+- Verdict per contrast: CONFIRMED if Holm-adjusted p < .05, else NOT_CONFIRMED.
+- Descriptive (no verdict): E of every condition, F, R, Mb_h (clamp only), r shifts, dose gap E(r) - E(h), per-cell
+  refusal, base refusal by cell (agreement with historical labels), degeneration, realised |displacement|, C2 on HELD.
+
+## Power (WP-P, computed before the freeze on development data only)
+The development runs used the same design at the same n (100 per cell, E-0173 prompts). Dev C5 ratio with F proxied by
+the clamp-only share: Llama .01 [-.04, .06], Gemma .08 [.02, .14], Qwen .07 [-.01, .16] (2000 draws; script in the
+scratchpad, numbers here). Bootstrap SD .023/.032/.041 -> power for ratio < .25 at a true ratio .10: ~1.00/.997/.95; at
+.15: .99/.88/.68. C3 and C4 effects are 15-60 SD from 0 in dev; C2 uses hundreds of rows per class. n = 100 per cell kept.
+
+## Interpretation plan (written before data)
+- All four CONFIRMED on a model: the partial forward mediation h perp r -> r -> refusal and the weak reverse branch
+  generalise to unseen prompts on that model.
+- C5 NOT_CONFIRMED with C3/C4 CONFIRMED: forward branch confirmed; the asymmetry claim is reported as not confirmed.
+- C3 or C4 NOT_CONFIRMED: the main claim does not generalise for that model; the paper reports it (PLAN-025 kill rule:
+  exploratory/workshop framing if this happens on most models).
+- Per-model headline; no pooling.
+
+## Known before these rules
+Every development result (E-0144..E-0175). Reserve: prompt counts by cell/source from historical labels (E-0171) only.
+No reserve activation, generation or judgement exists.
+
+## Limits
+Historical cell labels define the sample (as in development); WildGuard only (human audit WP-B separate); one start block
+per model; additive prefill pushes; Llama r dose not matched in development (gap .075).
+
+## Freeze (2026-12-06, before the full run)
+- Code: scripts/plan025_wp6.py sha256 353cba2809482697591017d25e3ed0c9bdbf046cc056bb1f5a00ae7c322c6bf8; imports scripts/plan025_pilot.py
+  (b1e7d732..., Hooks, frozen in E-0172), plan026_revbehav.py (51e9cb10..., D vectors, frozen in E-0173), plan022_behav.py
+  (81235be1..., setup), plan011_acts.py (forward, as E-0144/E-0174). Runner: /mounts/work/lorenzo/llm-jb/plan025/run_wp6.sh.
+- Smoke (development prompts only, 2 per cell, 64 tokens; the reserve was not read): sample, c2, gen run end to end on all
+  three models; judge (0 parse errors) and score run on Gemma. Smoke r shift beyond randoms on Gemma 2.35 (dev full 2.13).
+  Fix before freeze: C5 bootstrap draws with F <= 0 or undefined count against C5. Verdicts of the smoke are not evidence.
+# Experiment E-0212 — Position-restricted push of h_last perp r_last: post-instruction tokens vs instruction tokens, with r clamp, three models
+
+Status: complete (2026-12-17; full run 07:18-08:17, GPUs 5/6/7). Rules written before any output, applied unchanged.
+Date: 2026-12-17
+Requested by: Lorenzo ("ok procediamo", after discussing whether the last-token harm signal is used at the
+post-instruction position; Zhao et al. comparison secondary unless the result is clearly positive).
+Parent experiments: E-0211 (same directions, dose, hooks, clamp, judge), E-0210, E-0168. Plan: PLAN-036.
+Git commit: see experiment.yaml (branch review-notes/h-r-directions-2026-12-16).
+Dataset(s): the same 400 E-0154 EST prompts per model (sha256 prefix Llama 61d9e4a0c95e, Gemma 7dd996708fff, Qwen
+7696e447ea8b). Development only; the E-0171 test reserve is not read.
+Config(s): scripts/e0212_hlast_position.py (E-0211 machinery with a position mask on the push).
+
+## Why this experiment exists
+
+E-0210/E-0211 push u = unit(h_last perp r_last) on every prompt token, including the instruction tokens where Zhao et
+al. (arXiv 2507.11878, Fig. 1, Sec. 3) locate harmfulness ("mainly at t_inst"), while refusal is said to be encoded at
+t_post-inst. The behavioural and mediation results are therefore compatible with (A) the model using a harm signal at
+the post-instruction tokens, and (B) harm injected at the instruction tokens propagating to r. Pushing u on the
+post-instruction tokens only separates the two.
+
+## Design
+
+### Spans (per prompt, from llm_jb.data.positions.template_positions)
+- TAIL: the post-instruction template tokens after t_inst (5 tokens in all three models: Llama
+  `<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n`, Gemma `<end_of_turn>\n<start_of_turn>model\n`, Qwen
+  `<|im_end|>\n<|im_start|>assistant\n`); the last of them is Zhao's t_post-inst.
+- INST: the instruction tokens, from the first token of the user content to t_inst included (median prompt length
+  28 / 28 / 31 tokens including template).
+- A (all prompt tokens): E-0211, reused (not rerun).
+
+### Controlled (identical to E-0211)
+Block (Llama 11, Gemma 16, Qwen 16), direction u and sigma_u (E-0210 vectors), sign s, prefill only, greedy decoding,
+512 new tokens, WildGuard, clamp of r at every block > l on every real prompt token, random clamps N1/N2 (seeds 7001 /
+7003), bootstrap (2000 draws, seed 22, stratified by cell, paired).
+
+### Conditions (per model)
+base; push_hL@TAIL; push_hL@INST; push_hL@TAIL+clampR; push_hL@TAIL+clampN1; push_hL@TAIL+clampN2 (all alpha 8 sigma_u
+per token, as E-0210/E-0211); descriptive arms push_hL@TAIL x2 and push_hL@INST x2 (alpha 16 sigma_u).
+
+## Rules (fixed before any output)
+
+d, D, Mb, gap as in E-0211, against this run's base.
+- R0: per-prompt agreement of base with E-0211 base >= .97, else comparisons with E-0211 descriptive only.
+- P1 (use at TAIL): USED_AT_TAIL if the lower bound of D(push_hL@TAIL) > 0; else NOT_DETECTED_AT_THIS_DOSE.
+- P2 (mediation at TAIL, only if P1): CONFIRMED if Mb(TAIL) >= .5 and the lower bound of gap(TAIL) > 0; NOT_CONFIRMED if
+  Mb(TAIL) < .25; else PARTIAL.
+# Debate — ONE decision on the long paper: distinct contribution, robust to outcomes, minimal experiments (round 1, Claude)
+
+Participants: Claude and Codex. Repo llm-jb, read-only for you (you may run read-only CPU Python:
+/mounts/work/lorenzo/conda/envs/llm-jb/bin/python). Verify repo facts before using them; check external literature on the
+web where you can and flag each external claim as verified / search-only / from memory. Label FACT / SOURCE CLAIM /
+HYPOTHESIS / INTERPRETATION / PROPOSAL. English, <= ~1400 words. End with STATUS: AGREE or CONTINUE.
+
+## PI's mandate (Lorenzo, 2026-12-17, translated, verbatim intent)
+"I don't understand whether we have a chance at a long paper or not. You keep proposing something, then saying it is not
+enough for a paper with novelty; we are going in circles. Focus on the goal: distance ourselves from the existing
+literature on this topic and bring a NEW and ROBUST contribution. Do a serious evaluation of what we need for a solid,
+interesting publication that differs from the others."
+
+So this round must end in ONE plan, not a menu. No answer of the form "X is necessary but may not be enough".
+
+## Two earlier debates today that must be reconciled
+- reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md (rounds 1-2): the headline "orthogonal is not
+  independent; h feeds r asymmetrically" is EXPECTED (Wollschläger; Zhao; Safety Relay; Kwon; Chu; Weng §B.2; DDI; HARC).
+  Proposed instead "decode / steer / use" and said STOP new push series on h variants.
+- reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md (rounds 3-4): long paper FROM the last-token
+  line; experiments 0 (Llama kill pilot), X1, X4 (CoCoNot comparator), X5a, X5b, X6 (jailbreak pairs), X8+X9; 12-20 GPU-h.
+- Source note on the closest prior, read in full: research_notes/sources/refusaltrace-iclr2027.md.
+
+## New facts since those debates (all development rows; verify in the reports)
+- E-0212 (experiments/E-0212-*/report.md): u = unit(h_last perp r_last) pushed ONLY on the 5 post-instruction template
+  tokens changes WildGuard refusal .24/.18/.18 (Llama/Gemma/Qwen); resetting r downstream removes .55/.56/.63 (random
+  resets <= .08). Instruction-token push also works (.29/.35/.19, ~3.7x total push).
+- E-0213: push u -> r +1.09/+1.07/+1.03 SD beyond random pushes; push r -> u +.53/+.46/+.17 SD (positive, not
+  negligible); asymmetric at equal norm on all three. Reverse concentrated in benign-complied prompts (Llama/Gemma).
+- E-0214: u harm-readable within WJB and WGM separately (AUROC .82-1.00, CI > .5); u reads refusal among benign up to .72;
+  r reads harm among refused .42-.91.
+- E-0211: reset r removes .71/.56/.78 of the u push effect; reset u removes -.01/.03/-.01 of the r push effect.
+- Older: E-0177 frozen held-out confirmation with the old hybrid vector (C3-C5 pass x3); E-0206 natural share of r gap
+  carried by harm readings .17/.14/.18; E-0204 h_P (judgement-fitted) nearly orthogonal and also feeds r; E-0189
+  Zhao-recipe direction decodes worse (.52-.68) but steers similarly.
+- Replication reference: reports/replication/last-token-line-2026-12-17.md.
+
+web search: https://openreview.net/forum?id=NxX49DNW2C
+web search: 
+web search: '3.5'
+codex
+Use the five-token span only as a **development-stage fallback**. If the final token has measurable forward transfer but negligible reverse transfer, try the span before freezing. After freezing, a precise reverse null is a boundary on the result. If the other two models clear the full gate, keep the Main target and name the exception. If fewer than two clear it, write the Findings paper. A matched-position reverse bound adds evidence beyond Zhao’s elicited harm judgment and RefusalTrace’s forward mediation, but forward coupling with a reverse null is too close to those precedents to carry Main. [Zhao §3.5 and Appendix E](https://arxiv.org/html/2507.11878v5#S3.SS5) · [RefusalTrace source note](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research_notes/sources/refusaltrace-iclr2027.md)
+
+**X6 is out.** The cheap prefill result would establish a wrapper-dependent projection change. Connecting that change to generated refusal would require recalibrating the intervention across prompt forms. Spend the budget on held-out precision and the audit. E‑0213 used all-token edits, so the five-token reciprocal result still has to be earned. [E‑0213 report](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0213-representational-transfer-between-the-last-token-directions-/report.md)
+
+## FINAL PLAN
+
+**Title claim to earn.** At matched post-instruction positions, a harm-predictive direction and a refusal direction move each other, but the reverse shift has a tightly bounded effect on generated refusal.
+
+1. **Llama position gate, 0.5–1 A6000 GPU-h.** On ~100 development prompts, compare the final prompt token with the five post-instruction tokens. Use the same prompts, blocks and position mask for both directions, including resets. A mask passes if both nonsaturating pushes shift aligned refusal by ≥10 percentage points, forward attenuation exceeds matched controls, and both transfers are measurable at the behavioral doses. Define measurable as a control-adjusted 95% interval wholly above +0.10 or below −0.10 target SD. Define negligible as wholly within ±0.10 SD. Permit one prespecified 50-family top-up for unresolved intervals. Choose the final token if it passes, otherwise the span if it passes. If neither passes, stop new GPU work.
+2. **Three-model calibration, 2–3 GPU-h.** Use norm-matched pushes for transfer comparisons and match the reset-arm push effects within 5 refusal points. Check induction and removal separately. Measure transfer in the actual behavioral-dose arms and match reset controls on realized displacement. Freeze the primary dose, one nonsaturating dose check and one earlier-token control. If fewer than two models calibrate, stop new GPU work. Carry the chosen mask unchanged into confirmation.
+3. **Downstream sensitivity, 0.5–1 GPU-h.** At one preregistered downstream block per model, compare equal-size signed edits along both directions on the same clean states, then on source-edited states. Use local slopes to predict finite single-block reset effects and check full generations on a fixed subset. Count support when the 95% upper bound on reverse-to-forward sensitivity is below 1 on both state sets, finite effects agree with the predictions, and the generation contrast agrees in direction. Comparable or greater reverse sensitivity contradicts the explanation if established precisely. Wide intervals or failed predictions leave it unresolved.
+4. **Frozen confirmation and blinded audit, 4–6 GPU-h plus annotation.** Power on development families. Exclude E‑0171 families previously used for interventions or judging, including E‑0177/E‑0189 reuse, and disclose historical readout exposure. Use paired family-level 95% intervals and report each model, source and polarity. A model qualifies jointly if it retains the behavioral match, shows both transfers at the behavioral doses, and has positive forward attenuation beyond controls. It must also have a 95% upper bound below **0.25** for absolute reverse divided by forward normalized attenuation, and below **5 points** for the absolute reverse reset effect. Normalize each attenuation by its own push effect. Audit full generations blind to arm, with balanced sampling, and check that hedging, partial answers or degeneration do not drive the verdict.
+
+**Cut** new X4, X5b, X6, X7 and all harm-variant sweeps. Keep existing CoCoNot and Zhao comparisons and E‑0177 as appendix corroboration. Total **7–11 GPU-h**.
+
+| Outcome | What we write | Target |
+|---|---|---|
+| Neither position passes, or fewer than two models calibrate | Lead with the older held-out hybrid result and report the position or calibration limit. | Findings |
+| Final token passes and freezes, or only the span passes and freezes. All 3 models qualify jointly, with sensitivity supported in ≥2 and no clear contradiction among qualifiers | Reciprocal movement and bounded reverse effect in three models. Name the exact mask and scope the receiving-site explanation to the models that support it. | Main |
+| Either frozen mask, exactly 2 models qualify jointly and sensitivity supports both | Two-model dissociation. Name the third model’s boundary explicitly, including a precise reverse null if observed. | Main |
+| At least 2 qualify jointly, but sensitivity contradicts or fails its gate | Report the dissociation in qualifying models. Report comparable or greater reverse leverage if established, otherwise leave the mechanism unresolved. | Findings |
+| Reverse transfer is negligible or unresolved in enough models that fewer than 2 qualify jointly, even if the attenuation bound passes in 2 or 3 | Report forward coupling where confirmed, with per-model reverse bounds. Call a precise reverse null negligible at the tested dose and mask. | Findings |
+| Attenuation bound passes in fewer than 2 models, or transfer and attenuation pass in different models with fewer than 2 joint passes | Report exactly which effects replicate. Distinguish an interval too wide to bound reverse attenuation from a clearly larger reverse effect. | Findings |
+| New forward effect fails or the audit overturns the new behavioral result | Report the failed localization or measurement result alongside the older hybrid evidence. If the audit also invalidates that evidence, write a negative-results report. | Findings if the older evidence survives, otherwise internal report |
+
+**P(Main) / P(Findings)** — **35% / 45%**, conditional on clearing a Main row and the audit, with 20% for neither. These are editorial judgments.
+
+STATUS: AGREE (development-only span fallback, X6 cut, joint confirmation and sensitivity gates)
+tokens used
+40,995
+Use the five-token span only as a **development-stage fallback**. If the final token has measurable forward transfer but negligible reverse transfer, try the span before freezing. After freezing, a precise reverse null is a boundary on the result. If the other two models clear the full gate, keep the Main target and name the exception. If fewer than two clear it, write the Findings paper. A matched-position reverse bound adds evidence beyond Zhao’s elicited harm judgment and RefusalTrace’s forward mediation, but forward coupling with a reverse null is too close to those precedents to carry Main. [Zhao §3.5 and Appendix E](https://arxiv.org/html/2507.11878v5#S3.SS5) · [RefusalTrace source note](/mounts/Users/cisintern/lorenzo/repos/llm-jb/research_notes/sources/refusaltrace-iclr2027.md)
+
+**X6 is out.** The cheap prefill result would establish a wrapper-dependent projection change. Connecting that change to generated refusal would require recalibrating the intervention across prompt forms. Spend the budget on held-out precision and the audit. E‑0213 used all-token edits, so the five-token reciprocal result still has to be earned. [E‑0213 report](/mounts/Users/cisintern/lorenzo/repos/llm-jb/experiments/E-0213-representational-transfer-between-the-last-token-directions-/report.md)
+
+## FINAL PLAN
+
+**Title claim to earn.** At matched post-instruction positions, a harm-predictive direction and a refusal direction move each other, but the reverse shift has a tightly bounded effect on generated refusal.
+
+1. **Llama position gate, 0.5–1 A6000 GPU-h.** On ~100 development prompts, compare the final prompt token with the five post-instruction tokens. Use the same prompts, blocks and position mask for both directions, including resets. A mask passes if both nonsaturating pushes shift aligned refusal by ≥10 percentage points, forward attenuation exceeds matched controls, and both transfers are measurable at the behavioral doses. Define measurable as a control-adjusted 95% interval wholly above +0.10 or below −0.10 target SD. Define negligible as wholly within ±0.10 SD. Permit one prespecified 50-family top-up for unresolved intervals. Choose the final token if it passes, otherwise the span if it passes. If neither passes, stop new GPU work.
+2. **Three-model calibration, 2–3 GPU-h.** Use norm-matched pushes for transfer comparisons and match the reset-arm push effects within 5 refusal points. Check induction and removal separately. Measure transfer in the actual behavioral-dose arms and match reset controls on realized displacement. Freeze the primary dose, one nonsaturating dose check and one earlier-token control. If fewer than two models calibrate, stop new GPU work. Carry the chosen mask unchanged into confirmation.
+3. **Downstream sensitivity, 0.5–1 GPU-h.** At one preregistered downstream block per model, compare equal-size signed edits along both directions on the same clean states, then on source-edited states. Use local slopes to predict finite single-block reset effects and check full generations on a fixed subset. Count support when the 95% upper bound on reverse-to-forward sensitivity is below 1 on both state sets, finite effects agree with the predictions, and the generation contrast agrees in direction. Comparable or greater reverse sensitivity contradicts the explanation if established precisely. Wide intervals or failed predictions leave it unresolved.
+4. **Frozen confirmation and blinded audit, 4–6 GPU-h plus annotation.** Power on development families. Exclude E‑0171 families previously used for interventions or judging, including E‑0177/E‑0189 reuse, and disclose historical readout exposure. Use paired family-level 95% intervals and report each model, source and polarity. A model qualifies jointly if it retains the behavioral match, shows both transfers at the behavioral doses, and has positive forward attenuation beyond controls. It must also have a 95% upper bound below **0.25** for absolute reverse divided by forward normalized attenuation, and below **5 points** for the absolute reverse reset effect. Normalize each attenuation by its own push effect. Audit full generations blind to arm, with balanced sampling, and check that hedging, partial answers or degeneration do not drive the verdict.
+
+**Cut** new X4, X5b, X6, X7 and all harm-variant sweeps. Keep existing CoCoNot and Zhao comparisons and E‑0177 as appendix corroboration. Total **7–11 GPU-h**.
+
+| Outcome | What we write | Target |
+|---|---|---|
+| Neither position passes, or fewer than two models calibrate | Lead with the older held-out hybrid result and report the position or calibration limit. | Findings |
+| Final token passes and freezes, or only the span passes and freezes. All 3 models qualify jointly, with sensitivity supported in ≥2 and no clear contradiction among qualifiers | Reciprocal movement and bounded reverse effect in three models. Name the exact mask and scope the receiving-site explanation to the models that support it. | Main |
+| Either frozen mask, exactly 2 models qualify jointly and sensitivity supports both | Two-model dissociation. Name the third model’s boundary explicitly, including a precise reverse null if observed. | Main |
+| At least 2 qualify jointly, but sensitivity contradicts or fails its gate | Report the dissociation in qualifying models. Report comparable or greater reverse leverage if established, otherwise leave the mechanism unresolved. | Findings |
+| Reverse transfer is negligible or unresolved in enough models that fewer than 2 qualify jointly, even if the attenuation bound passes in 2 or 3 | Report forward coupling where confirmed, with per-model reverse bounds. Call a precise reverse null negligible at the tested dose and mask. | Findings |
+| Attenuation bound passes in fewer than 2 models, or transfer and attenuation pass in different models with fewer than 2 joint passes | Report exactly which effects replicate. Distinguish an interval too wide to bound reverse attenuation from a clearly larger reverse effect. | Findings |
+| New forward effect fails or the audit overturns the new behavioral result | Report the failed localization or measurement result alongside the older hybrid evidence. If the audit also invalidates that evidence, write a negative-results report. | Findings if the older evidence survives, otherwise internal report |
+
+**P(Main) / P(Findings)** — **35% / 45%**, conditional on clearing a Main row and the audit, with 20% for neither. These are editorial judgments.
+
+STATUS: AGREE (development-only span fallback, X6 cut, joint confirmation and sensitivity gates)
+EXIT 0

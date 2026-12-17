@@ -1,5 +1,17 @@
 # State — 2026-11-30
 
+## Alternatives debate and E-0215 — 2026-12-17 (afternoon)
+- FACT (E-0215, complete): same TAIL span/dose/prompts both ways. Clamping hL removes .02/.08/.01 of the r TAIL push
+  (Q2 CONFIRMED/PARTIAL/CONFIRMED), vs .55/.56/.63 removed by the r reset from the hL push (Q3 ASYMMETRIC x3). Transfer
+  at TAIL hL->r +.69/+.37/+.53 SD, r->hL +.54/+.30/+.13 (near-reciprocal on Llama/Gemma). Gemma judge rerun at vLLM
+  memory .55 (deviation, other user's jobs on all GPUs). [E-0215](../experiments/E-0215-reverse-arm-at-the-post-instruction-tokens-push-r-at-tail-wi/report.md)
+- SOURCE CLAIM (Codex, full text): template-token localization of refusal is already known (Leong 2025, Zhao 2025,
+  RefusalTrace). The last-token line is solid but expected; writable as Findings without more GPU.
+- DECISION (Lorenzo): seek novelty, no more defensive controls. Claude/Codex AGREE on
+  [FINAL](../reports/review-notes/codex-alternatives-2026-12-17/FINAL.md): primary = binding/spillover in multi-request
+  prompts (3 GPU-h behaviour gate on Llama+Gemma, then factorial interchange, then spillover source); fallback 1 =
+  over-refusal from document context; fallback 2 = decode/steer/use estimator comparison. Pending Lorenzo's go.
+
 ## Novelty strategy debate — 2026-12-17
 - Claude/Codex, 2 rounds, AGREE. [FINAL](../reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md).
 - INTERPRETATION: the "orthogonal != independent, h feeds r asymmetrically" headline is now expected in the literature.
@@ -17,6 +29,9 @@
   probe confounded with refusal. [note](../research_notes/sources/refusaltrace-iclr2027.md)
 
 ## Last-token directionality (paper line) — 2026-12-17
+- DECISION pending (Lorenzo): long-paper plan from the Claude/Codex debate (codex-publication-decision-2026-12-17/FINAL.md):
+  claim = reciprocal movement, tightly bounded reverse effect on generated refusal; Llama position gate -> 3-model
+  calibration -> downstream sensitivity -> frozen confirmation + blinded audit; P(Main) ~35%, P(Findings) ~45%.
 - DECISION (Lorenzo): judge only the line "new direction estimate + h/r directionality at the last token"; E-0212,
   transfer readout and readability by source in parallel. [PLAN-037](../research/plans/active/PLAN-037-last-token-directionality-paper-line.md)
 - FACT (E-0214, CPU): u = hL is harm-readable within WJB and WGM at the push block (AUROC .82-1.00, CI > .5); near

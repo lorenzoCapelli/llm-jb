@@ -1,5 +1,16 @@
 # Next action
 
+2026-12-17 (12:00): E-0215 COMPLETE; alternatives debate closed (reports/review-notes/codex-alternatives-2026-12-17/FINAL.md).
+Work moves to the other machine. Exact next action: if Lorenzo approves the primary line, write PLAN-038 (binding /
+spillover paper: thesis, planned figures, gates 1-3) and preregister gate 1 as E-0216 (fresh families, Llama + Gemma,
+balanced selector order/wording, payload-dependent answer, BB and single-request controls, spillover >= 10 points with
+paired CI > 0 on both models, blinded coding of full replies); show it to Lorenzo before launching.
+
+2026-12-17 (pomeriggio): dibattito Claude/Codex chiuso (reports/review-notes/codex-publication-decision-2026-12-17/FINAL.md):
+UN piano per la long paper, 4 passi, 7-11 GPU-h; X4 nuovo, X5b, X6, X7 tagliati. In attesa del via di Lorenzo.
+Exact next action: scrivere la preregistrazione del passo 1 (gate di posizione su Llama, ultimo token vs 5 token,
+spinte e reset con la stessa maschera, soglie di FINAL.md) come E-0215 e mostrarla a Lorenzo prima del lancio.
+
 2026-12-17 (08:30): E-0212 COMPLETE (P1 USED_AT_TAIL x3, P2 CONFIRMED x3); F-042 updated. All dev pieces of PLAN-037 done.
 Exact next action: draft the frozen E-0171 reserve confirmation (B1', B2', T1-T3, TAIL push with/without r clamp; three
 models) as PLAN-038 + experiment record, and show it to Lorenzo before launching.

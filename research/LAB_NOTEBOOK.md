@@ -1043,3 +1043,14 @@ does not cover is the transfer, now measured. DECISION: paper sentence = asymmet
 
 E-0212 complete: the last-token harm direction pushed only on the 5 post-instruction tokens changes refusal on all three
 models and acts mostly through r (P1/P2 pass x3). Instruction-token push also works. Next: frozen reserve confirmation.
+
+## 2026-12-17 — E-0215, reverse arm at the post-instruction tokens; novelty problem
+FACT: on the same TAIL span, dose and prompts, pushing r changes refusal .80 / .54 / .55 (Llama / Gemma / Qwen) and
+clamping hL removes .02 / .08 / .01 of it (Q2 CONFIRMED / PARTIAL / CONFIRMED), vs .55 / .56 / .63 removed by the r reset
+from the hL push (Q3 ASYMMETRIC x3). TAIL transfer hL -> r +.69 / +.37 / +.53 SD, r -> hL +.54 / +.30 / +.13 SD. R0 1.00 x3.
+Deviation: Gemma judge rerun with vLLM memory .55 (another user's jobs on all GPUs).
+SOURCE CLAIM (search-only): the refusal decision at post-instruction template tokens is already reported (Leong et al.
+2025; Zhao et al. 2025), so E-0212/E-0215 localization is not a contribution by itself.
+INTERPRETATION: the last-token line is internally solid but its headline is expected; the reverse null is near-expected
+by construction. DECISION (Lorenzo): look for a line that departs from the literature, not more defensive controls;
+Claude/Codex debate on alternatives opened (reports/review-notes/codex-alternatives-2026-12-17/).
