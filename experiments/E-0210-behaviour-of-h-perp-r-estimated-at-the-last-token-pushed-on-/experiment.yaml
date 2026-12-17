@@ -1,6 +1,6 @@
 experiment_id: E-0210
 title: "Behaviour of h perp r estimated at the last token, pushed on all prompt tokens at the E-0168 blocks, three models"
-status: planned
+status: complete
 created_at: "2026-12-16T15:29:24.976411+00:00"
 parent_experiment: E-0168
 
@@ -13,8 +13,8 @@ research:
 provenance:
   git_commit: "0d85e25a649b7d319a1a30503e0ecd210e883d99"
   git_dirty: false
-  code_entrypoint: "scripts/e0210_hlast_behav.py (to be written; wraps scripts/plan022_behav.py sha256 81235be1)"
-  command: ""
+  code_entrypoint: "scripts/e0210_hlast_behav.py (wraps scripts/plan022_behav.py sha256 81235be1)"
+  command: "scripts/run_e0210.sh 6 full llama3_8b_instruct qwen25_7b_instruct_nosys; scripts/run_e0210.sh 7 full gemma2_9b_it (after prep and smoke)"
   environment_lock: ""
   dataset_ids: [E-0154 EST validation set]
   dataset_fingerprints: {}
@@ -31,7 +31,7 @@ design:
 
 compute:
   device: "2x NVIDIA RTX A6000"
-  host_or_cluster: ""
+  host_or_cluster: "rho2 (GPUs 6, 7), env refusal-cells"
   scheduler_job_ids: []
 
 outputs:
@@ -40,9 +40,9 @@ outputs:
   logs: []
 
 result:
-  completed_at: null
-  primary_metric: null
-  primary_value: null
-  status: null
-  interpretation: null
-  decision: null
+  completed_at: "2026-12-16T19:06:23+01:00"
+  primary_metric: "D(push_hL) and R2 paired D(push_hL) - D(push_h)"
+  primary_value: "D .430/.450/.345; R2 -.080/-.055/-.100 (Llama/Gemma/Qwen)"
+  status: "R0 PASS, R1 READABLE (all three)"
+  interpretation: "h_last perp r_last moves refusal, weaker than the old hybrid h perp r, mostly in switching refusal on"
+  decision: "no finding promoted; candidates: r clamp under push_hL, dose-matched comparison"

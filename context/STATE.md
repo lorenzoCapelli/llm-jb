@@ -5,7 +5,15 @@
   .84-.93 and refusal ~.5 in deep last-token blocks (residual refusal in WGM benign stratum); cos with the old h perp r
   at the E-0168 blocks +.51/+.50/+.38. [ols-four-directions](../reports/review-notes/ols-four-directions-2026-12-16/)
 - DECISION (Lorenzo): behaviour run with this direction, all prompt tokens, E-0168 blocks, alpha 8 x own sigma; reuse
-  E-0168 conditions. [PLAN-035](../research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md), E-0210 planned.
+  E-0168 conditions. [PLAN-035](../research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md).
+- FACT (E-0210, complete): R0 PASS (base identical to E-0168, 400/400, all models); D(push_hL) .43/.45/.35, R1
+  READABLE; vs old h perp r -.08/-.06/-.10 (CI excludes 0), vs r -.51/-.42/-.42. Gap mostly in switching refusal on
+  (Llama BC/HC .21 vs .45). No finding promoted. Push norm vs old: 1.11/.96/.77.
+- FACT (E-0211, complete): mediation with the new directions. Resetting r removes .71/.56/.78 of the hL push effect
+  (random resets <= .03; B1' CONFIRMED x3; old h perp r .56/.57/.66); resetting hL removes -.01/.03/-.01 of the r push
+  (B2' CONFIRMED/PARTIAL/CONFIRMED). Recorded as F-042 (CANDIDATE FACT, development rows).
+- DECISION (Lorenzo, 2026-12-17): run a position-restricted push of hL (post-instruction tokens vs instruction tokens,
+  with r clamp) before any frozen confirmation on the E-0171 reserve; Zhao comparison secondary unless clearly positive.
 
 ## Reverse test readout — 2026-12-16
 - FACT (exploratory, CPU, unregistered): h perp r is a hybrid (h at t_inst, r at last token); at the last token it

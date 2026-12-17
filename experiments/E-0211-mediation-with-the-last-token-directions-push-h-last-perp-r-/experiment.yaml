@@ -1,0 +1,48 @@
+experiment_id: E-0211
+title: "Mediation with the last-token directions: push h_last perp r_last with r clamp, push r with h_last perp r_last clamp, three models"
+status: complete
+created_at: "2026-12-16T18:54:02.975485+00:00"
+parent_experiment: "E-0168;E-0210"
+
+research:
+  question_ids: []
+  hypothesis_ids: []
+  purpose: ""
+  expected_information_gain: ""
+
+provenance:
+  git_commit: "f76a3deda6a21f291b2c399b94b3322e0df3a79b"
+  git_dirty: true
+  code_entrypoint: "scripts/e0211_hlast_mediation.py"
+  command: "scripts/run_e0211.sh 5 full llama3_8b_instruct; scripts/run_e0211.sh 6 full gemma2_9b_it; scripts/run_e0211.sh 7 full qwen25_7b_instruct_nosys (after prep and smoke)"
+  environment_lock: ""
+  dataset_ids: []
+  dataset_fingerprints: {}
+  config_files: []
+
+design:
+  baseline_ids: []
+  controlled_variables: []
+  changed_variables: []
+  seeds: []
+  repetitions: 1
+  success_criteria: []
+  failure_criteria: []
+
+compute:
+  device: "3x NVIDIA RTX A6000"
+  host_or_cluster: "rho2 (GPUs 5, 6, 7), env refusal-cells"
+  scheduler_job_ids: []
+
+outputs:
+  metrics_file: metrics.json
+  artifact_ids: []
+  logs: []
+
+result:
+  completed_at: "2026-12-16T21:01:42+01:00"
+  primary_metric: "Mb_hL (B1prime), Mb_r (B2prime)"
+  primary_value: "Mb_hL .71/.56/.78; Mb_r -.01/.03/-.01 (Llama/Gemma/Qwen)"
+  status: "B1prime CONFIRMED x3; B2prime CONFIRMED/PARTIAL/CONFIRMED; R0 PASS"
+  interpretation: "h_last perp r_last acts on refusal through r; r does not act through it"
+  decision: "F-042 CANDIDATE FACT; next: position-restricted push before reserve confirmation"

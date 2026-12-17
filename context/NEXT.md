@@ -1,5 +1,15 @@
 # Next action
 
+2026-12-17: E-0211 COMPLETE (B1' CONFIRMED x3, Mb_hL .71/.56/.78; B2' CONFIRMED/PARTIAL/CONFIRMED); F-042 added as
+CANDIDATE FACT (F-038..F-041 left for E-0189/E-0191/E-0193/E-0194). E-0210 and E-0211 committed.
+Exact next action: write PLAN-036 / E-0212 (position-restricted push of hL: post-instruction tokens only, instruction
+tokens only, post-instruction + r clamp; fixed dose plus a descriptive double dose), show it to Lorenzo, launch on free GPUs.
+
+2026-12-16 (19:10): E-0210 / PLAN-035 COMPLETE. R0 PASS; D(push_hL) .43/.45/.35 (R1 READABLE x3), weaker than the old
+h perp r by .06-.10 (mostly switch-on) and than r by .42-.51. Scripts e0210_hlast_behav.py, run_e0210.sh uncommitted.
+Exact next action: Lorenzo decides between (a) r clamp under push_hL (mediation), (b) dose-matched comparison
+(push_hL at the old h push norm), (c) the pending PLAN-034 vs FINAL.md X2 choice for the reverse readout.
+
 2026-12-16 (late): PLAN-035 / E-0210 planned (behaviour of h_last perp r_last, OLS at the last token, pushed on all
 prompt tokens at the E-0168 blocks, alpha 8 x own sigma; reuse E-0168 base/push_h/push_r). Nothing launched.
 Exact next action: write scripts/e0210_hlast_behav.py per research/plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md

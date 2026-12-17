@@ -1,6 +1,6 @@
 # PLAN-035 — Comportamento di h_last⊥r_last spinta su tutti i token (E-0210)
 
-Status: DRAFT (regole scritte prima di qualsiasi output; niente lanciato)
+Status: COMPLETE (2026-12-16; regole scritte prima di qualsiasi output)
 Created: 2026-12-16
 Last updated: 2026-12-16
 Owner/agent: Lorenzo; Claude Code (Opus 5.5)
@@ -71,3 +71,12 @@ Stima totale ≈ 2 h (calcolo < 35 min). Tempi ricavati dai timestamp di E-0168:
 - Altri blocchi o dosi.
 - Test inverso (PLAN-034).
 - Percezione del rischio (Study A).
+
+## Esito (2026-12-16)
+
+Passi 1–6 eseguiti; dettagli in [E-0210 report](../../../experiments/E-0210-behaviour-of-h-perp-r-estimated-at-the-last-token-pushed-on-/report.md).
+- R0 PASS su tutti e tre i modelli (base rifatto identico a E-0168 su 400/400 prompt).
+- R1 READABLE: D(push_hL) .43 / .45 / .35 (Llama / Gemma / Qwen).
+- R2 (descrittivo): rispetto a push_h −.08 / −.06 / −.10, intervallo che esclude 0; rispetto a push_r −.51 / −.42 / −.42.
+  La differenza sta soprattutto nell'accendere il rifiuto (celle BC/HC).
+- Nessuna finding promossa. Candidati successivi: clamp di r sotto push_hL; confronto a norma di spinta uguale.

@@ -1013,3 +1013,22 @@ Review notes: reports/review-notes/ols-four-directions-2026-12-16/ (debate 5 wit
 DECISION (Lorenzo): test the behaviour of h_last perp r_last pushed on all prompt tokens at the E-0168 blocks, alpha
 8 x own sigma (.539/13.880/3.110), reusing E-0168 base/push_h/push_r; base rerun as reproducibility check.
 [PLAN-035](plans/active/PLAN-035-behaviour-of-h-last-perp-r-last.md). Nothing launched.
+
+## 2026-12-16 — E-0210, behaviour of h_last perp r_last (PLAN-035)
+FACT: pushed on all prompt tokens at the E-0168 blocks (alpha 8 x own sigma), h_last perp r_last changes refusal by
+D .43 / .45 / .35 (Llama / Gemma / Qwen; R1 READABLE), vs .51 / .51 / .45 for the old hybrid h perp r and .94 / .87 / .76
+for r (E-0168, reused; rerun base identical on 400/400 prompts). Paired gap to the old direction -.08 / -.06 / -.10, CI
+excluding 0; concentrated in switching refusal on in complied cells.
+INTERPRETATION: the hybrid h perp r carried part of its refusal-on effect in a component that the last-token
+orthogonalization removes; untested (no r clamp). Qwen's push norm is .77 of the old one, so dose explains part of its gap.
+DECISION: no finding promoted (R2 descriptive by preregistration). Run on rho2 GPUs 6-7, env refusal-cells.
+
+## 2026-12-16/17 — E-0211, mediation with the last-token directions
+FACT: resetting r at the blocks after the push removes .71 / .56 / .78 of the refusal effect of h_last perp r_last
+(random-direction resets <= .03; B1' CONFIRMED on Llama, Gemma, Qwen); resetting h_last perp r_last removes -.01 / .03 /
+-.01 of the effect of the r push (B2' CONFIRMED / PARTIAL / CONFIRMED). R0: base and r conditions identical to E-0168
+on 400/400 prompts.
+INTERPRETATION: the asymmetric h -> r coupling holds for a harm direction fitted at the same position as r. Push on all
+prompt tokens: where the last-token harm signal is used remains open.
+DECISION: F-042 as CANDIDATE FACT (not linked to a claim). Next: position-restricted push (PLAN-036 / E-0212) before the
+frozen reserve confirmation.
