@@ -1,5 +1,33 @@
 # State — 2026-11-30
 
+## Novelty strategy debate — 2026-12-17
+- Claude/Codex, 2 rounds, AGREE. [FINAL](../reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md).
+- INTERPRETATION: the "orthogonal != independent, h feeds r asymmetrically" headline is now expected in the literature.
+- PROPOSAL A (manuscript): decode / steer / use dissociation (E-0189 + E-0177/E-0204 vs E-0206), with ours and the Zhao
+  arm in a 2 x 3 table; "use" = gap attenuation under natural-range resampling. ~3-4 GPU-h/model. WP-B in parallel.
+- PROPOSAL B: multi-request binding (factorial selector x slot-risk interchange), Llama+Gemma, ~10 GPU-h, after A; separate paper.
+- PROPOSAL: freeze new h-variant push series.
+- DECISION (Lorenzo, 2026-12-17): A and B not adopted; the paper stays on the last-token line (PLAN-037).
+
+## Long-paper plan for the last-token line — 2026-12-17 (proposal, pending Lorenzo)
+- Claude/Codex AGREE: [FINAL_longpaper](../reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md).
+  Llama kill pilot (last-token-only edits/resets) -> X1 -> X4 (CoCoNot) -> X5a (downstream sensitivity) -> X5b
+  (components) -> X6 (WJB vanilla/rewrite pairs) -> X8+X9 frozen confirmation + audit; ~12-20 GPU-h.
+- SOURCE (read in full): RefusalTrace has a forward-only staged SAE pathway at the last token; no reverse test, harm
+  probe confounded with refusal. [note](../research_notes/sources/refusaltrace-iclr2027.md)
+
+## Last-token directionality (paper line) — 2026-12-17
+- DECISION (Lorenzo): judge only the line "new direction estimate + h/r directionality at the last token"; E-0212,
+  transfer readout and readability by source in parallel. [PLAN-037](../research/plans/active/PLAN-037-last-token-directionality-paper-line.md)
+- FACT (E-0214, CPU): u = hL is harm-readable within WJB and WGM at the push block (AUROC .82-1.00, CI > .5); near
+  duplicates .5%, AUROC change <= .004 (G1, G2 PASS x3). u reads refusal a little among benign prompts (WGM .57-.72);
+  r reads harm among refused more (.42-.91).
+- FACT (E-0213): push hL -> r +1.09/+1.07/+1.03 SD (T1 PRESENT x3); push r -> hL +.53/+.46/+.17 SD (T2 POSITIVE x3,
+  not negligible); T3 ASYMMETRIC x3 at equal norm. Reverse carried by benign complied prompts on Llama/Gemma, refused
+  on Qwen. INTERPRETATION: asymmetric movement, one-way use (B2').
+- FACT (E-0212): push u only on the 5 post-instruction tokens: refusal .24/.18/.18 (P1 USED_AT_TAIL x3); r reset removes
+  .55/.56/.63 (P2 CONFIRMED x3). Instruction-token push also works (.29/.35/.19). Talk figures talk_4d_*_last.
+
 ## h_last perp r_last behaviour plan — 2026-12-16
 - FACT (exploratory, CPU): OLS h and r at t_inst and at the last token; h_last perp r_last reads harm at fixed refusal
   .84-.93 and refusal ~.5 in deep last-token blocks (residual refusal in WGM benign stratum); cos with the old h perp r

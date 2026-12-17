@@ -1032,3 +1032,14 @@ INTERPRETATION: the asymmetric h -> r coupling holds for a harm direction fitted
 prompt tokens: where the last-token harm signal is used remains open.
 DECISION: F-042 as CANDIDATE FACT (not linked to a claim). Next: position-restricted push (PLAN-036 / E-0212) before the
 frozen reserve confirmation.
+
+## 2026-12-17 — Last-token directionality: transfer both ways and readability by source
+
+E-0214 (CPU): hL is a harm direction within each of WJB and WGM (G1 PASS x3); near duplicates negligible (G2 PASS x3).
+E-0213 (GPU, minutes): pushing hL moves r about 1 SD on every model; pushing r moves hL .53 / .46 / .17 SD, positive, not
+negligible (unlike E-0179 with the old hybrid vector, where it was negative). Asymmetric at equal norm on all three.
+Correction recorded: B2' is a valid mediation test (not "guaranteed by geometry", as wrongly stated in chat); what it
+does not cover is the transfer, now measured. DECISION: paper sentence = asymmetric movement, one-way use. E-0212 running.
+
+E-0212 complete: the last-token harm direction pushed only on the 5 post-instruction tokens changes refusal on all three
+models and acts mostly through r (P1/P2 pass x3). Instruction-token push also works. Next: frozen reserve confirmation.

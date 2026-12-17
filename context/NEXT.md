@@ -1,5 +1,21 @@
 # Next action
 
+2026-12-17 (08:30): E-0212 COMPLETE (P1 USED_AT_TAIL x3, P2 CONFIRMED x3); F-042 updated. All dev pieces of PLAN-037 done.
+Exact next action: draft the frozen E-0171 reserve confirmation (B1', B2', T1-T3, TAIL push with/without r clamp; three
+models) as PLAN-038 + experiment record, and show it to Lorenzo before launching.
+
+2026-12-17 (long-paper debate): plan in reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL_longpaper.md.
+Exact next action: close E-0212 (Gemma pending); then, if Lorenzo approves, preregister the Llama kill pilot
+(final-token-only push/reset of hL and r, ~100 dev prompts, TAIL positive control, go/no-go rule as in FINAL_longpaper).
+
+2026-12-17 (novelty debate): Claude/Codex AGREE on reports/review-notes/codex-novelty-strategy-2026-12-17/FINAL.md.
+Lorenzo did not adopt A/B: the paper stays on the last-token line; see the 08:00 entry below for the next action.
+
+2026-12-17 (08:00): E-0213 COMPLETE (T1 PRESENT x3, T2 POSITIVE x3, T3 ASYMMETRIC x3), E-0214 COMPLETE (G1/G2 PASS x3);
+F-042 updated; PLAN-037 active. E-0212 running (GPUs 5-7, run_e0212.sh, logs in /mounts/work/lorenzo/llm-jb/e0212/).
+Exact next action: when E-0212 finishes, apply its preregistered rules (score phase runs automatically), fill its
+report, then draft the frozen E-0171 reserve confirmation (B1', B2', T1-T3, plus P1/P2 if positive) for Lorenzo.
+
 2026-12-17: E-0211 COMPLETE (B1' CONFIRMED x3, Mb_hL .71/.56/.78; B2' CONFIRMED/PARTIAL/CONFIRMED); F-042 added as
 CANDIDATE FACT (F-038..F-041 left for E-0189/E-0191/E-0193/E-0194). E-0210 and E-0211 committed.
 Exact next action: write PLAN-036 / E-0212 (position-restricted push of hL: post-instruction tokens only, instruction
